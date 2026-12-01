@@ -1,0 +1,37 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: citywalk-gateway
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:false}
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        namespace: ${NACOS_NAMESPACE:public}
+    gateway:
+      discovery:
+        locator:
+          enabled: ${NACOS_ENABLED:false}
+          lower-case-service-id: true
+      routes:
+        - id: citywalk-api
+          uri: ${CITYWALK_BACKEND:http://127.0.0.1:8080}
+          predicates:
+            - Path=/api/**
+        - id: citywalk-websocket
+          uri: ${CITYWALK_WS_BACKEND:ws://127.0.0.1:8080}
+          predicates:
+            - Path=/ws/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: info
