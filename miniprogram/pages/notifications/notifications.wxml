@@ -1,0 +1,77 @@
+<view class="notifications-page page">
+  <view class="notify-hero">
+    <view class="hero-circle"></view>
+    <view class="hero-topline">
+      <text>INBOX / 巷游来信</text>
+      <text>{{unreadCount}} 未读</text>
+    </view>
+    <view class="notify-title display">有些消息，<br/>值得停下来<text>看看。</text></view>
+    <view class="notify-sub">队伍动态、附近好券与社区回声，都在这里。</view>
+    <view class="read-all" bindtap="markAllRead">全部已读 ✓</view>
+  </view>
+
+  <view class="notify-tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="value"
+      class="notify-tab {{tab === item.value ? 'active' : ''}}"
+      data-tab="{{item.value}}"
+      bindtap="selectTab"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="page-body notify-body">
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>本地服务未连接，当前展示站内信样张。</text>
+      <text class="retry" bindtap="retry">重试</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="notify-skeletons">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="notify-skeleton">
+        <view class="skeleton" style="width: 78rpx; height: 78rpx; border-radius: 50%;"></view>
+        <view class="notify-skeleton-copy">
+          <view class="skeleton sk-line mid"></view>
+          <view class="skeleton sk-line"></view>
+        </view>
+      </view>
+    </view>
+
+    <block wx:elif="{{filtered.length}}">
+      <view
+        wx:for="{{filtered}}"
+        wx:key="id"
+        class="notify-item {{!item.read ? 'unread' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="openItem"
+      >
+        <view class="notify-icon" style="background: {{item.iconBg}}; color: #1F4E3D;">{{item.icon}}</view>
+        <view class="notify-main">
+          <view class="notify-head">
+            <view class="notify-title-text">
+              <text wx:if="{{!item.read}}" class="unread-dot"></text>
+              <text>{{item.title}}</text>
+            </view>
+            <text class="notify-time">{{item.timeText}}</text>
+          </view>
+          <view class="notify-content">{{item.content}}</view>
+          <view wx:if="{{item.targetId}}" class="notify-link">查看详情 →</view>
+        </view>
+      </view>
+      <view class="load-more">
+        <text wx:if="{{loadingMore}}">正在收取更多来信…</text>
+        <text wx:elif="{{hasMore}}">上滑查看更早消息</text>
+        <text wx:else>— 没有更多来信了 —</text>
+      </view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-art">信</view>
+      <view class="empty-title">{{tab === 'UNREAD' ? '没有未读消息' : '信箱里还没有来信'}}</view>
+      <view class="empty-text">去组队或打卡，新的消息会悄悄抵达这里。</view>
+    </view>
+
+    <view class="notify-foot">
+      <text>来自巷游编辑部与同行的巷友</text>
+    </view>
+  </view>
+</view>

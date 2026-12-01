@@ -1,0 +1,194 @@
+<view class="profile-page page">
+  <view class="profile-hero">
+    <view class="hero-orbit orbit-a"></view>
+    <view class="hero-orbit orbit-b"></view>
+    <view class="hero-topline">
+      <text>MY XIANGYOU / 我的巷游</text>
+      <text class="hero-no">NO. 001</text>
+    </view>
+    <view class="identity">
+      <view class="avatar-frame">
+        <image class="profile-avatar" src="{{user.avatar}}" mode="aspectFill"></image>
+        <view class="avatar-seal">巷</view>
+      </view>
+      <view class="identity-copy">
+        <view class="name-line">
+          <text class="profile-name display">{{user.nickname}}</text>
+          <text wx:if="{{membership.active}}" class="vip-badge">VIP</text>
+          <text wx:elif="{{user.isVip}}" class="vip-badge">VIP</text>
+        </view>
+        <view class="profile-city">{{user.city}} <text wx:if="{{user.isRealName}}" class="verified">✓ 已实名</text></view>
+        <view class="profile-bio line-2">{{user.bio}}</view>
+      </view>
+      <view class="edit-btn" bindtap="editProfile">编辑</view>
+    </view>
+    <view class="interest-line">
+      <text wx:for="{{user.interestNames}}" wx:key="*this" class="interest-pill">{{item}}</text>
+      <text class="interest-edit" bindtap="goInterests">＋ 兴趣</text>
+    </view>
+  </view>
+
+  <view class="page-body profile-body">
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>本地服务未连接，部分数据来自本机与样张。</text>
+      <text class="retry" bindtap="retry">重试</text>
+    </view>
+
+    <view class="stats-card">
+      <view class="stat-cell" bindtap="goFootprints">
+        <text class="stat-value display">{{stats.footprints || 0}}</text>
+        <text class="stat-label">足迹</text>
+      </view>
+      <view class="stat-sep"></view>
+      <view class="stat-cell">
+        <text class="stat-value display">{{stats.posts || 0}}</text>
+        <text class="stat-label">动态</text>
+      </view>
+      <view class="stat-sep"></view>
+      <view class="stat-cell">
+        <text class="stat-value display">{{stats.likes || 0}}</text>
+        <text class="stat-label">获赞</text>
+      </view>
+      <view class="stat-sep"></view>
+      <view class="stat-cell" bindtap="goTeams">
+        <text class="stat-value display">{{stats.teams || 0}}</text>
+        <text class="stat-label">组队</text>
+      </view>
+    </view>
+
+    <view class="credit-card" bindtap="openCreditInfo">
+      <view class="credit-top">
+        <view>
+          <text class="credit-kicker">CREDIT ARCHIVE</text>
+          <view class="credit-title">我的信用档案</view>
+        </view>
+        <view class="credit-level">{{credit.level || '良好'}}</view>
+      </view>
+      <view class="credit-main">
+        <view class="credit-score-wrap">
+          <text class="credit-score display">{{credit.score || 100}}</text>
+          <text class="credit-max">/ 120</text>
+        </view>
+        <view class="credit-copy">
+          <text>信用分代表着每一次认真赴约。</text>
+          <text class="credit-frozen">冻结分 {{credit.frozen || 0}} 分</text>
+        </view>
+      </view>
+      <view class="credit-track"><view class="credit-fill" style="width: {{creditPercent}}%;"></view></view>
+      <view class="credit-foot">
+        <text>{{credit.score >= 100 ? '优秀信用，继续一起好好走路' : '按时赴约、友善互动可以提升信用'}}</text>
+        <text class="credit-detail">规则 →</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <view>
+          <view class="eyebrow">MY COLLECTION</view>
+          <view class="section-title">我的巷游</view>
+        </view>
+      </view>
+      <view class="quick-grid">
+        <view class="quick-item" bindtap="goFavorites">
+          <view class="quick-icon">♡</view>
+          <text class="quick-title">我的收藏</text>
+          <text class="quick-count">{{favoriteCount}} 条路线</text>
+        </view>
+        <view class="quick-item" bindtap="goTeams">
+          <view class="quick-icon">◉</view>
+          <text class="quick-title">我的队伍</text>
+          <text class="quick-count">{{stats.teams || 0}} 次同行</text>
+        </view>
+        <view class="quick-item" bindtap="goCoupons">
+          <view class="quick-icon">▣</view>
+          <text class="quick-title">我的券包</text>
+          <text class="quick-count">{{couponCount}} 张可用</text>
+        </view>
+        <view class="quick-item" bindtap="goFootprints">
+          <view class="quick-icon">⌖</view>
+          <text class="quick-title">我的足迹</text>
+          <text class="quick-count">{{stats.footprints || 0}} 个坐标</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="membership-card" bindtap="goMembership">
+      <view class="membership-left">
+        <view class="membership-crown">✦</view>
+        <view>
+          <view class="membership-title">{{membership.active ? membership.planName : '巷游会员'}}</view>
+          <view class="membership-sub">{{membership.active ? '会员有效期至 ' + (membership.expireText || '长期') : '组队不限次 · 专属标识 · 每月路线券'}}</view>
+        </view>
+      </view>
+      <view class="membership-action">{{membership.active ? '查看权益' : '去开通'}} →</view>
+    </view>
+
+    <view class="section interests-section">
+      <view class="section-head">
+        <view>
+          <view class="eyebrow">TASTE PROFILE</view>
+          <view class="section-title">我的兴趣标签</view>
+        </view>
+        <text class="section-more" bindtap="goInterests">调整</text>
+      </view>
+      <view class="interest-box">
+        <view wx:for="{{interests}}" wx:key="*this" class="interest-card">{{item}}</view>
+        <view wx:if="{{!interests.length}}" class="interest-empty">还没有标签，去选择几个喜欢的城市关键词。</view>
+      </view>
+    </view>
+
+    <view class="menu-section">
+      <view class="menu-item" bindtap="goVerify">
+        <view class="menu-left"><view class="menu-icon">证</view><text>实名认证</text></view>
+        <view class="menu-right"><text class="{{user.isRealName ? 'done' : ''}}">{{user.isRealName ? '已认证' : '去认证'}}</text><text class="menu-arrow">›</text></view>
+      </view>
+      <view class="menu-item" bindtap="goNotifications">
+        <view class="menu-left"><view class="menu-icon">信</view><text>消息通知</text></view>
+        <view class="menu-right"><text wx:if="{{unreadCount}}" class="unread-badge">{{unreadCount}}</text><text class="menu-arrow">›</text></view>
+      </view>
+      <view class="menu-item" bindtap="goMembership">
+        <view class="menu-left"><view class="menu-icon">冠</view><text>会员中心</text></view>
+        <view class="menu-right"><text class="menu-sub">VIP</text><text class="menu-arrow">›</text></view>
+      </view>
+      <view class="menu-item" bindtap="openSettings">
+        <view class="menu-left"><view class="menu-icon">设</view><text>设置与账号</text></view>
+        <view class="menu-right"><text class="menu-arrow">›</text></view>
+      </view>
+    </view>
+
+    <view class="profile-footer">
+      <text>XIANGYOU CITYWALK</text>
+      <text>慢一点，城市会告诉你更多。</text>
+      <text class="version">v1.0.0 · 本地演示版</text>
+    </view>
+  </view>
+
+  <view wx:if="{{showCreditInfo}}" class="mask" bindtap="closeCreditInfo" catchtouchmove="noop">
+    <view class="modal" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">信用分规则</text>
+        <view class="modal-close" bindtap="closeCreditInfo">×</view>
+      </view>
+      <view class="rule-list">
+        <view class="rule-item"><text class="rule-no">01</text><text>初始信用分 100，按时参加组队、友善互动会逐步积累。</text></view>
+        <view class="rule-item"><text class="rule-no">02</text><text>发起组队冻结 10 分契约金，正常成行后返还。</text></view>
+        <view class="rule-item"><text class="rule-no">03</text><text>出发前 24 小时内退出或无故爽约，会扣除相应信用分。</text></view>
+        <view class="rule-item"><text class="rule-no">04</text><text>信用分低于 80 时，发起组队功能会暂停。</text></view>
+      </view>
+      <button class="btn btn-primary btn-block" style="margin-top: 20rpx;" bindtap="closeCreditInfo">知道了</button>
+    </view>
+  </view>
+
+  <view wx:if="{{showSettings}}" class="mask" bindtap="closeSettings" catchtouchmove="noop">
+    <view class="settings-sheet" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">设置与账号</text>
+        <view class="modal-close" bindtap="closeSettings">×</view>
+      </view>
+      <view class="settings-row" bindtap="openPrivacy"><text>隐私与位置权限</text><text class="menu-arrow">›</text></view>
+      <view class="settings-row" bindtap="logout"><text>退出登录</text><text class="menu-arrow">›</text></view>
+      <view class="settings-row danger" bindtap="deleteAccount"><text>注销账号</text><text class="menu-arrow">›</text></view>
+      <view class="settings-note">注销会将账号匿名化，并移除个人主页信息。演示数据不产生真实交易。</view>
+    </view>
+  </view>
+</view>

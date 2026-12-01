@@ -1,0 +1,465 @@
+.membership-page {
+  background: #F7F3E8;
+  min-height: 100vh;
+}
+
+.member-hero {
+  position: relative;
+  background: #1F4E3D;
+  padding: 34rpx 32rpx 36rpx;
+  color: #FFF9E8;
+  overflow: hidden;
+}
+
+.hero-ring {
+  position: absolute;
+  border: 1rpx solid rgba(228, 184, 76, .16);
+  border-radius: 50%;
+}
+
+.ring-a {
+  width: 520rpx;
+  height: 520rpx;
+  right: -220rpx;
+  top: -230rpx;
+}
+
+.ring-b {
+  width: 300rpx;
+  height: 300rpx;
+  left: -160rpx;
+  bottom: -190rpx;
+  border-color: rgba(230, 106, 60, .15);
+}
+
+.hero-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14rpx;
+  letter-spacing: 3rpx;
+  color: rgba(255, 249, 232, .46);
+  position: relative;
+  z-index: 2;
+}
+
+.member-card {
+  position: relative;
+  z-index: 2;
+  margin-top: 24rpx;
+  min-height: 360rpx;
+  border-radius: 12rpx;
+  padding: 26rpx;
+  background: linear-gradient(135deg, #D9BE84 0%, #EED9A8 48%, #C9A966 100%);
+  color: #26392E;
+  overflow: hidden;
+  box-shadow: 0 18rpx 38rpx rgba(11, 28, 20, .24);
+}
+
+.member-card::after {
+  content: "✦";
+  position: absolute;
+  right: 22rpx;
+  bottom: -32rpx;
+  font-size: 210rpx;
+  color: rgba(255, 253, 247, .14);
+  line-height: 1;
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.card-brand {
+  display: flex;
+  align-items: center;
+}
+
+.card-logo {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  margin-right: 10rpx;
+}
+
+.card-brand-name {
+  display: block;
+  font-family: "Songti SC", serif;
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 5rpx;
+  line-height: 1.2;
+}
+
+.card-brand-en {
+  display: block;
+  font-size: 11rpx;
+  letter-spacing: 2rpx;
+  color: rgba(38, 57, 46, .56);
+}
+
+.card-level {
+  font-size: 14rpx;
+  letter-spacing: 3rpx;
+  border: 1rpx solid rgba(38, 57, 46, .34);
+  padding: 4rpx 10rpx;
+  border-radius: 999rpx;
+}
+
+.card-title {
+  margin-top: 32rpx;
+  font-size: 58rpx;
+  line-height: 1.25;
+  color: #1F4E3D;
+}
+
+.card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 30rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.card-number {
+  font-size: 15rpx;
+  letter-spacing: 2rpx;
+  color: rgba(31, 78, 61, .62);
+}
+
+.card-status {
+  display: flex;
+  align-items: center;
+  font-size: 15rpx;
+  color: rgba(31, 78, 61, .62);
+}
+
+.card-mark {
+  color: #1F4E3D;
+  margin-left: 6rpx;
+  font-size: 22rpx;
+}
+
+.member-hero-copy {
+  position: relative;
+  z-index: 2;
+  margin-top: 18rpx;
+  font-size: 19rpx;
+  color: rgba(255, 249, 232, .58);
+  text-align: center;
+}
+
+.member-body {
+  padding-top: 26rpx;
+  padding-bottom: 10rpx;
+}
+
+.benefit-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -7rpx;
+}
+
+.benefit-card {
+  width: calc(50% - 14rpx);
+  margin: 0 7rpx 14rpx;
+  background: #FFFDF7;
+  border: 1rpx solid rgba(31, 78, 61, .09);
+  border-radius: 5rpx;
+  padding: 18rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.benefit-icon {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: #F2E8CD;
+  color: #8A6820;
+  font-family: "Songti SC", serif;
+  font-size: 21rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.benefit-title {
+  margin-top: 10rpx;
+  font-family: "Songti SC", serif;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #33483B;
+}
+
+.benefit-desc {
+  color: #96A097;
+  font-size: 16rpx;
+  margin-top: 2rpx;
+  line-height: 1.5;
+}
+
+.plans-section {
+  margin-top: 38rpx;
+}
+
+.plan-card {
+  position: relative;
+  display: flex;
+  background: #FFFDF7;
+  border: 1rpx solid rgba(31, 78, 61, .1);
+  border-radius: 6rpx;
+  padding: 22rpx 20rpx;
+  margin-bottom: 14rpx;
+  overflow: hidden;
+}
+
+.plan-card.selected {
+  border: 2rpx solid #1F4E3D;
+  box-shadow: 0 8rpx 20rpx rgba(31,78,61,.08);
+}
+
+.plan-card.recommended {
+  background: #FCF8EC;
+}
+
+.recommend-ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #E66A3C;
+  color: #FFF9E8;
+  font-size: 14rpx;
+  letter-spacing: 1rpx;
+  padding: 4rpx 13rpx;
+  border-radius: 0 4rpx 0 10rpx;
+}
+
+.plan-index {
+  width: 38rpx;
+  font-family: "Songti SC", serif;
+  font-size: 18rpx;
+  color: #E66A3C;
+  padding-top: 5rpx;
+  flex-shrink: 0;
+}
+
+.plan-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-name-line {
+  display: flex;
+  align-items: center;
+}
+
+.plan-name {
+  font-family: "Songti SC", serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2D4235;
+}
+
+.plan-duration {
+  font-size: 15rpx;
+  color: #A0AAA1;
+  border: 1rpx solid rgba(31, 78, 61, .12);
+  padding: 1rpx 7rpx;
+  border-radius: 3rpx;
+  margin-left: 8rpx;
+}
+
+.plan-desc {
+  color: #8B978D;
+  font-size: 18rpx;
+  margin-top: 2rpx;
+}
+
+.plan-benefits {
+  display: flex;
+  flex-direction: column;
+  margin-top: 7rpx;
+}
+
+.plan-benefit {
+  font-size: 16rpx;
+  color: #78867B;
+  line-height: 1.6;
+}
+
+.plan-price {
+  width: 150rpx;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: 4rpx;
+}
+
+.price-symbol {
+  font-size: 18rpx;
+  color: #E66A3C;
+  line-height: 1;
+}
+
+.price-value {
+  font-family: "Songti SC", serif;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #E66A3C;
+  line-height: 1.1;
+}
+
+.daily-price {
+  font-size: 14rpx;
+  color: #A4ADA5;
+  margin-top: 3rpx;
+}
+
+.plan-check {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  border: 1rpx solid rgba(31, 78, 61, .2);
+  margin-top: 10rpx;
+  color: #FFF9E8;
+  font-size: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plan-card.selected .plan-check {
+  background: #1F4E3D;
+  border-color: #1F4E3D;
+}
+
+.plan-skeleton {
+  height: 180rpx;
+  margin-bottom: 14rpx;
+}
+
+.member-note {
+  display: flex;
+  background: #F0E9DA;
+  border-radius: 5rpx;
+  padding: 18rpx;
+  margin-top: 22rpx;
+}
+
+.note-star {
+  color: #AE8A35;
+  font-size: 22rpx;
+  margin-right: 10rpx;
+}
+
+.note-title {
+  display: block;
+  color: #5C6B5D;
+  font-size: 19rpx;
+  font-weight: 600;
+}
+
+.note-text {
+  display: block;
+  color: #919B91;
+  font-size: 17rpx;
+  line-height: 1.65;
+  margin-top: 2rpx;
+}
+
+.current-membership {
+  margin-top: 22rpx;
+  background: #FFFDF7;
+  border: 1rpx solid rgba(31, 78, 61, .09);
+  border-radius: 5rpx;
+  padding: 18rpx;
+}
+
+.current-head {
+  display: flex;
+  justify-content: space-between;
+  color: #4B5D4F;
+  font-size: 19rpx;
+  font-weight: 600;
+}
+
+.current-active {
+  color: #4C8A61;
+  letter-spacing: 2rpx;
+  font-size: 15rpx;
+}
+
+.current-row {
+  display: flex;
+  justify-content: space-between;
+  color: #8D9990;
+  font-size: 18rpx;
+  margin-top: 8rpx;
+}
+
+.faq {
+  margin-top: 36rpx;
+  padding-bottom: 10rpx;
+}
+
+.faq-title {
+  font-family: "Songti SC", serif;
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #2D4235;
+}
+
+.faq-row {
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid rgba(31, 78, 61, .08);
+  display: flex;
+  flex-direction: column;
+}
+
+.faq-row text:first-child {
+  font-size: 20rpx;
+  color: #4E5F52;
+}
+
+.faq-row text:last-child {
+  font-size: 17rpx;
+  color: #96A097;
+  margin-top: 3rpx;
+}
+
+.membership-bottom {
+  justify-content: space-between;
+}
+
+.order-summary {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-label {
+  color: #98A299;
+  font-size: 16rpx;
+}
+
+.summary-plan {
+  color: #2D4235;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.summary-price {
+  color: #E66A3C;
+  font-family: "Songti SC", serif;
+  font-size: 26rpx;
+}
+
+.membership-btn {
+  width: 250rpx;
+  height: 82rpx;
+  font-size: 25rpx;
+}

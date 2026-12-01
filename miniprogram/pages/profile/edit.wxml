@@ -1,0 +1,148 @@
+<view class="edit-page page">
+  <view class="edit-head">
+    <view class="edit-kicker">EDIT PROFILE / 完善你的城市名片</view>
+    <view class="edit-title display">让下一次相遇，<br/>先认识<text>你。</text></view>
+  </view>
+
+  <view class="edit-tabs">
+    <view
+      wx:for="{{sections}}"
+      wx:key="key"
+      class="edit-tab {{activeSection === item.key ? 'active' : ''}}"
+      data-section="{{item.key}}"
+      bindtap="switchSection"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="page-body edit-body">
+    <block wx:if="{{activeSection === 'profile'}}">
+      <view class="avatar-section">
+        <button class="avatar-button" open-type="chooseAvatar" bindchooseavatar="onAvatarChoose">
+          <image class="edit-avatar" src="{{avatarTemp || '/assets/images/avatar-default.png'}}" mode="aspectFill"></image>
+          <view class="avatar-edit-mark">{{avatarUploading ? '···' : '相机'}}</view>
+        </button>
+        <view class="avatar-hint">点击更换头像</view>
+      </view>
+
+      <view class="form-card">
+        <view class="form-group">
+          <view class="form-label">昵称 <text class="hint">让同行的人记住你</text></view>
+          <view class="input-wrap">
+            <input class="input" value="{{nickname}}" maxlength="20" placeholder="输入昵称" placeholder-class="placeholder" bindinput="onNicknameInput" />
+          </view>
+        </view>
+        <view class="form-group">
+          <view class="form-label">所在城市 <text class="hint">用于推荐同城路线</text></view>
+          <picker mode="selector" range="{{cities}}" value="{{cityIndex}}" bindchange="onCityChange">
+            <view class="picker-field"><text>{{city}}</text><text class="arrow">⌄</text></view>
+          </picker>
+        </view>
+        <view class="form-group">
+          <view class="form-label">个人简介 <text class="hint">{{bio.length}}/100</text></view>
+          <textarea class="textarea bio-textarea" value="{{bio}}" maxlength="100" placeholder="用一句话介绍你自己，比如：喜欢在老街里找咖啡店。" placeholder-class="placeholder" bindinput="onBioInput"></textarea>
+        </view>
+      </view>
+
+      <button class="btn btn-primary btn-block save-btn" bindtap="saveProfile" loading="{{profileSaving}}" disabled="{{profileSaving}}">保存资料</button>
+      <view class="form-note">资料会用于组队、评论和社区展示，请友善使用。</view>
+    </block>
+
+    <block wx:elif="{{activeSection === 'interests'}}">
+      <view class="interest-intro">
+        <text class="interest-kicker">TASTE PROFILE</text>
+        <text class="interest-title display">你喜欢怎样<br/>的城市？</text>
+        <text class="interest-desc">选择 1–6 个兴趣标签，影响「猜你喜欢」的推荐理由。</text>
+      </view>
+      <view class="interest-grid">
+        <view
+          wx:for="{{interests}}"
+          wx:key="name"
+          class="interest-item {{item.active ? 'active' : ''}}"
+          style="background: {{item.active ? '#1F4E3D' : item.color}};"
+          data-name="{{item.name}}"
+          bindtap="toggleInterest"
+        >
+          <text class="interest-icon">{{item.icon}}</text>
+          <text class="interest-name">{{item.name}}</text>
+          <text class="interest-check">{{item.active ? '✓' : '+'}}</text>
+        </view>
+      </view>
+      <button class="btn btn-primary btn-block save-btn" bindtap="saveInterests" loading="{{interestsSaving}}" disabled="{{interestsSaving}}">保存兴趣标签</button>
+    </block>
+
+    <block wx:else>
+      <view class="security-card">
+        <view class="security-head">
+          <view class="security-icon">机</view>
+          <view class="security-copy">
+            <text class="security-title">绑定手机号</text>
+            <text class="security-sub">{{phoneMasked ? '已绑定 ' + phoneMasked : '用于登录安全与队伍通知'}}</text>
+          </view>
+          <view class="security-status {{phoneMasked ? 'done' : ''}}">{{phoneMasked ? '已绑定' : '未绑定'}}</view>
+        </view>
+        <view class="form-group">
+          <view class="input-wrap">
+            <input class="input" value="{{phone}}" type="number" maxlength="11" placeholder="输入 11 位手机号" placeholder-class="placeholder" bindinput="onPhoneInput" />
+          </view>
+        </view>
+        <view class="code-row">
+          <view class="input-wrap code-input-wrap">
+            <input class="input" value="{{code}}" type="number" maxlength="6" placeholder="验证码" placeholder-class="placeholder" bindinput="onCodeInput" />
+          </view>
+          <view class="code-btn" bindtap="sendPhoneCode">获取验证码</view>
+        </view>
+        <view class="demo-code-tip">本地演示验证码为 123456</view>
+        <button class="btn btn-light btn-block" bindtap="bindPhone" loading="{{bindSaving}}" disabled="{{bindSaving}}">绑定手机号</button>
+      </view>
+
+      <view class="security-card realname-card">
+        <view class="security-head">
+          <view class="security-icon">证</view>
+          <view class="security-copy">
+            <text class="security-title">实名认证</text>
+            <text class="security-sub">{{isRealName ? '身份信息已通过本地演示校验' : '认证后可以发起组队与参与更多活动'}}</text>
+          </view>
+          <view class="security-status {{isRealName ? 'done' : ''}}">{{isRealName ? '已认证' : '未认证'}}</view>
+        </view>
+
+        <block wx:if="{{!isRealName}}">
+          <view class="form-group">
+            <view class="form-label">真实姓名</view>
+            <view class="input-wrap"><input class="input" value="{{realName}}" maxlength="20" placeholder="请输入真实姓名" placeholder-class="placeholder" bindinput="onRealNameInput" /></view>
+          </view>
+          <view class="form-group">
+            <view class="form-label">身份证号</view>
+            <view class="input-wrap"><input class="input" value="{{idCard}}" maxlength="18" placeholder="请输入 18 位身份证号" placeholder-class="placeholder" bindinput="onIdCardInput" /></view>
+          </view>
+          <view class="form-group">
+            <view class="form-label">手机号</view>
+            <view class="input-wrap"><input class="input" value="{{verifyPhone}}" type="number" maxlength="11" placeholder="请输入手机号" placeholder-class="placeholder" bindinput="onVerifyPhoneInput" /></view>
+          </view>
+          <view class="form-group">
+            <view class="form-label">验证码</view>
+            <view class="code-row">
+              <view class="input-wrap code-input-wrap">
+                <input class="input" value="{{verifyCode}}" type="number" maxlength="6" placeholder="短信验证码" placeholder-class="placeholder" bindinput="onVerifyCodeInput" />
+              </view>
+              <view class="code-btn" bindtap="sendVerifyCode">获取验证码</view>
+            </view>
+          </view>
+          <view class="privacy-note">根据本地演示规则，实名信息仅保留脱敏结果，不会公开展示。</view>
+          <button class="btn btn-terra btn-block" bindtap="submitVerify" loading="{{verifySaving}}" disabled="{{verifySaving}}">提交实名认证</button>
+        </block>
+        <view wx:else class="verified-panel">
+          <view class="verified-seal">✓</view>
+          <view>
+            <text class="verified-title">已完成实名认证</text>
+            <text class="verified-sub">你的身份信息已脱敏保存</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="security-help">
+        <text>遇到账号问题？</text>
+        <text class="help-link">联系巷游小助手</text>
+      </view>
+    </block>
+  </view>
+</view>

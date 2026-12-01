@@ -1,0 +1,131 @@
+<view class="membership-page page">
+  <view class="member-hero">
+    <view class="hero-ring ring-a"></view>
+    <view class="hero-ring ring-b"></view>
+    <view class="hero-topline">
+      <text>XIANGYOU MEMBERSHIP</text>
+      <text>EST. 2026</text>
+    </view>
+    <view class="member-card">
+      <view class="card-top">
+        <view class="card-brand">
+          <image class="card-logo" src="/assets/images/logo-mark.png"></image>
+          <view>
+            <text class="card-brand-name">巷游</text>
+            <text class="card-brand-en">CITYWALK CLUB</text>
+          </view>
+        </view>
+        <text class="card-level">{{membership.active ? 'MEMBER' : 'GUEST'}}</text>
+      </view>
+      <view class="card-title display">把周末，<br/>交给城市。</view>
+      <view class="card-footer">
+        <text class="card-number">NO. {{membership.active ? '001 2026' : '— — —'}}</text>
+        <view class="card-status">
+          <text>{{membership.active ? '有效期至 ' + (membership.expireText || '长期') : '尚未开通'}}</text>
+          <text class="card-mark">✦</text>
+        </view>
+      </view>
+    </view>
+    <view class="member-hero-copy">
+      <text>{{membership.active ? '你是巷游会员，城市的好风景为你留位。' : '成为会员，让每一次出发都更从容。'}}</text>
+    </view>
+  </view>
+
+  <view class="page-body member-body">
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>本地服务未连接，当前展示会员套餐样张，下单需连接服务。</text>
+      <text class="retry" bindtap="retry">重试</text>
+    </view>
+
+    <view class="benefits-section">
+      <view class="section-head">
+        <view>
+          <view class="eyebrow">MEMBER PRIVILEGES</view>
+          <view class="section-title">会员权益</view>
+        </view>
+        <text class="section-sub">让散步更自由</text>
+      </view>
+      <view class="benefit-grid">
+        <view wx:for="{{benefits}}" wx:key="title" class="benefit-card">
+          <view class="benefit-icon">{{item.icon}}</view>
+          <text class="benefit-title">{{item.title}}</text>
+          <text class="benefit-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="plans-section">
+      <view class="section-head">
+        <view>
+          <view class="eyebrow">CHOOSE YOUR PASS</view>
+          <view class="section-title">选一张散步通行证</view>
+        </view>
+      </view>
+
+      <view wx:if="{{loading}}">
+        <view wx:for="{{[1,2,3]}}" wx:key="*this" class="plan-skeleton skeleton"></view>
+      </view>
+
+      <view wx:else class="plan-list">
+        <view
+          wx:for="{{plans}}"
+          wx:key="id"
+          class="plan-card {{item.selected ? 'selected' : ''}} {{item.recommended ? 'recommended' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="selectPlan"
+        >
+          <view wx:if="{{item.recommended}}" class="recommend-ribbon">最多人选</view>
+          <view class="plan-index">{{item.indexText}}</view>
+          <view class="plan-main">
+            <view class="plan-name-line">
+              <text class="plan-name">{{item.name}}</text>
+              <text class="plan-duration">{{item.durationText}}</text>
+            </view>
+            <text class="plan-desc">{{item.description}}</text>
+            <view class="plan-benefits">
+              <text wx:for="{{item.benefits}}" wx:for-item="benefit" wx:key="*this" class="plan-benefit">· {{benefit}}</text>
+            </view>
+          </view>
+          <view class="plan-price">
+            <view class="price-symbol">¥</view>
+            <text class="price-value">{{item.priceText}}</text>
+            <text wx:if="{{item.dailyPrice}}" class="daily-price">约 ¥{{item.dailyPrice}}/天</text>
+            <view class="plan-check">{{item.selected ? '✓' : ''}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="member-note">
+      <text class="note-star">✦</text>
+      <view>
+        <text class="note-title">关于模拟支付</text>
+        <text class="note-text">本页面为毕业设计本地演示，会员下单为模拟流程，不接入真实微信支付，也不会产生扣款。开通后的权益仅用于演示。</text>
+      </view>
+    </view>
+
+    <view wx:if="{{membership.active}}" class="current-membership">
+      <view class="current-head">
+        <text>当前会员状态</text>
+        <text class="current-active">ACTIVE</text>
+      </view>
+      <view class="current-row"><text>{{membership.planName}}</text><text>{{membership.expireText ? '有效期至 ' + membership.expireText : '长期有效'}}</text></view>
+    </view>
+
+    <view class="faq">
+      <text class="faq-title">常见问题</text>
+      <view class="faq-row"><text>会员到期后会自动续费吗？</text><text>不会，演示版无自动续费。</text></view>
+      <view class="faq-row"><text>契约金与会员有关吗？</text><text>会员发起组队不限次数，契约金规则不变。</text></view>
+      <view class="faq-row"><text>可以在多个设备使用吗？</text><text>会员权益跟随当前登录账号。</text></view>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+  <view class="bottom-bar membership-bottom">
+    <view class="order-summary">
+      <text class="summary-label">已选套餐</text>
+      <view class="summary-plan">{{selectedPlan ? selectedPlan.name : '请选择套餐'}} <text class="summary-price">{{selectedPlan ? '¥' + selectedPlan.priceText : ''}}</text></view>
+    </view>
+    <button class="btn btn-primary membership-btn" bindtap="order" loading="{{ordering}}" disabled="{{ordering}}">立即开通</button>
+  </view>
+</view>

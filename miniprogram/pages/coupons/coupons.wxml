@@ -1,0 +1,112 @@
+<view class="coupons-page page">
+  <view class="coupon-hero">
+    <view class="hero-ticket ticket-a"></view>
+    <view class="hero-ticket ticket-b"></view>
+    <view class="hero-kicker">MY TICKET WALLET / 巷游券包</view>
+    <view class="hero-title display">把沿途的<br/><text>小惊喜</text>收好。</view>
+    <view class="hero-sub">每一次打卡，都可能遇见一家店的温柔。</view>
+    <view class="hero-meta">
+      <text class="hero-meta-num">{{total}}</text>
+      <text class="hero-meta-label">张当前状态的券</text>
+    </view>
+  </view>
+
+  <view class="coupon-tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="value"
+      class="coupon-tab {{status === item.value ? 'active' : ''}}"
+      data-status="{{item.value}}"
+      bindtap="selectTab"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="page-body coupons-body">
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>本地服务未连接，当前展示券包样张。</text>
+      <text class="retry" bindtap="retry">重试</text>
+    </view>
+
+    <view wx:if="{{loading}}">
+      <view wx:for="{{[1,2,3]}}" wx:key="*this" class="coupon-skeleton skeleton"></view>
+    </view>
+
+    <block wx:elif="{{coupons.length}}">
+      <view
+        wx:for="{{coupons}}"
+        wx:key="id"
+        class="coupon-card {{item.statusClass}}"
+        data-id="{{item.id}}"
+        bindtap="openCoupon"
+      >
+        <view class="coupon-left">
+          <view class="coupon-amount {{item.valueClass}}"><text wx:if="{{item.valuePrefix}}" class="coupon-unit">{{item.valuePrefix}}</text>{{item.amountText}}</view>
+          <view class="coupon-condition">{{item.conditionText}}</view>
+        </view>
+        <view class="coupon-cut">
+          <view class="cut-circle top"></view>
+          <view class="cut-line"></view>
+          <view class="cut-circle bottom"></view>
+        </view>
+        <view class="coupon-right">
+          <view class="coupon-number">{{item.numberText}}</view>
+          <view class="coupon-title">{{item.title}}</view>
+          <view class="coupon-merchant">{{item.merchantName}}</view>
+          <view class="coupon-expire">{{item.expireText}}</view>
+        </view>
+        <view class="coupon-status">{{item.statusText}}</view>
+      </view>
+
+      <view class="coupon-help">
+        <view class="help-card" bindtap="goExplore">
+          <view class="help-icon">⌖</view>
+          <view class="help-copy">
+            <text class="help-title">去打卡，遇见附近好券</text>
+            <text class="help-sub">完成路线打卡后，商家券会自动出现</text>
+          </view>
+          <text class="help-arrow">→</text>
+        </view>
+        <view class="help-card member-help" bindtap="goMembership">
+          <view class="help-icon">✦</view>
+          <view class="help-copy">
+            <text class="help-title">开通巷游会员</text>
+            <text class="help-sub">每月多领路线券，组队不限次数</text>
+          </view>
+          <text class="help-arrow">→</text>
+        </view>
+      </view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-art">券</view>
+      <view class="empty-title">{{status === 'UNUSED' ? '券包里还空空的' : '这里暂时没有券'}}</view>
+      <view class="empty-text">去走一条路线，打卡点附近可能会有小惊喜。</view>
+      <button class="btn btn-outline btn-sm" bindtap="goExplore">去发现路线</button>
+    </view>
+  </view>
+
+  <view wx:if="{{showCode}}" class="mask" bindtap="closeCode" catchtouchmove="noop">
+    <view class="code-modal" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">出示券码</text>
+        <view class="modal-close" bindtap="closeCode">×</view>
+      </view>
+      <view class="ticket-stub">
+        <view class="ticket-top">
+          <text class="ticket-merchant">{{selectedCoupon.merchantName}}</text>
+          <text class="ticket-status">可使用</text>
+        </view>
+        <view class="ticket-amount"><text wx:if="{{selectedCoupon.valuePrefix}}" class="unit">{{selectedCoupon.valuePrefix}}</text>{{selectedCoupon.amountText}}</view>
+        <view class="ticket-title">{{selectedCoupon.title}}</view>
+        <view class="ticket-rule">{{selectedCoupon.conditionText}} · {{selectedCoupon.expireText}}</view>
+        <view class="ticket-dash"></view>
+        <view class="fake-qr">
+          <view wx:for="{{qrCells}}" wx:key="id" class="qr-cell {{item.filled ? 'filled' : ''}}"></view>
+        </view>
+        <view class="ticket-code">{{selectedCoupon.code || selectedCoupon.id}}</view>
+      </view>
+      <button class="btn btn-primary btn-block" bindtap="copyCode">复制券码</button>
+      <view class="code-note">演示券码仅用于本地流程展示，请在商家核销页使用。</view>
+    </view>
+  </view>
+</view>

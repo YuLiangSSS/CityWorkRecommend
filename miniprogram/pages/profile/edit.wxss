@@ -1,0 +1,366 @@
+.edit-page {
+  background: #F7F3E8;
+  min-height: 100vh;
+}
+
+.edit-head {
+  background: #1F4E3D;
+  color: #FFF9E8;
+  padding: 32rpx 32rpx 34rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.edit-head::after {
+  content: "✎";
+  position: absolute;
+  right: 24rpx;
+  bottom: -54rpx;
+  font-size: 220rpx;
+  color: rgba(255,249,232,.05);
+  line-height: 1;
+}
+
+.edit-kicker {
+  font-size: 15rpx;
+  letter-spacing: 3rpx;
+  color: rgba(255, 249, 232, .52);
+}
+
+.edit-title {
+  margin-top: 18rpx;
+  font-size: 54rpx;
+  line-height: 1.35;
+}
+
+.edit-title text {
+  color: #E66A3C;
+  font-style: italic;
+}
+
+.edit-tabs {
+  display: flex;
+  background: #F7F3E8;
+  border-bottom: 1rpx solid rgba(31, 78, 61, .1);
+  padding: 0 24rpx;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.edit-tab {
+  position: relative;
+  padding: 22rpx 26rpx 19rpx;
+  color: #7E8B80;
+  font-size: 24rpx;
+}
+
+.edit-tab.active {
+  color: #1F4E3D;
+  font-weight: 700;
+}
+
+.edit-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 7rpx;
+  width: 28rpx;
+  height: 5rpx;
+  background: #E66A3C;
+  border-radius: 4rpx;
+  transform: translateX(-50%);
+}
+
+.edit-body {
+  padding-top: 24rpx;
+  padding-bottom: 42rpx;
+}
+
+.avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.avatar-button {
+  width: 158rpx;
+  height: 158rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  border: 4rpx solid #FFFDF7;
+  background: transparent;
+}
+
+.edit-avatar {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-edit-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44rpx;
+  background: rgba(31, 78, 61, .72);
+  color: #FFF9E8;
+  font-size: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-hint {
+  color: #93A096;
+  font-size: 18rpx;
+  margin-top: 8rpx;
+}
+
+.form-card, .security-card {
+  background: #FFFDF7;
+  border: 1rpx solid rgba(31, 78, 61, .1);
+  border-radius: 6rpx;
+  padding: 24rpx;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.bio-textarea {
+  min-height: 160rpx;
+}
+
+.save-btn {
+  height: 88rpx;
+  margin-top: 26rpx;
+  font-size: 26rpx;
+}
+
+.form-note {
+  text-align: center;
+  color: #9CA69D;
+  font-size: 16rpx;
+  margin-top: 14rpx;
+}
+
+.interest-intro {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20rpx;
+}
+
+.interest-kicker {
+  font-size: 15rpx;
+  letter-spacing: 3rpx;
+  color: #E66A3C;
+}
+
+.interest-title {
+  font-size: 50rpx;
+  line-height: 1.35;
+  color: #1F4E3D;
+  margin-top: 7rpx;
+}
+
+.interest-desc {
+  color: #8C988E;
+  font-size: 20rpx;
+  margin-top: 6rpx;
+}
+
+.interest-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -7rpx;
+}
+
+.interest-item {
+  position: relative;
+  width: calc(33.333% - 14rpx);
+  height: 150rpx;
+  margin: 0 7rpx 14rpx;
+  border-radius: 6rpx;
+  padding: 16rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #33483B;
+}
+
+.interest-item.active {
+  color: #FFF9E8;
+  box-shadow: 0 10rpx 20rpx rgba(31,78,61,.16);
+}
+
+.interest-icon {
+  font-size: 34rpx;
+}
+
+.interest-name {
+  font-family: "Songti SC", serif;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.interest-check {
+  position: absolute;
+  top: 10rpx;
+  right: 11rpx;
+  font-size: 22rpx;
+  color: rgba(31, 78, 61, .4);
+}
+
+.interest-item.active .interest-check {
+  color: #E4B84C;
+}
+
+.security-card {
+  margin-bottom: 18rpx;
+}
+
+.security-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.security-icon {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: #EEE7D7;
+  color: #1F4E3D;
+  font-family: "Songti SC", serif;
+  font-size: 23rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 13rpx;
+}
+
+.security-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.security-title {
+  font-family: "Songti SC", serif;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2D4235;
+}
+
+.security-sub {
+  color: #98A298;
+  font-size: 17rpx;
+  margin-top: 2rpx;
+}
+
+.security-status {
+  font-size: 17rpx;
+  color: #B06A41;
+  background: #F7ECE2;
+  padding: 3rpx 10rpx;
+  border-radius: 999rpx;
+}
+
+.security-status.done {
+  color: #43805B;
+  background: #E6F0E2;
+}
+
+.code-row {
+  display: flex;
+  align-items: center;
+}
+
+.code-input-wrap {
+  flex: 1;
+}
+
+.code-btn {
+  flex-shrink: 0;
+  height: 88rpx;
+  padding: 0 20rpx;
+  margin-left: 12rpx;
+  border-radius: 12rpx;
+  background: #EEE7D7;
+  color: #1F4E3D;
+  font-size: 21rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-code-tip {
+  color: #A2ABA3;
+  font-size: 16rpx;
+  margin: 4rpx 0 18rpx;
+}
+
+.realname-card .btn {
+  margin-top: 20rpx;
+}
+
+.privacy-note {
+  background: #F2ECDE;
+  border-radius: 4rpx;
+  padding: 13rpx 15rpx;
+  color: #8B978D;
+  font-size: 17rpx;
+  line-height: 1.65;
+  margin-top: 4rpx;
+}
+
+.verified-panel {
+  display: flex;
+  align-items: center;
+  background: #EAF1E4;
+  border-radius: 4rpx;
+  padding: 20rpx;
+}
+
+.verified-seal {
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 50%;
+  background: #1F4E3D;
+  color: #FFF9E8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25rpx;
+  margin-right: 13rpx;
+}
+
+.verified-title {
+  display: block;
+  color: #315D42;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.verified-sub {
+  display: block;
+  color: #7F9787;
+  font-size: 17rpx;
+  margin-top: 2rpx;
+}
+
+.security-help {
+  display: flex;
+  justify-content: center;
+  color: #9AA49B;
+  font-size: 18rpx;
+  margin-top: 24rpx;
+}
+
+.help-link {
+  color: #E66A3C;
+  margin-left: 6rpx;
+}
