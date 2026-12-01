@@ -14,6 +14,18 @@ function parseMaybeJson(value) {
 
 const difficultyToKey = { 轻松: 'EASY', 适中: 'MODERATE', 中等: 'MODERATE', 进阶: 'HARD', 挑战: 'HARD' }
 
+/** 后端演示数据与前端本地插画封面一一对应，保证 Web 卡片排版不与图片内文字重叠。 */
+const LOCAL_COVERS = {
+  1: '/covers/westlake.svg',
+  2: '/covers/tianzifang.svg',
+  3: '/covers/suzhoucreek.svg',
+  4: '/covers/longjing.svg',
+  5: '/covers/wukang.svg',
+  6: '/covers/bund.svg',
+  7: '/covers/nanshan.svg',
+  8: '/covers/wetland.svg'
+}
+
 export function normalizeRoute(route) {
   if (!route) return route
   const spots = (parseMaybeJson(route.spots) || []).map((spot, index) => ({
@@ -22,15 +34,17 @@ export function normalizeRoute(route) {
     stayMinutes: Number(spot.stayMinutes ?? 15)
   }))
   const difficulty = route.difficulty || route.difficultyKey || 'EASY'
+  const localCover = LOCAL_COVERS[Number(route.id)] || route.coverUrl
   return {
     ...route,
+    coverUrl: localCover,
     distance: Number(route.distance ?? route.distanceKm ?? 0),
     duration: Number(route.duration ?? route.durationMinutes ?? route.durationMin ?? 0),
     calories: Number(route.calories ?? route.calorie ?? 0),
     difficulty,
     difficultyKey: route.difficultyKey || difficultyToKey[difficulty] || difficulty,
     tags: parseMaybeJson(route.tags) || [],
-    images: parseMaybeJson(route.images) || (route.coverUrl ? [route.coverUrl] : []),
+    images: localCover ? [localCover] : (parseMaybeJson(route.images) || []),
     spots,
     rating: Number(route.rating ?? 4.8),
     hot: Number(route.hot ?? route.hotScore ?? 0),
