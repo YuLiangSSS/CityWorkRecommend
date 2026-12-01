@@ -1,0 +1,137 @@
+<view class="post-compose page">
+  <view class="compose-hero">
+    <view class="compose-topline">
+      <text>NEW STORY / 巷口投稿</text>
+      <text>{{content.length}} / 500</text>
+    </view>
+    <view class="compose-title display">写下今天，<br/><text>你走过的城市。</text></view>
+    <view class="compose-rule"></view>
+  </view>
+
+  <view class="page-body compose-body">
+    <view class="editor-card">
+      <textarea
+        class="content-editor"
+        value="{{content}}"
+        maxlength="500"
+        auto-height
+        placeholder="今天的风、路边的猫、拐角那家咖啡店……把这一段路写下来吧。"
+        placeholder-class="placeholder"
+        bindinput="onContentInput"
+      ></textarea>
+      <view class="editor-count">{{content.length}} / 500</view>
+    </view>
+
+    <view wx:if="{{sensitiveHit}}" class="sensitive-box">
+      <text class="sensitive-icon">!</text>
+      <view class="sensitive-copy">
+        <text class="sensitive-title">敏感词提示</text>
+        <text class="sensitive-text">{{sensitiveTip}}</text>
+      </view>
+    </view>
+
+    <view class="media-section">
+      <view class="section-line">
+        <text class="section-name">图片 <text class="section-en">PHOTOS</text></text>
+        <text class="section-tip">{{images.length}} / {{maxImages}} · 长按图片可预览</text>
+      </view>
+      <view class="image-grid">
+        <view wx:for="{{images}}" wx:key="localPath" class="image-item">
+          <image class="image-preview" src="{{item.url || item.localPath}}" mode="aspectFill" data-index="{{index}}" bindtap="previewImage"></image>
+          <view class="image-delete" data-index="{{index}}" catchtap="removeImage">×</view>
+          <view wx:if="{{item.uploading}}" class="image-mask"><text>上传中</text></view>
+          <view wx:if="{{item.failed}}" class="image-mask failed" data-index="{{index}}" catchtap="retryUpload"><text>上传失败<br/>点击重试</text></view>
+        </view>
+        <view wx:if="{{images.length !== maxImages}}" class="add-image" bindtap="chooseImages">
+          <text class="add-plus">+</text>
+          <text class="add-text">添加照片</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="associate-section">
+      <view class="section-line">
+        <text class="section-name">关联路线 <text class="section-en">ROUTE</text></text>
+        <text wx:if="{{routeId}}" class="section-clear" bindtap="clearRoute">清除</text>
+      </view>
+      <view wx:if="{{routeId}}" class="selected-route" bindtap="openRoutePicker">
+        <image class="selected-cover" src="{{selectedCover}}" mode="aspectFill"></image>
+        <view class="selected-copy">
+          <text class="selected-label">这条路，我走过</text>
+          <text class="selected-title">{{routeTitle}}</text>
+        </view>
+        <text class="selected-arrow">更换 →</text>
+      </view>
+      <view wx:else class="route-associate" bindtap="openRoutePicker">
+        <view class="associate-icon">◉</view>
+        <view class="associate-copy">
+          <text class="associate-title">关联一条 CityWalk 路线</text>
+          <text class="associate-sub">让看到的人也能沿着你的脚步走一遍</text>
+        </view>
+        <text class="associate-arrow">＋</text>
+      </view>
+    </view>
+
+    <view class="topic-section">
+      <view class="section-line">
+        <text class="section-name">话题 <text class="section-en">TOPIC</text></text>
+        <text class="section-tip">最多 1 个</text>
+      </view>
+      <view class="topic-input-wrap">
+        <text class="topic-hash">#</text>
+        <input class="topic-input" value="{{topic}}" maxlength="20" placeholder="给这段故事加个话题" placeholder-class="placeholder" bindinput="onTopicInput" />
+        <text class="topic-pick" bindtap="openTopicPicker">热门话题</text>
+      </view>
+      <view class="topic-suggest" wx:if="{{topics.length}}">
+        <view wx:for="{{topics}}" wx:key="*this" class="suggest-chip {{topic === item ? 'active' : ''}}" data-topic="{{item}}" bindtap="pickTopic">#{{item}}</view>
+      </view>
+    </view>
+
+    <view class="publish-note">
+      <text class="note-mark">✦</text>
+      <view class="note-copy">
+        <text class="note-title">发布说明</text>
+        <text class="note-text">内容会经过 DFA 敏感词检测；命中时自动转人工审核。请友善表达，尊重每一位同行者与街区居民。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+  <view class="bottom-bar publish-bottom">
+    <view class="draft-note">{{content.length ? '草稿会自动保留在本机' : '写下你的城市故事'}}</view>
+    <button class="btn btn-terra publish-btn" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">发布动态</button>
+  </view>
+
+  <view wx:if="{{showRoutePicker}}" class="mask" bindtap="closeRoutePicker" catchtouchmove="noop">
+    <view class="picker-sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">关联路线</text>
+        <text class="sheet-close" bindtap="closeRoutePicker">×</text>
+      </view>
+      <scroll-view scroll-y class="route-list">
+        <view wx:if="{{loadingRoutes}}" class="load-more">正在翻阅路线…</view>
+        <view wx:for="{{routes}}" wx:key="id" class="route-option" data-index="{{index}}" bindtap="selectRoute">
+          <image class="route-option-cover" src="{{item.cover}}" mode="aspectFill"></image>
+          <view class="route-option-info">
+            <text class="route-option-city">{{item.city}}</text>
+            <text class="route-option-title">{{item.title}}</text>
+            <text class="route-option-meta">{{item.distanceText}}</text>
+          </view>
+          <text class="route-option-check">{{routeId == item.id ? '✓' : '→'}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{showTopicPicker}}" class="mask" bindtap="closeTopicPicker" catchtouchmove="noop">
+    <view class="topic-sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">今天想聊什么？</text>
+        <text class="sheet-close" bindtap="closeTopicPicker">×</text>
+      </view>
+      <view class="topic-option-grid">
+        <view wx:for="{{topics}}" wx:key="*this" class="topic-option" data-topic="{{item}}" bindtap="pickTopic">#{{item}}</view>
+      </view>
+    </view>
+  </view>
+</view>

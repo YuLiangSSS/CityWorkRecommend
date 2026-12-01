@@ -1,0 +1,175 @@
+<view class="post-detail page">
+  <block wx:if="{{loading}}">
+    <view class="page-body" style="padding-top: 30rpx;">
+      <view class="skeleton" style="height: 64rpx; width: 55%;"></view>
+      <view class="skeleton" style="height: 320rpx; margin-top: 24rpx;"></view>
+      <view class="skeleton" style="height: 220rpx; margin-top: 24rpx;"></view>
+    </view>
+  </block>
+
+  <block wx:elif="{{post}}">
+    <view class="article-hero">
+      <view class="article-topline">
+        <text class="article-label">STREET NOTE / 巷口故事</text>
+        <text class="article-report" bindtap="openReport">举报</text>
+      </view>
+      <view class="article-topic" wx:if="{{post.topic}}">#{{post.topic}}</view>
+    </view>
+
+    <view class="page-body article-body">
+      <view wx:if="{{offline}}" class="offline-banner">
+        <text>{{errorMessage}}</text>
+        <text class="retry" bindtap="retry">重试</text>
+      </view>
+
+      <view class="author-card">
+        <image class="avatar avatar-lg" src="{{post.authorAvatar}}" mode="aspectFill"></image>
+        <view class="author-info">
+          <text class="author-name">{{post.authorName}}</text>
+          <text class="author-bio">{{post.authorBio || '城市漫游者'}}</text>
+        </view>
+        <view class="article-time">{{post.timeText}}</view>
+      </view>
+
+      <view class="article-content">
+        <text class="article-dropcap">{{post.dropcap}}</text>
+        <text>{{post.contentRest}}</text>
+      </view>
+
+      <view wx:if="{{post.images.length}}" class="article-images count-{{post.images.length}}">
+        <view wx:for="{{post.images}}" wx:key="*this" class="article-image-wrap" data-index="{{index}}" bindtap="previewImage">
+          <image class="article-image" src="{{item}}" mode="widthFix"></image>
+          <text class="article-img-no">{{index + 1}} / {{post.images.length}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{post.routeTitle}}" class="linked-route" bindtap="openRoute">
+        <view class="linked-icon">◉</view>
+        <view class="linked-copy">
+          <text class="linked-label">关联路线 / ROUTE</text>
+          <text class="linked-title">{{post.routeTitle}}</text>
+        </view>
+        <text class="linked-arrow">去看看 →</text>
+      </view>
+
+      <view class="article-sign">
+        <view class="sign-rule"></view>
+        <text>写于 {{post.timeText}}</text>
+        <text wx:if="{{post.location}}"> · {{post.location}}</text>
+      </view>
+
+      <view class="engagement-bar">
+        <view class="engagement-item {{post.liked ? 'liked' : ''}}" bindtap="toggleLike">
+          <text class="engagement-icon">{{post.liked ? '♥' : '♡'}}</text>
+          <text>{{post.likeText}}</text>
+        </view>
+        <view class="engagement-item" bindtap="focusComment">
+          <text class="engagement-icon">◯</text>
+          <text>{{post.commentText}}</text>
+        </view>
+        <view class="engagement-item" bindtap="openRepost">
+          <text class="engagement-icon">↗</text>
+          <text>{{post.repostText}}</text>
+        </view>
+        <button class="engagement-share" open-type="share">
+          <text>分享</text>
+        </button>
+      </view>
+
+      <view class="comments-section">
+        <view class="comments-head">
+          <view>
+            <text class="comments-kicker">CONVERSATIONS</text>
+            <text class="comments-title">巷口回声 <text class="comments-count">{{commentCount}}</text></text>
+          </view>
+          <text class="comments-sort">按时间</text>
+        </view>
+
+        <block wx:if="{{comments.length}}">
+          <view wx:for="{{comments}}" wx:key="id" class="comment-card">
+            <image class="avatar" src="{{item.authorAvatar}}" mode="aspectFill"></image>
+            <view class="comment-main">
+              <view class="comment-head">
+                <text class="comment-name">{{item.authorName}}</text>
+                <text class="comment-time">{{item.timeText}}</text>
+              </view>
+              <view class="comment-text">{{item.content}}</view>
+              <view wx:if="{{item.parentLabel}}" class="comment-parent">{{item.parentLabel}}</view>
+            </view>
+          </view>
+        </block>
+        <view wx:else class="comments-empty">
+          <text class="comments-empty-mark">“</text>
+          <text class="comments-empty-title">还没有人接话</text>
+          <text class="comments-empty-text">说点什么，让这条巷口热闹起来。</text>
+        </view>
+
+        <view class="comments-more">
+          <text wx:if="{{commentsLoading}}">正在加载更多回声…</text>
+          <text wx:elif="{{commentsHasMore}}">上滑查看更早的评论</text>
+          <text wx:else>— 每一条回声都被好好收着 —</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+    <view class="bottom-bar comment-bar">
+      <image class="avatar avatar-sm" src="{{currentUser.avatar || '/assets/images/avatar-default.png'}}" mode="aspectFill"></image>
+      <view class="comment-input-wrap">
+        <input
+          class="comment-input"
+          value="{{commentInput}}"
+          focus="{{commentFocus}}"
+          placeholder="说点什么，留下一句巷口回声…"
+          placeholder-class="placeholder"
+          confirm-type="send"
+          maxlength="200"
+          bindinput="onCommentInput"
+          bindconfirm="sendComment"
+        />
+      </view>
+      <button class="btn btn-primary comment-send" bindtap="sendComment" loading="{{actionBusy}}" disabled="{{actionBusy || !commentInput}}">发送</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="empty" style="padding-top: 220rpx;">
+      <view class="empty-art">文</view>
+      <view class="empty-title">这条动态不在了</view>
+      <view class="empty-text">{{errorMessage || '它可能已被删除或设为私密。'}}</view>
+      <button class="btn btn-outline btn-sm" bindtap="retry">重新加载</button>
+    </view>
+  </block>
+
+  <view wx:if="{{showRepost}}" class="mask" bindtap="closeRepost" catchtouchmove="noop">
+    <view class="repost-sheet" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">转发这条巷口故事</text>
+        <view class="modal-close" bindtap="closeRepost">×</view>
+      </view>
+      <textarea class="textarea" value="{{repostComment}}" maxlength="140" bindinput="onRepostInput" placeholder="可以留一句话，再说说为什么想分享…" placeholder-class="placeholder"></textarea>
+      <button class="btn btn-primary btn-block" style="margin-top: 24rpx;" bindtap="submitRepost" loading="{{actionBusy}}" disabled="{{actionBusy}}">转发到我的动态</button>
+    </view>
+  </view>
+
+  <view wx:if="{{showReport}}" class="mask" bindtap="closeReport" catchtouchmove="noop">
+    <view class="report-sheet" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">举报这条动态</text>
+        <view class="modal-close" bindtap="closeReport">×</view>
+      </view>
+      <view class="report-tip">选择原因，运营会尽快核实。举报信息仅用于平台治理。</view>
+      <view class="report-reasons">
+        <view
+          wx:for="{{reportReasons}}"
+          wx:key="*this"
+          class="report-reason {{reportReason === item ? 'selected' : ''}}"
+          data-reason="{{item}}"
+          bindtap="selectReportReason"
+        >{{item}}</view>
+      </view>
+      <textarea class="textarea report-textarea" value="{{reportDetail}}" maxlength="200" bindinput="onReportDetail" placeholder="补充说明（选填）" placeholder-class="placeholder"></textarea>
+      <button class="btn btn-danger btn-block" style="margin-top: 20rpx;" bindtap="submitReport" loading="{{actionBusy}}" disabled="{{actionBusy}}">提交举报</button>
+    </view>
+  </view>
+</view>

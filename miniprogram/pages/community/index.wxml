@@ -1,0 +1,120 @@
+<view class="community-page page">
+  <view class="community-hero">
+    <view class="hero-topline">
+      <text>STREET NOTES / 巷口见闻</text>
+      <text>VOL. 012</text>
+    </view>
+    <view class="community-title display">城市很大，<br/><text>故事就在巷口。</text></view>
+    <view class="community-sub">看看今天，大家都在哪一条路上。</view>
+    <view class="hero-collage">
+      <view class="collage-card card-a">WALK<br/>SLOWLY</view>
+      <view class="collage-card card-b">街<br/>角</view>
+      <view class="collage-line"></view>
+      <view class="collage-note">一张照片，一段路，<br/>都是城市写给我们的信。</view>
+    </view>
+  </view>
+
+  <view class="topic-tabs-wrap">
+    <scroll-view scroll-x class="topic-tabs-scroll" show-scrollbar="{{false}}">
+      <view class="topic-tabs-inner">
+        <view
+          wx:for="{{topics}}"
+          wx:key="name"
+          class="topic-tab {{activeTopic === item.name ? 'active' : ''}}"
+          data-topic="{{item.name}}"
+          bindtap="selectTopic"
+        >
+          <text>{{item.label || item.name}}</text>
+          <text wx:if="{{item.count}}" class="topic-tab-count">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="page-body community-body">
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>本地服务未连接，正在展示社区样张。</text>
+      <text class="retry" bindtap="retry">重新连接</text>
+    </view>
+
+    <view class="feed-head">
+      <view>
+        <text class="feed-kicker">LATEST STORIES</text>
+        <text class="feed-title">{{activeTopicName}}</text>
+      </view>
+      <text class="feed-count">{{total}} 篇</text>
+    </view>
+
+    <block wx:if="{{loading}}">
+      <view wx:for="{{[1,2,3]}}" wx:key="*this" class="post-skeleton">
+        <view class="skeleton" style="width: 64rpx; height: 64rpx; border-radius: 50%;"></view>
+        <view class="post-skeleton-copy">
+          <view class="skeleton sk-line short"></view>
+          <view class="skeleton sk-line mid"></view>
+          <view class="skeleton" style="height: 260rpx;"></view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{posts.length}}">
+      <view wx:for="{{posts}}" wx:key="id" class="post-card" data-id="{{item.id}}" bindtap="openDetail">
+        <view class="post-head">
+          <image class="avatar" src="{{item.authorAvatar}}" mode="aspectFill"></image>
+          <view class="post-author">
+            <view class="author-line">
+              <text class="author-name">{{item.authorName}}</text>
+              <text wx:if="{{item.authorCity}}" class="author-city">{{item.authorCity}}</text>
+            </view>
+            <text class="post-time">{{item.timeText}}</text>
+          </view>
+          <text wx:if="{{item.topic}}" class="post-topic">#{{item.topic}}</text>
+        </view>
+
+        <view class="post-content line-3">{{item.content}}</view>
+
+        <view wx:if="{{item.images.length}}" class="post-images count-{{item.images.length}}">
+          <view wx:for="{{item.images}}" wx:for-item="img" wx:for-index="imgIndex" wx:key="*this" class="post-image-wrap" data-index="{{index}}" data-urls="{{item.images}}" catchtap="previewImages">
+            <image class="post-image" src="{{img}}" mode="aspectFill"></image>
+            <view wx:if="{{imgIndex === 2 && item.imageCount > 3}}" class="image-more">+{{item.imageCount - 3}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{item.routeTitle}}" class="post-route">
+          <text class="route-icon">◉</text>
+          <text>{{item.routeTitle}}</text>
+          <text class="route-arrow">→</text>
+        </view>
+
+        <view class="post-actions">
+          <view class="post-action {{item.liked ? 'liked' : ''}}" data-id="{{item.id}}" data-index="{{index}}" catchtap="toggleLike">
+            <text class="action-glyph">{{item.liked ? '♥' : '♡'}}</text>
+            <text>{{item.likeText}}</text>
+          </view>
+          <view class="post-action">
+            <text class="action-glyph">◯</text>
+            <text>{{item.commentText}}</text>
+          </view>
+          <view class="post-action">
+            <text class="action-glyph">↗</text>
+            <text>{{item.repostText}}</text>
+          </view>
+          <view class="post-read">阅读全文 →</view>
+        </view>
+      </view>
+      <view class="load-more">
+        <text wx:if="{{loadingMore}}">正在翻开下一页···</text>
+        <text wx:elif="{{hasMore}}">上滑继续看巷口新鲜事</text>
+        <text wx:else>— 今天的故事先看到这里 —</text>
+      </view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-art">记</view>
+      <view class="empty-title">这个话题还没有故事</view>
+      <view class="empty-text">不如由你写下第一篇，把今天的巷口留下来。</view>
+      <button class="btn btn-outline btn-sm" bindtap="goPublish">发布动态</button>
+    </view>
+  </view>
+
+  <view class="fab community-fab" bindtap="goPublish"><text class="plus">+</text>写一篇</view>
+</view>
