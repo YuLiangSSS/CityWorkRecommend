@@ -1,0 +1,235 @@
+<view class="team-detail page">
+  <block wx:if="{{loading}}">
+    <view class="skeleton" style="height: 500rpx;"></view>
+    <view class="page-body">
+      <view class="skeleton sk-card" style="height: 240rpx;"></view>
+      <view class="skeleton sk-card" style="height: 280rpx;"></view>
+    </view>
+  </block>
+
+  <block wx:elif="{{team}}">
+    <view class="team-cover">
+      <image class="cover-img" src="{{team.cover}}" mode="aspectFill"></image>
+      <view class="cover-shade"></view>
+      <view class="cover-top">
+        <text class="cover-label">TEAM / {{team.id}}</text>
+        <view class="hero-status {{team.statusTone}}">{{team.statusText}}</view>
+      </view>
+      <view class="cover-title display">{{team.title}}</view>
+      <view class="cover-meta">
+        <text>{{team.dateText}}</text>
+        <text class="dot">·</text>
+        <text>{{team.currentMembers}}/{{team.maxMembers}} 人</text>
+      </view>
+    </view>
+
+    <view class="page-body team-body">
+      <view wx:if="{{offline}}" class="offline-banner">
+        <text>本地服务未连接，当前展示队伍样张。</text>
+        <text class="retry" bindtap="retry">重试</text>
+      </view>
+
+      <view class="team-main-card">
+        <view class="status-flow">
+          <view wx:for="{{statusSteps}}" wx:key="label" class="flow-item {{item.state}}">
+            <view class="flow-dot"><text wx:if="{{item.state === 'done'}}">✓</text><text wx:else>{{index + 1}}</text></view>
+            <text class="flow-label">{{item.label}}</text>
+            <view wx:if="{{item.state === 'next'}}" class="flow-hint">等待出发</view>
+          </view>
+        </view>
+        <view class="info-rows">
+          <view class="info-row">
+            <view class="info-icon">◷</view>
+            <view class="info-copy">
+              <text class="info-label">出发时间</text>
+              <text class="info-value">{{team.dateText}}</text>
+            </view>
+            <text class="info-relative">{{team.relativeText}}</text>
+          </view>
+          <view class="info-row" bindtap="openMeeting">
+            <view class="info-icon">⌖</view>
+            <view class="info-copy">
+              <text class="info-label">集合地点</text>
+              <text class="info-value">{{team.meetingPoint}}</text>
+            </view>
+            <text class="info-action">导航 ↗</text>
+          </view>
+          <view class="info-row">
+            <view class="info-icon">♧</view>
+            <view class="info-copy">
+              <text class="info-label">契约与信用</text>
+              <text class="info-value">{{team.contractText}} · 队长信用 {{team.leaderCredit}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="route-strip" bindtap="goRoute">
+        <image class="route-thumb" src="{{team.cover}}" mode="aspectFill"></image>
+        <view class="route-copy">
+          <text class="route-label">本次路线 / ROUTE</text>
+          <text class="route-title">{{team.routeTitle}}</text>
+          <text class="route-meta">{{team.route.distanceText}} · {{team.route.durationText}} · {{team.route.difficultyText}}</text>
+        </view>
+        <text class="route-arrow">→</text>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">LEADER'S NOTE</view>
+            <view class="section-title">队长的话</view>
+          </view>
+        </view>
+        <view class="leader-note">
+          <view class="leader-head">
+            <image class="avatar" src="{{team.leaderAvatar}}" mode="aspectFill"></image>
+            <view class="leader-info">
+              <view class="leader-name">{{team.leaderName}} <text class="leader-tag">队长</text></view>
+              <view class="leader-credit">信用分 {{team.leaderCredit}} · 本队发起人</view>
+            </view>
+            <view class="credit-seal">可信<br/>同行</view>
+          </view>
+          <view class="leader-text">{{team.description || '不赶路，慢慢走，沿途的风景和对话都值得停留。'}}</view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">TRAVEL COMPANIONS</view>
+            <view class="section-title">同行的人 <text class="member-num">{{team.currentMembers}}/{{team.maxMembers}}</text></view>
+          </view>
+          <text class="section-sub">还差 {{team.remaining}} 人</text>
+        </view>
+        <view class="member-grid">
+          <view wx:for="{{team.members}}" wx:key="id" class="member-card">
+            <image class="member-face" src="{{item.avatar}}" mode="aspectFill"></image>
+            <text class="member-name">{{item.nickname}}</text>
+            <text class="member-role {{item.roleText === '队长' ? 'leader' : ''}}">{{item.roleText}}</text>
+            <text class="member-score">信用 {{item.creditScore}}</text>
+            <view wx:if="{{item.showReviewEntry}}" class="review-link" data-id="{{item.id}}" bindtap="openReview">评价 TA</view>
+          </view>
+          <view wx:if="{{team.remaining > 0}}" class="member-card vacant">
+            <view class="vacant-plus">+</view>
+            <text class="member-name">等你来</text>
+            <text class="member-score">{{team.remaining}} 个空位</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{isLeader}}" class="section applications-section">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">REQUESTS</view>
+            <view class="section-title">入队申请 <text class="member-num">{{applications.length}}</text></view>
+          </view>
+          <text class="section-sub">仅队长可见</text>
+        </view>
+        <view wx:if="{{applications.length}}" class="application-list">
+          <view wx:for="{{applications}}" wx:key="id" class="application-card">
+            <image class="avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+            <view class="application-main">
+              <view class="application-head">
+                <text class="application-name">{{item.nickname}}</text>
+                <text class="application-credit">信用 {{item.creditScore}}</text>
+              </view>
+              <view class="application-msg">{{item.applyMessage}}</view>
+              <view class="application-time">{{item.timeText}}</view>
+            </view>
+            <view class="application-actions">
+              <button class="mini-btn reject" data-id="{{item.applyMemberId}}" data-approve="false" bindtap="approveApplication">婉拒</button>
+              <button class="mini-btn approve" data-id="{{item.applyMemberId}}" data-approve="true" bindtap="approveApplication">通过</button>
+            </view>
+          </view>
+        </view>
+        <view wx:else class="application-empty">
+          <text class="application-empty-mark">⌛</text>
+          <text>还没有新的入队申请</text>
+        </view>
+      </view>
+
+      <view wx:if="{{isFinished && reviews.length}}" class="section">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">AFTER THE WALK</view>
+            <view class="section-title">同行评价</view>
+          </view>
+        </view>
+        <view wx:for="{{reviews}}" wx:key="id" class="review-card">
+          <view class="review-head">
+            <text class="review-name">{{item.reviewerName}}</text>
+            <text class="review-stars">{{item.starText}}</text>
+          </view>
+          <view class="review-content">{{item.content}}</view>
+        </view>
+      </view>
+
+      <view class="team-more">
+        <text wx:if="{{isLeader && isRecruiting}}" class="more-link danger" data-action="dissolve" bindtap="confirmAction">解散队伍</text>
+        <text class="more-link" bindtap="reportTeam">举报异常</text>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+    <view class="bottom-bar team-actions">
+      <button class="share-action" open-type="share">
+        <text class="share-icon">↗</text>
+        <text class="share-label">分享</text>
+      </button>
+      <button wx:if="{{showChat}}" class="btn btn-light chat-btn" bindtap="goChat">队伍群聊</button>
+      <button wx:if="{{canApply}}" class="btn btn-terra join-btn" bindtap="openJoin">申请加入</button>
+      <button wx:elif="{{applyPending}}" class="btn btn-light join-btn" disabled>申请审核中</button>
+      <button wx:if="{{canStart}}" class="btn btn-primary manage-btn" data-action="start" bindtap="confirmAction" disabled="{{actionBusy}}">开始行程</button>
+      <button wx:elif="{{canFinish}}" class="btn btn-primary manage-btn" data-action="finish" bindtap="confirmAction" disabled="{{actionBusy}}">结束行程</button>
+      <button wx:elif="{{canLeave}}" class="btn btn-danger manage-btn" data-action="leave" bindtap="confirmAction" disabled="{{actionBusy}}">退出队伍</button>
+      <button wx:elif="{{isFinished}}" class="btn btn-light manage-btn" disabled>行程已结束</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="empty" style="padding-top: 220rpx;">
+      <view class="empty-art">队</view>
+      <view class="empty-title">没有找到这支队伍</view>
+      <view class="empty-text">它可能已经解散，或链接已失效。</view>
+      <button class="btn btn-outline btn-sm" bindtap="retry">重新加载</button>
+    </view>
+  </block>
+
+  <view wx:if="{{showJoin}}" class="mask" bindtap="closeJoin" catchtouchmove="noop">
+    <view class="join-modal" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">申请加入</text>
+        <view class="modal-close" bindtap="closeJoin">×</view>
+      </view>
+      <view class="join-tip">让队长更了解你一点。申请通过后会收到站内信提醒。</view>
+      <textarea class="textarea" value="{{joinMessage}}" maxlength="120" bindinput="onJoinInput" placeholder="说说你为什么想加入这支队伍…" placeholder-class="placeholder"></textarea>
+      <button class="btn btn-terra btn-block" style="margin-top: 24rpx;" bindtap="submitJoin" loading="{{actionBusy}}" disabled="{{actionBusy}}">发出申请</button>
+    </view>
+  </view>
+
+  <view wx:if="{{showReview}}" class="mask" bindtap="closeReview" catchtouchmove="noop">
+    <view class="review-modal" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">评价同行队友</text>
+        <view class="modal-close" bindtap="closeReview">×</view>
+      </view>
+      <view class="review-target">
+        <image class="avatar avatar-lg" src="{{reviewTarget.avatar}}" mode="aspectFill"></image>
+        <text class="review-target-name">{{reviewTarget.nickname}}</text>
+        <text class="review-target-sub">这次一起走路的感觉怎么样？</text>
+      </view>
+      <view class="star-row">
+        <text
+          wx:for="{{stars}}"
+          wx:key="value"
+          class="star {{item.lit ? 'lit' : ''}}"
+          data-star="{{item.value}}"
+          bindtap="setRating"
+        >★</text>
+      </view>
+      <textarea class="textarea" value="{{reviewContent}}" maxlength="200" bindinput="onReviewInput" placeholder="留一句话给这位同行者…" placeholder-class="placeholder"></textarea>
+      <button class="btn btn-primary btn-block" style="margin-top: 22rpx;" bindtap="submitReview" loading="{{actionBusy}}" disabled="{{actionBusy}}">提交评价</button>
+    </view>
+  </view>
+</view>

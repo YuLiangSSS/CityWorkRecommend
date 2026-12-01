@@ -1,0 +1,428 @@
+.create-page {
+  background: #F7F3E8;
+  min-height: 100vh;
+}
+
+.create-hero {
+  background: #1F4E3D;
+  color: #FFF9E8;
+  padding: 38rpx 34rpx 40rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.create-hero::after {
+  content: "走";
+  position: absolute;
+  right: 18rpx;
+  bottom: -56rpx;
+  font-family: "Songti SC", serif;
+  font-size: 270rpx;
+  color: rgba(255, 249, 232, .05);
+  line-height: 1;
+}
+
+.hero-kicker {
+  font-size: 17rpx;
+  letter-spacing: 3rpx;
+  color: rgba(255, 249, 232, .58);
+}
+
+.create-title {
+  margin-top: 20rpx;
+  font-size: 54rpx;
+  line-height: 1.4;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-rule {
+  width: 68rpx;
+  height: 4rpx;
+  background: #E66A3C;
+  margin-top: 22rpx;
+}
+
+.create-body {
+  padding-top: 32rpx;
+  padding-bottom: 20rpx;
+}
+
+.form-section {
+  display: flex;
+  margin-bottom: 38rpx;
+}
+
+.section-number {
+  width: 54rpx;
+  flex-shrink: 0;
+  font-family: "Songti SC", serif;
+  font-size: 22rpx;
+  color: #E66A3C;
+  padding-top: 10rpx;
+  letter-spacing: 1rpx;
+}
+
+.section-content {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6rpx;
+}
+
+.form-section-title {
+  font-family: "Songti SC", serif;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #2A4033;
+}
+
+.form-section-sub {
+  color: #8B978E;
+  font-size: 21rpx;
+  margin-top: 5rpx;
+  margin-bottom: 18rpx;
+}
+
+.route-selector {
+  margin-top: 16rpx;
+  border: 1rpx dashed rgba(31, 78, 61, .25);
+  border-radius: 10rpx;
+  background: #FCF8EE;
+  padding: 22rpx;
+}
+
+.route-selector.chosen {
+  padding: 12rpx;
+  border-style: solid;
+}
+
+.chosen-route {
+  display: flex;
+  align-items: center;
+}
+
+.chosen-cover {
+  width: 180rpx;
+  height: 125rpx;
+  border-radius: 4rpx;
+  flex-shrink: 0;
+}
+
+.chosen-info {
+  margin-left: 20rpx;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.chosen-label {
+  font-size: 15rpx;
+  letter-spacing: 2rpx;
+  color: #E66A3C;
+}
+
+.chosen-title {
+  font-family: "Songti SC", serif;
+  font-size: 31rpx;
+  font-weight: 700;
+  color: #2D4336;
+  margin-top: 5rpx;
+}
+
+.chosen-hint {
+  font-size: 18rpx;
+  color: #9BA59C;
+  margin-top: 5rpx;
+}
+
+.route-empty {
+  display: flex;
+  align-items: center;
+}
+
+.route-empty-icon {
+  width: 70rpx;
+  height: 70rpx;
+  border-radius: 50%;
+  background: #EAE2D1;
+  color: #1F4E3D;
+  font-size: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+}
+
+.route-empty-title {
+  font-size: 25rpx;
+  color: #3B5042;
+  font-weight: 600;
+}
+
+.route-empty-sub {
+  font-size: 19rpx;
+  color: #9AA49B;
+  margin-top: 3rpx;
+}
+
+.route-empty .arrow {
+  margin-left: auto;
+}
+
+.form-row {
+  display: flex;
+  margin: 0 -8rpx;
+}
+
+.form-col {
+  flex: 1;
+  margin: 0 8rpx 18rpx;
+  min-width: 0;
+}
+
+.counter {
+  font-size: 18rpx;
+  color: #9DA79E;
+}
+
+.meeting-field {
+  min-height: 88rpx;
+  padding: 0 18rpx;
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(31, 78, 61, 0.14);
+  background: #FBF7EE;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 23rpx;
+}
+
+.loc-icon {
+  color: #E66A3C;
+  font-size: 26rpx;
+}
+
+.mini-input {
+  height: 72rpx;
+  border-bottom: 1rpx solid rgba(31, 78, 61, .16);
+  font-size: 23rpx;
+  color: #53665A;
+}
+
+.desc-textarea {
+  margin-top: 10rpx;
+  min-height: 240rpx;
+}
+
+.word-counter {
+  text-align: right;
+  color: #A1ABA2;
+  font-size: 18rpx;
+  margin-top: 6rpx;
+}
+
+.contract-card {
+  margin-top: 8rpx;
+  background: #1F4E3D;
+  color: #FFF9E8;
+  border-radius: 12rpx;
+  padding: 28rpx 28rpx 24rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.contract-card::after {
+  content: "";
+  position: absolute;
+  right: -70rpx;
+  top: -70rpx;
+  width: 220rpx;
+  height: 220rpx;
+  border: 1rpx solid rgba(255, 249, 232, .14);
+  border-radius: 50%;
+}
+
+.contract-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.contract-label {
+  font-size: 16rpx;
+  letter-spacing: 3rpx;
+  color: rgba(255, 249, 232, .55);
+}
+
+.contract-credit {
+  display: flex;
+  align-items: baseline;
+}
+
+.contract-credit .num {
+  font-family: "Songti SC", serif;
+  font-size: 56rpx;
+  color: #E4B84C;
+  line-height: 1;
+}
+
+.contract-credit .unit {
+  font-size: 18rpx;
+  color: rgba(255, 249, 232, .62);
+  margin-left: 5rpx;
+}
+
+.contract-title {
+  font-family: "Songti SC", serif;
+  font-size: 29rpx;
+  margin-top: 8rpx;
+}
+
+.contract-rules {
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(255, 249, 232, .16);
+}
+
+.rule-row {
+  display: flex;
+  align-items: flex-start;
+  font-size: 20rpx;
+  color: rgba(255, 249, 232, .7);
+  line-height: 1.7;
+  margin-bottom: 8rpx;
+}
+
+.rule-index {
+  color: #E4B84C;
+  margin-right: 12rpx;
+  font-size: 16rpx;
+  letter-spacing: 1rpx;
+  padding-top: 3rpx;
+}
+
+.credit-status {
+  margin-top: 16rpx;
+  padding: 12rpx 16rpx;
+  background: rgba(255, 249, 232, .08);
+  border-left: 3rpx solid #E4B84C;
+  font-size: 19rpx;
+  color: rgba(255, 249, 232, .78);
+}
+
+.credit-status.warn {
+  border-color: #E66A3C;
+  color: #F6C7B7;
+}
+
+.create-bottom {
+  justify-content: space-between;
+}
+
+.bottom-note {
+  display: flex;
+  flex-direction: column;
+  color: #8C988F;
+  font-size: 18rpx;
+  line-height: 1.5;
+}
+
+.bottom-note-label {
+  color: #E66A3C;
+  font-size: 16rpx;
+  letter-spacing: 1rpx;
+}
+
+.submit-btn {
+  width: 250rpx;
+  height: 82rpx;
+  font-size: 26rpx;
+}
+
+.route-picker {
+  width: 100%;
+  max-height: 80vh;
+  background: #FFFDF7;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 30rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
+  animation: sheetUp .24s ease both;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.sheet-title {
+  display: block;
+  font-family: "Songti SC", serif;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #22342C;
+}
+
+.sheet-sub {
+  display: block;
+  color: #94A096;
+  font-size: 20rpx;
+  margin-top: 3rpx;
+}
+
+.sheet-close {
+  color: #8A968B;
+  font-size: 44rpx;
+  line-height: 1;
+  padding: 4rpx 8rpx;
+}
+
+.route-list {
+  max-height: 58vh;
+}
+
+.route-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid rgba(31, 78, 61, .08);
+}
+
+.route-item-cover {
+  width: 150rpx;
+  height: 105rpx;
+  border-radius: 4rpx;
+  flex-shrink: 0;
+}
+
+.route-item-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 18rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.route-item-city {
+  font-size: 15rpx;
+  letter-spacing: 2rpx;
+  color: #E66A3C;
+}
+
+.route-item-title {
+  font-family: "Songti SC", serif;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2D4236;
+}
+
+.route-item-meta {
+  font-size: 18rpx;
+  color: #98A298;
+}
+
+.route-item-check {
+  color: #E66A3C;
+  font-size: 28rpx;
+  margin-left: 12rpx;
+}

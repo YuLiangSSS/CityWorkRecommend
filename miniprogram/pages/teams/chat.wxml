@@ -1,0 +1,91 @@
+<view class="chat-page">
+  <view class="chat-header">
+    <view class="chat-info">
+      <text class="chat-title">{{teamTitle}}</text>
+      <view class="chat-status">
+        <view class="online-dot {{connected ? 'on' : ''}}"></view>
+        <text>{{statusText}}{{memberCount ? ' · ' + memberCount + ' 人' : ''}}</text>
+      </view>
+    </view>
+    <view class="chat-avatar-stack">
+      <image class="avatar avatar-sm" src="/assets/images/avatar-default.png"></image>
+      <image class="avatar avatar-sm" src="/assets/images/avatar-default.png"></image>
+    </view>
+  </view>
+
+  <view wx:if="{{!connected}}" class="connection-banner">
+    <text>{{connecting ? '正在建立实时连接…' : '实时连接已断开，消息将通过 HTTP 兜底发送'}}</text>
+    <text class="reconnect-btn" bindtap="connectSocket">立即重连</text>
+  </view>
+
+  <scroll-view
+    class="chat-scroll"
+    scroll-y
+    scroll-into-view="{{scrollIntoView}}"
+    scroll-with-animation
+    upper-threshold="40"
+    bindscrolltoupper="onScrollUpper"
+  >
+    <view class="history-load">
+      <text wx:if="{{loadingHistory}}">正在翻找更早的消息…</text>
+      <text wx:elif="{{hasMore}}" bindtap="loadOlder">↑ 加载更早的消息</text>
+      <text wx:else>— 这是这段旅程的开始 —</text>
+    </view>
+
+    <view class="chat-date">
+      <text>队伍群聊</text>
+      <text>请友善交流，让每一次同行都值得记住</text>
+    </view>
+
+    <view wx:if="{{!messages.length}}" class="chat-empty">
+      <view class="chat-empty-art">聊</view>
+      <view class="chat-empty-title">先说一句「你好」吧</view>
+      <view class="chat-empty-text">集合点怎么走、需要带什么、路上想听什么歌，都可以在这里说。</view>
+    </view>
+
+    <view wx:for="{{messages}}" wx:key="id" id="msg-{{item.id}}" class="message-row {{item.isSelf ? 'self' : ''}} {{item.type === 'system' ? 'system' : ''}}">
+      <block wx:if="{{item.type === 'system'}}">
+        <text class="system-message">{{item.content}}</text>
+      </block>
+      <block wx:else>
+        <image wx:if="{{!item.isSelf}}" class="message-avatar" src="{{item.senderAvatar}}" mode="aspectFill"></image>
+        <view class="message-main">
+          <view class="message-meta">
+            <text class="sender">{{item.isSelf ? '我' : item.senderName}}</text>
+            <text class="message-time">{{item.timeText}}</text>
+          </view>
+          <view class="bubble {{item.isSelf ? 'bubble-self' : ''}}">
+            <image wx:if="{{item.isImage}}" class="message-image" src="{{item.content}}" mode="widthFix" data-url="{{item.content}}" bindtap="previewImage"></image>
+            <text wx:else class="message-text">{{item.content}}</text>
+            <text wx:if="{{item.pending}}" class="send-state">发送中</text>
+            <text wx:if="{{item.failed}}" class="send-state error">发送失败</text>
+          </view>
+        </view>
+        <image wx:if="{{item.isSelf}}" class="message-avatar self-avatar" src="{{item.senderAvatar}}" mode="aspectFill"></image>
+      </block>
+    </view>
+    <view class="scroll-bottom-space"></view>
+  </scroll-view>
+
+  <view class="composer">
+    <view class="image-btn {{uploading ? 'uploading' : ''}}" bindtap="chooseImage">
+      <text wx:if="{{!uploading}}">▧</text>
+      <text wx:else class="upload-text">···</text>
+    </view>
+    <view class="input-shell">
+      <input
+        class="message-input"
+        value="{{inputValue}}"
+        placeholder="说点什么，和同行的人打个招呼…"
+        placeholder-class="placeholder"
+        confirm-type="send"
+        adjust-position
+        cursor-spacing="24"
+        maxlength="500"
+        bindinput="onInput"
+        bindconfirm="sendText"
+      />
+    </view>
+    <button class="send-btn {{inputValue ? 'ready' : ''}}" bindtap="sendText">发送</button>
+  </view>
+</view>

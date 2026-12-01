@@ -1,0 +1,151 @@
+<view class="create-page page">
+  <view class="create-hero">
+    <view class="hero-kicker">START A WALK / 发起一次相遇</view>
+    <view class="create-title display">把一句「一起走吧」，<br/>变成真的出发。</view>
+    <view class="hero-rule"></view>
+  </view>
+
+  <view class="page-body create-body">
+    <view class="form-section">
+      <view class="section-number">01</view>
+      <view class="section-content">
+        <view class="form-section-title">选一条路线</view>
+        <view class="form-section-sub">路线决定风景，也决定今天同行的人。</view>
+        <view class="route-selector {{routeId ? 'chosen' : ''}}" bindtap="openRoutePicker">
+          <view wx:if="{{routeId}}" class="chosen-route">
+            <image class="chosen-cover" src="{{selectedCover}}" mode="aspectFill"></image>
+            <view class="chosen-info">
+              <text class="chosen-label">SELECTED ROUTE</text>
+              <text class="chosen-title">{{routeTitle}}</text>
+              <text class="chosen-hint">点击更换路线</text>
+            </view>
+          </view>
+          <view wx:else class="route-empty">
+            <view class="route-empty-icon">⌖</view>
+            <view>
+              <view class="route-empty-title">选择一条 CityWalk 路线</view>
+              <view class="route-empty-sub">从西湖到梧桐街区，挑一条想走的路</view>
+            </view>
+            <text class="arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-number">02</view>
+      <view class="section-content">
+        <view class="form-section-title">给这次出发一个名字</view>
+        <view class="form-group" style="margin-top: 18rpx;">
+          <view class="input-wrap">
+            <input class="input" value="{{title}}" maxlength="30" placeholder="例如：西湖日落散步局" placeholder-class="placeholder" bindinput="onTitleInput" />
+            <text class="counter">{{title.length}}/30</text>
+          </view>
+        </view>
+        <view class="form-row">
+          <view class="form-col">
+            <view class="form-label">出发日期</view>
+            <picker mode="date" value="{{startDate}}" start="{{minDate}}" bindchange="onDateChange">
+              <view class="picker-field"><text>{{startDate}}</text><text class="arrow">⌄</text></view>
+            </picker>
+          </view>
+          <view class="form-col">
+            <view class="form-label">集合时间</view>
+            <picker mode="time" value="{{startClock}}" bindchange="onClockChange">
+              <view class="picker-field"><text>{{startClock}}</text><text class="arrow">⌄</text></view>
+            </picker>
+          </view>
+        </view>
+        <view class="form-row">
+          <view class="form-col">
+            <view class="form-label">最多人数</view>
+            <picker mode="selector" range="{{memberOptions}}" value="{{memberIndex}}" bindchange="onMemberChange">
+              <view class="picker-field"><text>{{maxMembers}} 人</text><text class="arrow">⌄</text></view>
+            </picker>
+          </view>
+          <view class="form-col">
+            <view class="form-label">集合点 <text class="hint">点击地图选择</text></view>
+            <view class="meeting-field" bindtap="chooseMeetingPoint">
+              <text class="{{meetingPoint ? '' : 'placeholder'}}">{{meetingPoint || '选择集合地点'}}</text>
+              <text class="loc-icon">⌖</text>
+            </view>
+          </view>
+        </view>
+        <view class="form-group" wx:if="{{meetingPoint}}">
+          <input class="mini-input" value="{{meetingPoint}}" bindinput="onMeetingInput" placeholder="补充集合点说明" placeholder-class="placeholder" />
+        </view>
+      </view>
+    </view>
+
+    <view class="form-section">
+      <view class="section-number">03</view>
+      <view class="section-content">
+        <view class="form-section-title">留下一句话</view>
+        <view class="form-section-sub">说说节奏、想看的风景，或你希望遇到怎样的同行者。</view>
+        <textarea
+          class="textarea desc-textarea"
+          value="{{description}}"
+          maxlength="300"
+          placeholder="不赶路，沿白堤慢慢走到孤山看日落。结束后可以一起去喝一杯热饮…"
+          placeholder-class="placeholder"
+          bindinput="onDescriptionInput"
+        ></textarea>
+        <view class="word-counter">{{description.length}} / 300</view>
+      </view>
+    </view>
+
+    <view class="contract-card">
+      <view class="contract-top">
+        <view class="contract-label">CONTRACT / 契约金</view>
+        <view class="contract-credit"><text class="num">10</text><text class="unit">信用分</text></view>
+      </view>
+      <view class="contract-title">认真出发，也认真对待同行的人。</view>
+      <view class="contract-rules">
+        <view class="rule-row"><text class="rule-index">01</text><text>发起时冻结 10 信用分，按时成行后自动返还。</text></view>
+        <view class="rule-row"><text class="rule-index">02</text><text>出发前 24 小时内退出，按规则计入违约。</text></view>
+        <view class="rule-row"><text class="rule-index">03</text><text>队长解散队伍，契约金全额返还给成员。</text></view>
+        <view class="rule-row"><text class="rule-index">04</text><text>VIP 会员发起组队不限次数。</text></view>
+      </view>
+      <view class="credit-status {{canCreateTeam ? '' : 'warn'}}">{{creditTip}}</view>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+  <view class="bottom-bar create-bottom">
+    <view class="bottom-note">
+      <text class="bottom-note-label">发起后</text>
+      <text>可在队伍详情中审批申请</text>
+    </view>
+    <button class="btn btn-terra submit-btn" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">确认发起</button>
+  </view>
+
+  <view wx:if="{{showRoutePicker}}" class="mask" bindtap="closeRoutePicker" catchtouchmove="noop">
+    <view class="route-picker" catchtap="noop">
+      <view class="sheet-head">
+        <view>
+          <text class="sheet-title">选择路线</text>
+          <text class="sheet-sub">用一条路，开始一次新的相遇</text>
+        </view>
+        <text class="sheet-close" bindtap="closeRoutePicker">×</text>
+      </view>
+      <scroll-view scroll-y class="route-list">
+        <view wx:if="{{loadingRoutes}}" class="load-more">正在翻阅路线…</view>
+        <view
+          wx:for="{{routes}}"
+          wx:key="id"
+          class="route-item"
+          data-index="{{index}}"
+          bindtap="selectRoute"
+        >
+          <image class="route-item-cover" src="{{item.cover}}" mode="aspectFill"></image>
+          <view class="route-item-info">
+            <text class="route-item-city">{{item.city}}</text>
+            <text class="route-item-title">{{item.title}}</text>
+            <text class="route-item-meta">{{item.distanceText}} · {{item.durationText}}</text>
+          </view>
+          <text class="route-item-check">{{routeId == item.id ? '✓' : '→'}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>
