@@ -10,6 +10,7 @@
 
 - `code = 0` 成功；`401` 未登录/登录过期；`403` 无权限；`400` 参数或业务校验失败；`404` 不存在；`500` 服务异常。
 - 受保护接口使用 `Authorization: Bearer <JWT>`。
+- 公开浏览：路线推荐/热榜/检索/详情、社区动态、话题、组队大厅、商家和会员套餐的 GET 接口允许匿名访问；写操作与“我的”接口仍需要 JWT。
 - 分页数据：`{ "records": [], "total": 0, "page": 1, "size": 10 }`。
 
 ## 认证与用户
@@ -156,4 +157,5 @@
 - 小程序 API 基线在 `miniprogram/utils/config.js`，开发默认 `http://127.0.0.1:8080/api`。
 - Web API 基线读取 `VITE_API_BASE_URL`，默认 `/api`，Vite 代理到 `http://127.0.0.1:8080`。
 - 图片上传统一 `POST /api/upload`（multipart `file`）返回 `{url}`；开发期存储至后端 `uploads/`，配置 OSS 后切换。
+- 接口返回的图片相对路径以 `/assets/`（内置演示素材）或 `/uploads/`（用户上传）开头，前端展示时必须拼成 `http://127.0.0.1:8080` + 路径（注意不是 `/api` 前缀），例如 `http://127.0.0.1:8080/assets/route-1.jpg`。
 - 日期时间：`yyyy-MM-dd HH:mm:ss`；经纬度 WGS84/GCJ-02 由腾讯地图前端负责转换。

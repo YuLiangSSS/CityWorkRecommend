@@ -6,7 +6,7 @@ Thumbs.db
 *.iml
 
 # Java / Maven
-backend/target/
+**/target/
 *.class
 *.log
 
@@ -29,6 +29,10 @@ logs/
 *.local
 application-local.yml
 deploy/.env
+
+# Local QA artifacts
+screenshots/
+
 
 # WeChat DevTools local settings
 project.private.config.json

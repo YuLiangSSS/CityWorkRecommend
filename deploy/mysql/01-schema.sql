@@ -19,6 +19,7 @@
     bio VARCHAR(300),
     status VARCHAR(20) DEFAULT 'ACTIVE',
     last_login_at DATETIME,
+    last_login_ip VARCHAR(50),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uk_user_openid UNIQUE (openid),

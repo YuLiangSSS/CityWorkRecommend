@@ -1,0 +1,131 @@
+# 巷游 CityWalk · 路线推荐与社交组队系统
+
+> 于城市街巷间，与同好相遇。  
+> 微信小程序 + Vue 响应式网站 + Spring Boot 后端 + 改进协同过滤推荐 + LBS 打卡 + 社交组队 + UGC 社区 + 商业化运营后台。
+
+## 项目组成
+
+| 端 | 目录 | 说明 |
+|---|---|---|
+| 微信小程序 | [`miniprogram/`](miniprogram) | 微信原生框架，C 端主入口：路线推荐、组队、打卡、社区、个人中心 |
+| 响应式网站 | [`frontend/`](frontend) | Vue 3 + Vite + Element Plus，桌面/手机自适应 |
+| 管理后台 | [`frontend/`](frontend) 的 `/admin` | 数据看板、用户/信用、路线库、内容审核、商家券结算、算法权重 |
+| 后端服务 | [`backend/`](backend) | Spring Boot 2.7 + Spring Security JWT + MyBatis-Plus + WebSocket + Redis |
+| 微服务网关（可选） | [`gateway/`](gateway) | Spring Cloud Gateway + Nacos 注册中心预留 |
+| 部署与数据 | [`deploy/`](deploy) | MySQL 8 初始化脚本、Redis、docker-compose |
+| 文档 | [`docs/`](docs) | 需求矩阵、API 契约、架构算法、接口密钥清单 |
+
+## 快速启动（本地演示，无需 MySQL/Redis）
+
+环境：JDK 17、Maven 3.9+、Node.js 20+、pnpm、微信开发者工具。
+
+```bash
+# 1. 后端（默认 H2 文件数据库 + Redis 自动降级，开箱即用）
+cd backend
+mvn spring-boot:run
+# 访问 http://127.0.0.1:8080
+
+# 2. Web 网站 + 管理后台
+cd frontend
+pnpm install
+pnpm dev
+# 用户端 http://127.0.0.1:5173
+# 管理端 http://127.0.0.1:5173/admin
+
+# 3. 微信小程序
+# 用微信开发者工具打开仓库根目录，已配置 miniprogramRoot = miniprogram/
+# 开发阶段在「详情 → 本地设置」关闭“校验合法域名、web-view 业务域名、TLS 版本”
+```
+
+默认 API：`http://127.0.0.1:8080/api`；WebSocket：`ws://127.0.0.1:8080/ws/chat`。
+
+### 演示账号
+
+| 端 | 账号 |
+|---|---|
+| Web 管理后台 | `admin / admin123`（超级管理员） |
+| Web 管理后台 | `operator / operator123`（运营专员） |
+| Web 管理后台 | `auditor / auditor123`（内容审核员） |
+| 小程序/网站用户 | 登录页一键演示登录 USER / LEADER |
+| 短信验证码 | `123456` |
+
+## 已实现功能（对应选题 33 个功能点）
+
+1. **用户鉴权与画像**：微信登录（本地演示模式）、JWT 登录态、手机号绑定、实名认证、兴趣标签、个人主页、信用分/等级/冻结、账号注销、异地登录提醒。
+2. **路线发现与推荐**：UserCF + ItemCF + 兴趣标签 + LBS 距离衰减的改进协同过滤、推荐理由、Redis 热榜、组合检索、路线详情、地图途经点、收藏、分享海报、一键导航。
+3. **社交组队**：发起组队、契约金冻结、组队大厅、入队申请与队长审批、满员/进行中/结束状态机、WebSocket 群聊、定时提醒、队友互评、退队/解散、违规举报。
+4. **LBS 与 UGC**：50 米地理围栏打卡、定位精度与顺序校验、个人足迹地图、图文游记、点赞/评论/转发、话题聚合、DFA 敏感词审核、发布频控。
+5. **后台与商业化**：RBAC 三角色、用户封禁/信用干预、审核工单、官方路线库、组队监控、算法权重配置、ECharts 看板、商家库、CPS 优惠券、VIP 模拟支付、结算对账。
+6. **额外**：统一埋点行为表、操作审计日志、商家结算单、管理员/运营/审核员分权、接口密钥占位。
+
+> 选题第六部分「AI 行程助手、安全守护、路线共创、场景化筛选、客服工单、邀请增长」按要求暂不实现，相关数据表/接口保留扩展位。
+
+## 技术与算法
+
+- 后端分层：`controller → service → mapper → entity`，统一响应 `{code,message,data}`。
+- 推荐公式：`score = w_cf*(0.6*UserCF+0.4*ItemCF) + w_tag*Jaccard + w_dist*exp(-d/D) + w_hot*HotNorm`。
+- 冷启动兜底：注册标签 + 同城热门 + 就近路线，并输出「因为你喜欢…」「距你 x km」推荐理由。
+- 高并发：入队审批走 Redis `SETNX` + 数据库唯一约束双保险，Redis 不可用时自动切本地锁。
+- 内容安全：DFA Trie 敏感词、发布频率/重复内容校验、举报工单闭环。
+- 详细设计见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)，33 项功能对照见 [`docs/FEATURE_MATRIX.md`](docs/FEATURE_MATRIX.md)。
+- 微服务拆分：`gateway/` 可独立启动在 8088，默认代理主服务；开启 `NACOS_ENABLED=true` 后接入 Nacos discovery locator。
+
+## 第三方接口
+
+所有第三方能力均已统一收口并预留配置，未配置时进入演示模式：
+
+- 微信小程序登录 / 订阅消息
+- 腾讯位置服务（地图、地理围栏、逆地理编码）
+- 阿里云 OSS（图片/视频）
+- 阿里云短信（验证码）
+- 微信支付（VIP）
+
+完整变量、申请地址和接入方式：[`docs/API_KEYS.md`](docs/API_KEYS.md)
+
+## MySQL / Redis 模式
+
+```bash
+# 启动 MySQL 8 + Redis + Adminer（本机 3306 被占用时请改 compose 端口）
+docker compose -f deploy/docker-compose.yml up -d
+
+# 导入初始化数据（compose 首次启动会自动执行 deploy/mysql/*.sql）
+# 若使用已有 MySQL，手动执行 01-schema.sql、02-seed.sql
+
+# 用 mysql profile 启动后端
+cd backend
+java -jar target/citywalk-backend.jar --spring.profiles.active=mysql
+```
+
+## 测试与构建
+
+```bash
+cd backend && mvn test && mvn package
+cd frontend && pnpm build
+python backend/scripts/generate_assets.py   # 可选：重新生成本地演示图片
+```
+
+## 目录结构
+
+```
+backend/
+  src/main/java/com/xiangyou/citywalk/
+    controller/     REST 接口
+    service/        业务服务（推荐、组队、打卡、UGC、商业化）
+    mapper/         MyBatis-Plus
+    entity/         数据实体
+    websocket/      队伍群聊
+  src/main/resources/
+    db/             H2 schema + 演示数据
+    static/assets/  本地演示图片
+frontend/           Vue3 H5 + 管理后台
+gateway/            Spring Cloud Gateway + Nacos（可选）
+miniprogram/        微信小程序
+deploy/             docker-compose + MySQL 脚本
+docs/               设计文档
+```
+
+## 说明
+
+- 项目默认使用 H2 文件库以便“下载即运行”，生产/答辩数据库可用 MySQL 8；所有 SQL 均为 MySQL 兼容语法。
+- 演示图片为本地生成素材，避免微信域名校验和白屏；替换正式素材时保留 `/assets/...` 或上传至 OSS。
+- 本项目为毕业设计演示系统，支付、短信、实名、保险等外部能力均为接口占位/模拟模式，正式上线前需接入真实服务并完成合规配置。

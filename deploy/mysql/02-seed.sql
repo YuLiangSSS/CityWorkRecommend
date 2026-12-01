@@ -1,6 +1,6 @@
 INSERT INTO app_user (id, openid, unionid, username, password, nickname, avatar, phone, real_name, id_card_masked, verified, role, credit_score, credit_frozen, vip_level, vip_expire_at, city, bio, status, last_login_at) VALUES
 (1, 'admin-openid', NULL, 'admin', '{noop}admin123', '平台管理员', '/assets/avatar-admin.png', '13800000000', '系统管理员', '3301**********0011', TRUE, 'ADMIN', 100, 0, 1, '2027-12-31 23:59:59', '杭州', '巷游平台运营中心', 'ACTIVE', CURRENT_TIMESTAMP),
-(2, 'demo-user', NULL, NULL, NULL, '林小满', '/assets/avatar-1.png', '13900000001', '林小满', '3301**********2233', TRUE, 'USER', 96, 10, 0, NULL, '杭州', '在城市褶皱里寻找好故事。', 'ACTIVE', CURRENT_TIMESTAMP),
+(2, 'demo-user', NULL, NULL, NULL, '林小满', '/assets/avatar-1.png', '13900000001', '林小满', '3301**********2233', TRUE, 'USER', 96, 0, 0, NULL, '杭州', '在城市褶皱里寻找好故事。', 'ACTIVE', CURRENT_TIMESTAMP),
 (3, 'demo-leader', NULL, NULL, NULL, '周屿', '/assets/avatar-2.png', '13900000002', '周屿', '3301**********4455', TRUE, 'LEADER', 100, 0, 1, '2027-06-30 23:59:59', '杭州', '认证领队 · 建筑与街巷爱好者', 'ACTIVE', CURRENT_TIMESTAMP),
 (4, 'demo-ali', NULL, NULL, NULL, '阿梨', '/assets/avatar-3.png', '13900000003', '沈梨', '3101**********6677', TRUE, 'USER', 88, 0, 0, NULL, '上海', '咖啡、旧建筑、胶片。', 'ACTIVE', CURRENT_TIMESTAMP),
 (5, 'demo-chen', NULL, NULL, NULL, '陈默', '/assets/avatar-4.png', '13900000004', '陈默', '3301**********8899', TRUE, 'USER', 74, 0, 0, NULL, '杭州', '周末出门走走。', 'ACTIVE', CURRENT_TIMESTAMP),
@@ -174,13 +174,17 @@ INSERT INTO sys_config (config_key, config_value, description) VALUES
 ('team.leavePenalty', '5', '临近出发退队扣分'),
 ('post.rateLimitPerHour', '5', '每小时最多发布动态数');
 
-INSERT INTO user_route_behavior (user_id, route_id, type, weight) VALUES
-(2, 1, 'CHECKIN', 3), (2, 2, 'CHECKIN', 3), (2, 1, 'FAVORITE', 2), (2, 5, 'FAVORITE', 2), (2, 8, 'FAVORITE', 2), (2, 1, 'VIEW', 1), (2, 3, 'VIEW', 1),
-(3, 1, 'FAVORITE', 2), (3, 4, 'FAVORITE', 2), (3, 1, 'CHECKIN', 3), (3, 3, 'VIEW', 1), (3, 5, 'VIEW', 1),
-(4, 5, 'CHECKIN', 3), (4, 5, 'FAVORITE', 2), (4, 6, 'FAVORITE', 2), (4, 5, 'VIEW', 1), (4, 2, 'VIEW', 1),
-(5, 2, 'CHECKIN', 3), (5, 2, 'FAVORITE', 2), (5, 4, 'FAVORITE', 2), (5, 1, 'VIEW', 1), (5, 3, 'VIEW', 1),
-(6, 8, 'CHECKIN', 3), (6, 8, 'FAVORITE', 2), (6, 3, 'VIEW', 1), (6, 6, 'VIEW', 1),
-(2, 4, 'VIEW', 1), (3, 8, 'VIEW', 1), (4, 1, 'VIEW', 1), (5, 8, 'VIEW', 1);
+INSERT INTO user_route_behavior (user_id, route_id, type, weight, created_at) VALUES
+(2, 1, 'CHECKIN', 3, '2026-11-26 10:12:00'), (2, 2, 'CHECKIN', 3, '2026-11-28 18:30:00'), (2, 1, 'FAVORITE', 2, '2026-11-26 10:20:00'),
+(2, 5, 'FAVORITE', 2, '2026-11-27 14:10:00'), (2, 8, 'FAVORITE', 2, '2026-11-29 16:00:00'), (2, 1, 'VIEW', 1, '2026-11-26 09:50:00'),
+(2, 3, 'VIEW', 1, '2026-11-30 11:22:00'), (3, 1, 'FAVORITE', 2, '2026-11-26 12:00:00'), (3, 4, 'FAVORITE', 2, '2026-11-27 09:30:00'),
+(3, 1, 'CHECKIN', 3, '2026-11-30 09:10:00'), (3, 3, 'VIEW', 1, '2026-11-28 15:40:00'), (3, 5, 'VIEW', 1, '2026-12-01 10:20:00'),
+(4, 5, 'CHECKIN', 3, '2026-12-02 08:30:00'), (4, 5, 'FAVORITE', 2, '2026-11-26 19:00:00'), (4, 6, 'FAVORITE', 2, '2026-11-29 13:15:00'),
+(4, 5, 'VIEW', 1, '2026-11-26 18:45:00'), (4, 2, 'VIEW', 1, '2026-11-30 20:10:00'), (5, 2, 'CHECKIN', 3, '2026-11-28 18:10:00'),
+(5, 2, 'FAVORITE', 2, '2026-11-27 11:00:00'), (5, 4, 'FAVORITE', 2, '2026-11-28 10:00:00'), (5, 1, 'VIEW', 1, '2026-11-29 09:00:00'),
+(5, 3, 'VIEW', 1, '2026-11-30 16:20:00'), (6, 8, 'CHECKIN', 3, '2026-11-27 15:30:00'), (6, 8, 'FAVORITE', 2, '2026-11-27 15:40:00'),
+(6, 3, 'VIEW', 1, '2026-11-29 10:00:00'), (6, 6, 'VIEW', 1, '2026-12-01 14:40:00'), (2, 4, 'VIEW', 1, '2026-12-01 20:00:00'),
+(3, 8, 'VIEW', 1, '2026-12-02 09:10:00'), (4, 1, 'VIEW', 1, '2026-12-02 09:25:00'), (5, 8, 'VIEW', 1, '2026-12-02 10:05:00');
 
 INSERT INTO team_review (team_id, reviewer_id, target_user_id, rating, content, created_at) VALUES
 (3, 2, 5, 5, '很会找店，全程气氛很好。', '2026-11-28 21:10:00'),
