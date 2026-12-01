@@ -1,0 +1,89 @@
+<view class="login-page">
+  <view class="hero-wrap">
+    <image class="hero-img" src="/assets/images/login-hero.jpg" mode="aspectFill"></image>
+    <view class="hero-shade"></view>
+    <view class="status-space" style="height: {{statusBarHeight}}px;"></view>
+    <view class="top-brand" style="top: {{statusBarHeight + 10}}px;">
+      <image class="brand-mark" src="/assets/images/logo-mark.png"></image>
+      <view class="brand-copy">
+        <text class="brand-name">巷游</text>
+        <text class="brand-en">XIANGYOU CITYWALK</text>
+      </view>
+      <view class="issue">VOL. 01 / 2026</view>
+    </view>
+    <view class="hero-caption">
+      <text class="hero-kicker">慢一点，城市会告诉你更多</text>
+      <view class="hero-line"></view>
+      <text class="hero-place">HANGZHOU · SHANGHAI</text>
+    </view>
+  </view>
+
+  <view class="login-sheet">
+    <view class="sheet-handle"></view>
+    <view class="login-head">
+      <text class="eyebrow">WELCOME TO XIANGYOU</text>
+      <view class="login-title display">把城市<text class="accent">，</text>走成一本杂志</view>
+      <view class="login-desc">一条路线，一群同好，一段不赶时间的城市漫游。找到属于你的巷口与晚风。</view>
+    </view>
+
+    <view class="login-actions">
+      <button class="btn btn-primary btn-block wechat-btn" bindtap="onWechatLogin" loading="{{loadingType === 'wechat'}}" disabled="{{loadingType !== ''}}">
+        <text class="wechat-glyph">✳</text>
+        <text>微信一键登录</text>
+      </button>
+
+      <view class="demo-divider">
+        <view class="line"></view>
+        <text>本地演示通道</text>
+        <view class="line"></view>
+      </view>
+
+      <view class="demo-row">
+        <button class="btn btn-light demo-btn" data-role="USER" bindtap="onDevLogin" loading="{{loadingType === 'USER'}}" disabled="{{loadingType !== ''}}">
+          <text class="demo-role">普通用户</text>
+          <text class="demo-sub">USER</text>
+        </button>
+        <button class="btn btn-light demo-btn" data-role="LEADER" bindtap="onDevLogin" loading="{{loadingType === 'LEADER'}}" disabled="{{loadingType !== ''}}">
+          <text class="demo-role">队长账号</text>
+          <text class="demo-sub">LEADER</text>
+        </button>
+      </view>
+
+      <view class="agreement" bindtap="toggleAgreement">
+        <view class="checkbox {{agreed ? 'checked' : ''}}">
+          <text wx:if="{{agreed}}">✓</text>
+        </view>
+        <view class="agreement-text">
+          我已阅读并同意
+          <text class="link" catchtap="openAgreement" data-type="user">《用户协议》</text>
+          与
+          <text class="link" catchtap="openAgreement" data-type="privacy">《隐私政策》</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="login-foot">
+      <text class="foot-mark">巷</text>
+      <text>在城市里，走一条自己的路</text>
+      <text class="foot-mark">游</text>
+    </view>
+  </view>
+
+  <view wx:if="{{showAgreement}}" class="mask" catchtouchmove="noop">
+    <view class="modal center agreement-modal">
+      <view class="modal-head">
+        <text class="modal-title">{{agreementType === 'privacy' ? '隐私政策' : '用户协议'}}</text>
+        <view class="modal-close" bindtap="closeAgreement">×</view>
+      </view>
+      <scroll-view scroll-y class="agreement-content">
+        <text class="agree-h">巷游 CityWalk 本地演示说明</text>
+        <text class="agree-p">1. 本小程序为毕业设计本地演示项目，登录、组队、打卡、券与会员支付均为演示能力，不产生真实交易。</text>
+        <text class="agree-p">2. 位置信息仅用于附近路线推荐、集合点展示以及 50 米地理围栏校验，保存于本地或演示后端。</text>
+        <text class="agree-p">3. 头像、昵称与手机号仅用于完善个人资料；实名认证仅保存脱敏信息。</text>
+        <text class="agree-p">4. 你可以随时在「我的 - 设置」中退出登录或申请注销账号，演示数据将被匿名化处理。</text>
+        <text class="agree-p">5. 社区内容须遵守公序良俗，系统会对敏感内容进行风控并转人工审核。</text>
+      </scroll-view>
+      <button class="btn btn-primary btn-block" bindtap="closeAgreement">我知道了</button>
+    </view>
+  </view>
+</view>

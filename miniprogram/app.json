@@ -1,12 +1,78 @@
 {
   "pages": [
+    "pages/login/login",
+    "pages/onboarding/onboarding",
     "pages/index/index",
-    "pages/logs/logs"
+    "pages/routes/list",
+    "pages/routes/detail",
+    "pages/teams/index",
+    "pages/teams/create",
+    "pages/teams/detail",
+    "pages/teams/chat",
+    "pages/checkin/checkin",
+    "pages/footprints/footprints",
+    "pages/community/index",
+    "pages/community/post",
+    "pages/community/detail",
+    "pages/profile/profile",
+    "pages/profile/edit",
+    "pages/coupons/coupons",
+    "pages/membership/membership",
+    "pages/notifications/notifications"
   ],
   "window": {
+    "navigationBarBackgroundColor": "#F7F3E8",
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "Weixin",
-    "navigationBarBackgroundColor": "#ffffff"
+    "navigationBarTitleText": "巷游 CityWalk",
+    "backgroundColor": "#F7F3E8",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#7D8A80",
+    "selectedColor": "#1F4E3D",
+    "backgroundColor": "#FBF7EC",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/images/tab/home.png",
+        "selectedIconPath": "assets/images/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/teams/index",
+        "text": "组队",
+        "iconPath": "assets/images/tab/team.png",
+        "selectedIconPath": "assets/images/tab/team-active.png"
+      },
+      {
+        "pagePath": "pages/community/index",
+        "text": "社区",
+        "iconPath": "assets/images/tab/community.png",
+        "selectedIconPath": "assets/images/tab/community-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/images/tab/profile.png",
+        "selectedIconPath": "assets/images/tab/profile-active.png"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于推荐附近路线、展示集合点及完成 50 米地理围栏打卡"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "chooseLocation"
+  ],
+  "networkTimeout": {
+    "request": 15000,
+    "uploadFile": 30000,
+    "connectSocket": 15000
   },
   "style": "v2",
   "componentFramework": "glass-easel",

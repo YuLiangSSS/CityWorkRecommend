@@ -1,0 +1,254 @@
+.onboarding {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.top-deco {
+  position: relative;
+  height: 210rpx;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.orb-a {
+  width: 380rpx;
+  height: 380rpx;
+  right: -180rpx;
+  top: -200rpx;
+  background: #E8DDC8;
+}
+
+.orb-b {
+  width: 130rpx;
+  height: 130rpx;
+  right: 70rpx;
+  top: 70rpx;
+  background: #E66A3C;
+  opacity: .9;
+}
+
+.issue-no {
+  position: absolute;
+  top: 82rpx;
+  left: 34rpx;
+  font-family: "Songti SC", serif;
+  font-size: 120rpx;
+  font-weight: 700;
+  color: rgba(31, 78, 61, 0.08);
+  line-height: 1;
+}
+
+.onboarding-body {
+  padding-top: 10rpx;
+  padding-bottom: 300rpx;
+}
+
+.step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.step {
+  color: #E66A3C;
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.question-mark {
+  font-family: "Songti SC", serif;
+  font-size: 44rpx;
+  color: #B6B0A0;
+}
+
+.headline {
+  margin-top: 20rpx;
+  font-size: 70rpx;
+  color: #1F4E3D;
+  line-height: 1.22;
+}
+
+.headline .terra {
+  color: #E66A3C;
+  margin: 0 4rpx;
+  font-style: italic;
+}
+
+.intro {
+  margin-top: 22rpx;
+  max-width: 620rpx;
+  font-size: 24rpx;
+  color: #77857A;
+  line-height: 1.8;
+}
+
+.select-line {
+  margin: 42rpx 0 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1rpx solid rgba(31, 78, 61, 0.14);
+  padding-bottom: 12rpx;
+}
+
+.select-count {
+  color: #465A4D;
+  font-size: 23rpx;
+}
+
+.select-count .num {
+  font-family: "Songti SC", serif;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #E66A3C;
+}
+
+.select-tip {
+  color: #A0A99F;
+  font-size: 20rpx;
+}
+
+.interest-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -10rpx;
+}
+
+.interest-card {
+  position: relative;
+  width: calc(50% - 20rpx);
+  height: 180rpx;
+  margin: 0 10rpx 20rpx;
+  border-radius: 20rpx;
+  padding: 26rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #2D4337;
+  border: 2rpx solid transparent;
+  transition: all .18s ease;
+  overflow: hidden;
+}
+
+.interest-card.selected {
+  color: #FFF9E8;
+  border-color: #1F4E3D;
+  box-shadow: 0 14rpx 26rpx rgba(31, 78, 61, 0.19);
+}
+
+.interest-card.selected::before {
+  content: "";
+  position: absolute;
+  width: 140rpx;
+  height: 140rpx;
+  border: 1rpx solid rgba(255, 249, 232, 0.17);
+  border-radius: 50%;
+  right: -38rpx;
+  bottom: -56rpx;
+}
+
+.interest-icon {
+  font-size: 45rpx;
+  line-height: 1;
+}
+
+.interest-name {
+  font-family: "Songti SC", serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.interest-check {
+  position: absolute;
+  right: 20rpx;
+  top: 20rpx;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  border: 1rpx solid rgba(31, 78, 61, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFF9E8;
+  font-size: 22rpx;
+}
+
+.selected .interest-check {
+  background: #E66A3C;
+  border-color: #E66A3C;
+}
+
+.interest-card.skeleton {
+  background: #ECE5D6;
+  border: none;
+}
+
+.editor-note {
+  margin: 38rpx 20rpx 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.note-line {
+  width: 36rpx;
+  height: 4rpx;
+  background: #E66A3C;
+  margin-bottom: 20rpx;
+}
+
+.note-text {
+  font-family: "Songti SC", serif;
+  color: #53685A;
+  font-size: 26rpx;
+  line-height: 1.8;
+  letter-spacing: 1rpx;
+}
+
+.note-sign {
+  margin-top: 12rpx;
+  color: #A3ACA3;
+  font-size: 19rpx;
+  letter-spacing: 2rpx;
+}
+
+.onboarding-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18rpx 32rpx 0;
+  background: linear-gradient(180deg, rgba(247, 243, 232, 0), rgba(247, 243, 232, .96) 30%, #F7F3E8);
+  z-index: 10;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+}
+
+.skip-btn {
+  width: 150rpx;
+  color: #8A968C;
+  font-size: 24rpx;
+  text-align: left;
+}
+
+.next-btn {
+  flex: 1;
+  height: 94rpx;
+  letter-spacing: 2rpx;
+}
+
+.next-arrow {
+  margin-left: 14rpx;
+  font-size: 34rpx;
+}

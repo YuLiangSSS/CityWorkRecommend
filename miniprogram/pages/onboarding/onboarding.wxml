@@ -1,0 +1,64 @@
+<view class="onboarding page">
+  <view class="top-deco">
+    <view class="orb orb-a"></view>
+    <view class="orb orb-b"></view>
+    <view class="issue-no">01</view>
+  </view>
+
+  <view class="page-body onboarding-body">
+    <view class="step-row">
+      <text class="step">STEP 01 / 02</text>
+      <text class="question-mark">?</text>
+    </view>
+    <view class="headline display">你偏爱<text class="terra">怎样</text><br/>的城市？</view>
+    <view class="intro">选几个让你心动的关键词。我们会把它们写进你的城市画像，让每一次「猜你喜欢」都有迹可循。</view>
+
+    <view class="select-line">
+      <text class="select-count"><text class="num">{{selected.length}}</text> / {{maxCount}} 已选</text>
+      <text class="select-tip">建议选择 3 个以上</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="interest-grid">
+      <view wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this" class="interest-card skeleton"></view>
+    </view>
+
+    <view wx:else class="interest-grid">
+      <view
+        wx:for="{{interests}}"
+        wx:key="id"
+        class="interest-card {{item.active ? 'selected' : ''}}"
+        style="background: {{item.active ? '#1F4E3D' : item.color}};"
+        data-name="{{item.name}}"
+        bindtap="toggleInterest"
+      >
+        <view class="interest-icon">{{item.icon}}</view>
+        <view class="interest-name">{{item.name}}</view>
+        <view class="interest-check">
+          <text wx:if="{{item.active}}">✓</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>当前展示本地兴趣标签，服务恢复后可重新保存画像。</text>
+      <text class="retry" bindtap="loadInterests">重试</text>
+    </view>
+
+    <view class="editor-note">
+      <view class="note-line"></view>
+      <text class="note-text">「散步不是从 A 到 B，<br/>而是重新看见住惯了的城市。」</text>
+      <text class="note-sign">— 巷游编辑部</text>
+    </view>
+  </view>
+
+  <view class="onboarding-footer">
+    <view class="footer-inner">
+      <button class="skip-btn" bindtap="skip">稍后再选</button>
+      <button class="btn btn-terra next-btn" bindtap="finish" loading="{{submitting}}" disabled="{{submitting}}">
+        完成，去散步
+        <text class="next-arrow">→</text>
+      </button>
+    </view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>
