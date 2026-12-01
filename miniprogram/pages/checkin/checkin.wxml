@@ -1,0 +1,175 @@
+<view class="checkin-page page">
+  <view class="checkin-hero">
+    <view class="hero-top">
+      <text class="hero-kicker">CHECK-IN / 地理围栏打卡</text>
+      <text class="hero-route">{{routeTitle}}</text>
+    </view>
+    <view class="progress-headline">
+      <view class="progress-number display">{{checkedCount}}<text>/{{totalCount}}</text></view>
+      <view class="progress-copy">
+        <text class="progress-label">已完成的途经点</text>
+        <text class="progress-sub">{{percent >= 100 ? '全部打卡完成，去领取足迹印章' : '走近 50 米，就能点亮一个地点'}}</text>
+      </view>
+      <view class="stamp-badge">足迹<br/>印章</view>
+    </view>
+    <view class="progress-track hero-track"><view class="progress-fill" style="width: {{percent}}%;"></view></view>
+  </view>
+
+  <view class="page-body checkin-body">
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>未连接后端，当前展示样张打卡进度；实际打卡需要本地服务。</text>
+      <text class="retry" bindtap="retry">重试</text>
+    </view>
+
+    <view wx:if="{{errorTip}}" class="alert-box">
+      <text class="alert-icon">!</text>
+      <text class="alert-text">{{errorTip}}</text>
+      <text class="alert-action" bindtap="locate">重新定位</text>
+    </view>
+
+    <view class="location-card">
+      <view class="location-main">
+        <view class="location-dot {{location ? 'ready' : ''}}"></view>
+        <view class="location-copy">
+          <text class="location-title">{{locating ? '正在获取位置…' : locationText}}</text>
+          <text class="location-sub">{{accuracyText || '用于计算与打卡点的距离'}}</text>
+        </view>
+      </view>
+      <view class="location-action" bindtap="locate">{{locating ? '定位中' : '重新定位'}}</view>
+    </view>
+
+    <view class="map-card">
+      <map
+        class="checkin-map"
+        latitude="{{mapLat}}"
+        longitude="{{mapLng}}"
+        scale="16"
+        markers="{{markers}}"
+        circles="{{circles}}"
+        show-location
+        enable-zoom
+        enable-scroll
+      ></map>
+      <view class="fence-legend">
+        <view class="fence-circle"></view>
+        <text>橙色圆圈为 50 米打卡范围</text>
+        <text class="map-open" bindtap="openInMap">在地图打开 ↗</text>
+      </view>
+    </view>
+
+    <view class="target-card {{withinFence ? 'in-range' : ''}}">
+      <view class="target-head">
+        <view>
+          <text class="target-label">当前目标 / NEXT STOP</text>
+          <text class="target-name display">{{selectedSpot ? selectedSpot.name : '请选择打卡点'}}</text>
+        </view>
+        <view class="distance-ring">
+          <text class="distance-value">{{distanceText}}</text>
+          <text class="distance-label">{{withinFence ? '已进入围栏' : '距打卡点'}}</text>
+        </view>
+      </view>
+      <view class="target-desc">{{selectedSpot ? selectedSpot.description : '选择下方任意一个未打卡的途经点。'}}</view>
+      <view class="fence-state {{withinFence ? 'ok' : ''}}">
+        <text class="fence-dot"></text>
+        <text>{{withinFence ? '位置已进入 50 米围栏，可以打卡' : '请靠近打卡点，进入 50 米范围后按钮才会生效'}}</text>
+      </view>
+    </view>
+
+    <block wx:if="{{loading}}">
+      <view class="skeleton sk-card" style="height: 260rpx;"></view>
+    </block>
+
+    <view wx:else class="spot-progress-list">
+      <view class="list-header">
+        <text class="list-title">打卡进度</text>
+        <text class="list-count">{{checkedCount}} / {{totalCount}}</text>
+      </view>
+      <view
+        wx:for="{{spots}}"
+        wx:key="id"
+        class="spot-row {{index === selectedIndex ? 'selected' : ''}} {{item.checked ? 'checked' : ''}}"
+        data-index="{{index}}"
+        bindtap="selectSpot"
+      >
+        <view class="spot-index">
+          <text wx:if="{{item.checked}}">✓</text>
+          <text wx:else>{{index + 1}}</text>
+        </view>
+        <view class="spot-copy">
+          <view class="spot-name-row">
+            <text class="spot-name">{{item.name}}</text>
+            <text wx:if="{{item.checked}}" class="checked-label">已完成</text>
+            <text wx:elif="{{index === selectedIndex}}" class="current-label">当前目标</text>
+          </view>
+          <text class="spot-address">{{item.description}}</text>
+        </view>
+        <text class="spot-status">{{item.checked ? '✓' : (index === selectedIndex ? '◎' : '○')}}</text>
+      </view>
+      <view wx:if="{{!spots.length}}" class="empty">
+        <view class="empty-art">点</view>
+        <view class="empty-title">这条路线还没有打卡点</view>
+        <view class="empty-text">换一条路线，或稍后再来看看。</view>
+      </view>
+    </view>
+
+    <view class="tips-card">
+      <view class="tips-title">打卡小贴士</view>
+      <view class="tip-row"><text>01</text><text>请开启高精度定位，站在开阔处等待定位稳定。</text></view>
+      <view class="tip-row"><text>02</text><text>需按路线顺序打卡；异常定位会转人工核验。</text></view>
+      <view class="tip-row"><text>03</text><text>完成打卡后，附近商家的专属券会自动出现。</text></view>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+  <view class="bottom-bar checkin-bottom">
+    <view class="bottom-distance">
+      <text class="bd-label">距离目标</text>
+      <text class="bd-value">{{distanceText}}</text>
+    </view>
+    <button class="btn checkin-btn {{withinFence ? 'btn-terra' : 'btn-light'}}" bindtap="checkin" loading="{{checking}}" disabled="{{checking}}">
+      {{selectedSpot && selectedSpot.checked ? '已完成打卡' : '确认打卡'}}
+    </button>
+  </view>
+
+  <view wx:if="{{showSuccess}}" class="mask success-mask" catchtouchmove="noop">
+    <view class="success-modal">
+      <view class="success-top">
+        <view class="success-stamp">
+          <text class="stamp-big">✓</text>
+          <text class="stamp-text">打卡成功</text>
+        </view>
+        <view class="success-title display">又点亮<br/>一个地方。</view>
+        <view class="success-sub">你的足迹已记录在「{{routeTitle}}」，继续走进下一段风景吧。</view>
+      </view>
+
+      <view class="nearby-panel">
+        <view class="nearby-head">
+          <view>
+            <text class="nearby-label">AROUND YOU / 附近好券</text>
+            <text class="nearby-title">{{couponLoading ? '正在寻找附近优惠…' : '打卡点旁的限定优惠'}}</text>
+          </view>
+          <text class="nearby-all" bindtap="goCoupons">券包 →</text>
+        </view>
+        <scroll-view wx:if="{{nearbyCoupons.length}}" scroll-x class="coupon-scroll">
+          <view class="coupon-inner">
+            <view wx:for="{{nearbyCoupons}}" wx:key="id" class="mini-coupon">
+              <view class="coupon-amount {{item.valueClass}}"><text wx:if="{{item.valuePrefix}}" class="unit">{{item.valuePrefix}}</text>{{item.amountText}}</view>
+              <view class="coupon-info">
+                <text class="coupon-name">{{item.title}}</text>
+                <text class="coupon-merchant">{{item.merchantName}}</text>
+                <text class="coupon-expire">{{item.expireText}}</text>
+              </view>
+              <view class="coupon-claim {{item.claimed ? 'claimed' : ''}}" data-id="{{item.id}}" data-index="{{index}}" bindtap="claimCoupon">{{item.claimed ? '已领取' : '领取'}}</view>
+            </view>
+          </view>
+        </scroll-view>
+        <view wx:else class="no-coupon">附近暂无可用券，完成更多打卡会有惊喜。</view>
+      </view>
+
+      <view class="success-actions">
+        <button class="btn btn-light" bindtap="goFootprints">看看足迹</button>
+        <button class="btn btn-primary" bindtap="closeSuccess">继续打卡</button>
+      </view>
+    </view>
+  </view>
+</view>
