@@ -1,0 +1,767 @@
+<script setup>
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { Plus, Search, EditPen, View, Bottom, Top, Delete, RefreshRight, Location } from '@element-plus/icons-vue'
+import AdminPageHeader from '@/components/AdminPageHeader.vue'
+import SmartImage from '@/components/SmartImage.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import { adminApi } from '@/api/admin'
+import { difficultyText, formatDistance, formatDuration } from '@/utils/format'
+
+const loading = ref(true)
+const routes = ref([])
+const total = ref(0)
+const page = ref(1)
+const size = ref(8)
+const filters = reactive({ keyword: '', status: '' })
+const dialogOpen = ref(false)
+const editingId = ref(null)
+const saving = ref(false)
+const formRef = ref(null)
+const coverOptions = [
+  '/covers/westlake.svg',
+  '/covers/wukang.svg',
+  '/covers/suzhoucreek.svg',
+  '/covers/longjing.svg',
+  '/covers/tianzifang.svg',
+  '/covers/bund.svg',
+  '/covers/nanshan.svg',
+  '/covers/wetland.svg'
+]
+
+const emptyForm = () => ({
+  title: '',
+  subtitle: '',
+  city: '杭州',
+  district: '',
+  coverUrl: '/covers/westlake.svg',
+  distance: 3,
+  duration: 90,
+  difficulty: '轻松',
+  calories: 200,
+  tags: '',
+  summary: '',
+  description: '',
+  tips: '',
+  status: 'PUBLISHED',
+  spots: [{ name: '', lat: '', lng: '', description: '', stayMinutes: 15 }]
+})
+const form = reactive(emptyForm())
+
+const tagsText = ref('')
+
+async function loadRoutes() {
+  loading.value = true
+  try {
+    const data = await adminApi.getRoutes({
+      keyword: filters.keyword || undefined,
+      status: filters.status || undefined,
+      page: page.value,
+      size: size.value
+    })
+    routes.value = data.records || []
+    total.value = data.total || 0
+  } catch (error) {
+    ElMessage.error(error.message || '路线库加载失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+function search() {
+  page.value = 1
+  loadRoutes()
+}
+
+function resetFilters() {
+  filters.keyword = ''
+  filters.status = ''
+  page.value = 1
+  loadRoutes()
+}
+
+function openCreate() {
+  editingId.value = null
+  Object.assign(form, emptyForm())
+  tagsText.value = ''
+  dialogOpen.value = true
+}
+
+function openEdit(route) {
+  editingId.value = route.id
+  Object.assign(form, {
+    title: route.title || '',
+    subtitle: route.subtitle || '',
+    city: route.city || '杭州',
+    district: route.district || '',
+    coverUrl: route.coverUrl || '/covers/westlake.svg',
+    distance: Number(route.distance) || 0,
+    duration: Number(route.duration) || 0,
+    difficulty: difficultyText(route.difficultyKey || route.difficulty),
+    calories: Number(route.calories) || 0,
+    tags: route.tags || '',
+    summary: route.summary || '',
+    description: route.description || '',
+    tips: route.tips || '',
+    status: route.status || 'PUBLISHED',
+    spots: (route.spots || []).length
+      ? route.spots.map((spot) => ({
+          id: spot.id,
+          name: spot.name,
+          lat: spot.lat,
+          lng: spot.lng,
+          description: spot.description,
+          stayMinutes: spot.stayMinutes || 15
+        }))
+      : [{ name: '', lat: '', lng: '', description: '', stayMinutes: 15 }]
+  })
+  tagsText.value = Array.isArray(route.tags) ? route.tags.join('、') : route.tags || ''
+  dialogOpen.value = true
+}
+
+function addSpot() {
+  form.spots.push({ name: '', lat: '', lng: '', description: '', stayMinutes: 15 })
+}
+
+function removeSpot(index) {
+  if (form.spots.length <= 1) {
+    ElMessage.warning('至少保留一个途经点')
+    return
+  }
+  form.spots.splice(index, 1)
+}
+
+function validateForm() {
+  if (!form.title.trim()) return '请填写路线标题'
+  if (!form.city) return '请选择城市'
+  if (!form.distance || !form.duration) return '请填写距离与预计时长'
+  if (!form.summary.trim()) return '请填写路线摘要'
+  if (!form.spots.length || form.spots.some((spot) => !spot.name || !spot.lat || !spot.lng)) {
+    return '请完整填写每个途经点的名称与经纬度'
+  }
+  return ''
+}
+
+async function saveRoute() {
+  const message = validateForm()
+  if (message) {
+    ElMessage.warning(message)
+    return
+  }
+  saving.value = true
+  const difficultyMap = { 轻松: 'EASY', 适中: 'MODERATE', 进阶: 'HARD' }
+  const payload = {
+    ...form,
+    distance: Number(form.distance),
+    duration: Number(form.duration),
+    calories: Number(form.calories),
+    tags: tagsText.value
+      .split(/[、,，]/)
+      .map((tag) => tag.trim())
+      .filter(Boolean),
+    difficultyKey: difficultyMap[form.difficulty],
+    images: [form.coverUrl],
+    spots: form.spots.map((spot, index) => ({
+      ...spot,
+      id: spot.id || Date.now() + index,
+      order: index + 1,
+      lat: Number(spot.lat),
+      lng: Number(spot.lng),
+      stayMinutes: Number(spot.stayMinutes) || 15
+    }))
+  }
+  try {
+    if (editingId.value) {
+      await adminApi.updateRoute(editingId.value, payload)
+      ElMessage.success('路线已更新')
+    } else {
+      await adminApi.createRoute(payload)
+      ElMessage.success('路线已新增')
+    }
+    dialogOpen.value = false
+    loadRoutes()
+  } catch (error) {
+    ElMessage.error(error.message || '保存失败')
+  } finally {
+    saving.value = false
+  }
+}
+
+async function toggleStatus(route) {
+  const next = route.status === 'PUBLISHED' ? 'OFFLINE' : 'PUBLISHED'
+  try {
+    await ElMessageBox.confirm(
+      next === 'OFFLINE' ? `下架后「${route.title}」将不在用户端展示，确认？` : `确认上架「${route.title}」？`,
+      next === 'OFFLINE' ? '下架路线' : '上架路线',
+      { confirmButtonText: '确认', cancelButtonText: '取消', type: 'warning' }
+    )
+    await adminApi.updateRouteStatus(route.id, next)
+    route.status = next
+    ElMessage.success(next === 'OFFLINE' ? '路线已下架' : '路线已上架')
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+onMounted(loadRoutes)
+</script>
+
+<template>
+  <div class="admin-routes">
+    <AdminPageHeader eyebrow="Official route library" title="官方路线库" description="维护杭州与上海的城市漫步路线、途经点与上下架状态。">
+      <button class="route-btn route-btn--ghost" @click="loadRoutes"><RefreshRight /> 刷新</button>
+      <button class="route-btn" @click="openCreate"><Plus /> 新增路线</button>
+    </AdminPageHeader>
+
+    <section class="route-stats">
+      <div><span>路线总数</span><strong>{{ total }}</strong><small>含上架与下架</small></div>
+      <div><span>杭州路线</span><strong>6</strong><small>西湖 · 龙井 · 西溪</small></div>
+      <div><span>上海路线</span><strong>4</strong><small>梧桐 · 苏州河 · 外滩</small></div>
+      <div><span>平均评分</span><strong>4.7</strong><small>来自真实漫步者</small></div>
+      <div class="route-stats__tip"><Location /> 新路线发布后会立即进入用户端检索与推荐池。</div>
+    </section>
+
+    <section class="admin-card">
+      <div class="route-filter">
+        <div class="route-search"><Search /><input v-model="filters.keyword" placeholder="搜索路线名称或城市" @keydown.enter="search" /></div>
+        <el-select v-model="filters.status" placeholder="上下架状态" clearable @change="search">
+          <el-option label="已上架" value="PUBLISHED" />
+          <el-option label="已下架" value="OFFLINE" />
+        </el-select>
+        <button class="route-btn route-btn--primary" @click="search">查询</button>
+        <button class="route-btn route-btn--text" @click="resetFilters">重置</button>
+      </div>
+
+      <el-table v-loading="loading" :data="routes" row-key="id">
+        <el-table-column label="路线" min-width="260">
+          <template #default="{ row }">
+            <div class="route-cell">
+              <div class="route-cell__cover"><SmartImage :src="row.coverUrl" :alt="row.title" :seed="row.id" /></div>
+              <div><strong>{{ row.title }}</strong><span>{{ row.subtitle }}</span></div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="city" label="城市" width="80" />
+        <el-table-column label="距离 / 时长" width="130">
+          <template #default="{ row }">{{ formatDistance(row.distance) }} · {{ formatDuration(row.duration) }}</template>
+        </el-table-column>
+        <el-table-column label="难度" width="80">
+          <template #default="{ row }">{{ difficultyText(row.difficultyKey || row.difficulty) }}</template>
+        </el-table-column>
+        <el-table-column label="途经点" width="80">
+          <template #default="{ row }">{{ row.spots?.length || row.spotCount || 0 }} 站</template>
+        </el-table-column>
+        <el-table-column label="热度" width="90">
+          <template #default="{ row }">{{ row.viewCount || 0 }}</template>
+        </el-table-column>
+        <el-table-column label="状态" width="90">
+          <template #default="{ row }">
+            <span class="publish-status" :class="{ 'is-offline': row.status === 'OFFLINE' }">{{ row.status === 'PUBLISHED' ? '已上架' : '已下架' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="185" fixed="right">
+          <template #default="{ row }">
+            <div class="route-actions">
+              <button @click="openEdit(row)"><EditPen /> 编辑</button>
+              <button :class="{ 'is-danger': row.status === 'PUBLISHED' }" @click="toggleStatus(row)">
+                <Bottom v-if="row.status === 'PUBLISHED'" /><Top v-else />
+                {{ row.status === 'PUBLISHED' ? '下架' : '上架' }}
+              </button>
+            </div>
+          </template>
+        </el-table-column>
+        <template #empty>
+          <EmptyState title="路线库还没有内容" description="点击右上角新增一条官方路线。" compact />
+        </template>
+      </el-table>
+      <div class="route-pagination">
+        <el-pagination background layout="prev, pager, next" :total="total" :page-size="size" :current-page="page" @current-change="(value) => { page = value; loadRoutes() }" />
+      </div>
+    </section>
+
+    <el-dialog v-model="dialogOpen" :title="editingId ? '编辑官方路线' : '新增官方路线'" width="860px" class="route-dialog">
+      <div class="route-form">
+        <div class="route-form__section">
+          <span class="route-form__section-label">01 · 基础信息</span>
+          <div class="route-form__grid">
+            <div class="span-2"><label class="field-label">路线标题</label><el-input v-model="form.title" maxlength="40" placeholder="例如：西湖十景 · 晨雾漫行" /></div>
+            <div class="span-2"><label class="field-label">副标题</label><el-input v-model="form.subtitle" maxlength="60" placeholder="用一句话说清这条路的味道" /></div>
+            <div><label class="field-label">城市</label><el-select v-model="form.city" style="width: 100%"><el-option label="杭州" value="杭州" /><el-option label="上海" value="上海" /></el-select></div>
+            <div><label class="field-label">区域</label><el-input v-model="form.district" placeholder="西湖区 / 徐汇区" /></div>
+            <div><label class="field-label">距离（km）</label><el-input-number v-model="form.distance" :min="0.1" :step="0.1" :precision="1" style="width: 100%" /></div>
+            <div><label class="field-label">预计时长（分钟）</label><el-input-number v-model="form.duration" :min="10" :step="5" style="width: 100%" /></div>
+            <div><label class="field-label">难度</label><el-select v-model="form.difficulty" style="width: 100%"><el-option label="轻松" value="轻松" /><el-option label="适中" value="适中" /><el-option label="进阶" value="进阶" /></el-select></div>
+            <div><label class="field-label">预计消耗（kcal）</label><el-input-number v-model="form.calories" :min="0" style="width: 100%" /></div>
+            <div class="span-2"><label class="field-label">主题标签（用顿号或逗号分隔）</label><el-input v-model="tagsText" placeholder="建筑人文、城市摄影、咖啡小店" /></div>
+            <div class="span-2"><label class="field-label">封面图</label><input v-model="form.coverUrl" class="form-control" placeholder="/covers/westlake.svg 或上传后的图片 URL" /></div>
+            <div class="span-2 cover-options">
+              <button v-for="cover in coverOptions" :key="cover" :class="{ 'is-active': form.coverUrl === cover }" @click="form.coverUrl = cover">
+                <SmartImage :src="cover" alt="封面选项" :seed="cover" />
+              </button>
+            </div>
+            <div class="span-2"><label class="field-label">一句话推荐</label><el-input v-model="form.summary" type="textarea" :rows="2" maxlength="160" show-word-limit placeholder="会展示在路线卡片与推荐理由中" /></div>
+            <div class="span-2"><label class="field-label">详细介绍</label><el-input v-model="form.description" type="textarea" :rows="4" maxlength="1000" show-word-limit /></div>
+            <div class="span-2"><label class="field-label">散步提示</label><el-input v-model="form.tips" placeholder="穿着、天气、开放时间等提示" /></div>
+            <div><label class="field-label">上架状态</label><el-select v-model="form.status" style="width: 100%"><el-option label="上架" value="PUBLISHED" /><el-option label="下架" value="OFFLINE" /></el-select></div>
+          </div>
+        </div>
+
+        <div class="route-form__section">
+          <div class="route-form__section-head">
+            <span class="route-form__section-label">02 · 途经点编辑</span>
+            <button class="route-add-spot" @click="addSpot"><Plus /> 添加途经点</button>
+          </div>
+          <div class="spot-editor">
+            <div v-for="(spot, index) in form.spots" :key="index" class="spot-editor__row">
+              <div class="spot-editor__index">{{ String(index + 1).padStart(2, '0') }}</div>
+              <div class="spot-editor__fields">
+                <el-input v-model="spot.name" placeholder="途经点名称" />
+                <el-input v-model="spot.lat" placeholder="纬度 lat" />
+                <el-input v-model="spot.lng" placeholder="经度 lng" />
+                <el-input v-model="spot.stayMinutes" placeholder="停留 min" />
+                <el-input v-model="spot.description" placeholder="一句描述" class="spot-editor__desc" />
+              </div>
+              <button class="spot-editor__remove" @click="removeSpot(index)"><Delete /></button>
+            </div>
+          </div>
+          <p class="route-form__hint">也可直接按顺序填写；保存时会自动生成 order 与点位 id，地图使用 GCJ-02 坐标。</p>
+        </div>
+      </div>
+      <template #footer>
+        <button class="route-btn route-btn--ghost" @click="dialogOpen = false">取消</button>
+        <button class="route-btn" :disabled="saving" @click="saveRoute">{{ saving ? '保存中…' : '保存路线' }}</button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<style scoped>
+.route-btn {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 13px;
+  border: 1px solid var(--forest);
+  border-radius: 8px;
+  background: var(--forest);
+  color: #fffdf7;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.route-btn svg {
+  width: 12px;
+}
+
+.route-btn--ghost {
+  border-color: #ddd6c8;
+  background: #fffdf7;
+  color: var(--forest);
+}
+
+.route-btn--primary {
+  background: var(--forest);
+}
+
+.route-btn--text {
+  border: 0;
+  background: transparent;
+  color: #9aa39c;
+}
+
+.route-stats {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  margin-bottom: 14px;
+  padding: 15px 20px;
+  border: 1px solid #e2dccf;
+  border-radius: 12px;
+  background: #fffdf7;
+}
+
+.route-stats > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.route-stats span {
+  color: #9aa39c;
+  font-size: 7px;
+}
+
+.route-stats strong {
+  color: var(--forest-deep);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.route-stats small {
+  color: #b3ac9f;
+  font-size: 6px;
+}
+
+.route-stats__tip {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: #8c9c90;
+  font-size: 7px;
+}
+
+.route-stats__tip svg {
+  width: 12px;
+  color: var(--terracotta);
+}
+
+.admin-card {
+  overflow: hidden;
+  border: 1px solid #e2dccf;
+  border-radius: 13px;
+  background: #fffdf7;
+}
+
+.route-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #eee8dc;
+}
+
+.route-search {
+  display: flex;
+  width: 220px;
+  height: 34px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid #ddd6c8;
+  border-radius: 8px;
+  background: #faf7ef;
+}
+
+.route-search svg {
+  width: 12px;
+  color: #9aa39c;
+}
+
+.route-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 9px;
+}
+
+.route-filter :deep(.el-select) {
+  width: 125px;
+}
+
+.route-filter :deep(.el-select__wrapper) {
+  min-height: 34px;
+  border-radius: 8px;
+  font-size: 9px;
+}
+
+.admin-card :deep(.el-table) {
+  --el-table-header-bg-color: #faf8f1;
+  --el-table-border-color: #eee8dc;
+  font-size: 9px;
+}
+
+.admin-card :deep(.el-table th.el-table__cell) {
+  color: #8d978e;
+  font-size: 8px;
+}
+
+.route-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.route-cell__cover {
+  width: 53px;
+  height: 39px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.route-cell__cover :deep(.smart-image),
+.route-cell__cover :deep(img) {
+  height: 100%;
+}
+
+.route-cell div:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.route-cell strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-cell span {
+  overflow: hidden;
+  color: #9aa39c;
+  font-size: 7px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.publish-status {
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #eaf3ec;
+  color: #527a5f;
+  font-size: 7px;
+}
+
+.publish-status.is-offline {
+  background: #f2eee4;
+  color: #948d80;
+}
+
+.route-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.route-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--forest);
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.route-actions button.is-danger {
+  color: var(--terracotta);
+}
+
+.route-actions svg {
+  width: 10px;
+}
+
+.route-pagination {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid #eee8dc;
+}
+
+.route-form__section + .route-form__section {
+  margin-top: 22px;
+  padding-top: 19px;
+  border-top: 1px dashed #e5dfd1;
+}
+
+.route-form__section-label {
+  display: block;
+  margin-bottom: 12px;
+  color: #b48a4b;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.route-form__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.route-form__grid .span-2 {
+  grid-column: span 2;
+}
+
+.route-form__grid .field-label {
+  margin-bottom: 4px;
+  font-size: 8px;
+}
+
+.route-form__grid :deep(.el-input__wrapper),
+.route-form__grid :deep(.el-select__wrapper),
+.route-form__grid :deep(.el-textarea__inner),
+.route-form__grid :deep(.el-input-number) {
+  border-radius: 7px;
+  font-size: 9px;
+}
+
+.cover-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cover-options button {
+  width: 59px;
+  height: 40px;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cover-options button.is-active {
+  border-color: var(--terracotta);
+}
+
+.cover-options :deep(.smart-image),
+.cover-options :deep(img) {
+  height: 100%;
+}
+
+.route-form__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.route-add-spot {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border: 1px dashed #b9b0a2;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--forest);
+  font-size: 7px;
+  cursor: pointer;
+}
+
+.route-add-spot svg {
+  width: 10px;
+}
+
+.spot-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.spot-editor__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #faf8f1;
+}
+
+.spot-editor__index {
+  width: 21px;
+  flex: 0 0 auto;
+  color: var(--terracotta);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+}
+
+.spot-editor__fields {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1.3fr 0.8fr 0.8fr 0.55fr 1.7fr;
+  gap: 6px;
+}
+
+.spot-editor__fields :deep(.el-input__wrapper) {
+  border-radius: 6px;
+  font-size: 8px;
+}
+
+.spot-editor__remove {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #a39c90;
+  cursor: pointer;
+}
+
+.spot-editor__remove:hover {
+  background: #f8e3dd;
+  color: var(--danger);
+}
+
+.spot-editor__remove svg {
+  width: 12px;
+}
+
+.route-form__hint {
+  margin-top: 7px;
+  color: #aaa398;
+  font-size: 7px;
+}
+
+@media (max-width: 900px) {
+  .route-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .route-form__grid .span-2 {
+    grid-column: span 2;
+  }
+  .spot-editor__fields {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .spot-editor__desc {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .route-stats {
+    flex-wrap: wrap;
+    gap: 17px;
+    padding: 13px;
+  }
+  .route-stats__tip {
+    width: 100%;
+    margin-left: 0;
+  }
+  .route-search {
+    width: 100%;
+  }
+  .route-form__grid {
+    grid-template-columns: 1fr;
+  }
+  .route-form__grid .span-2 {
+    grid-column: span 1;
+  }
+  .spot-editor__row {
+    align-items: flex-start;
+  }
+  .spot-editor__fields {
+    grid-template-columns: 1fr;
+  }
+  .spot-editor__desc {
+    grid-column: span 1;
+  }
+}
+</style>
