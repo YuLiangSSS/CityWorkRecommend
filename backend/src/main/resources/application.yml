@@ -1,0 +1,92 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: citywalk-backend
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:file:./data/citywalk;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema-h2.sql
+      data-locations: classpath:db/data-h2.sql
+      encoding: UTF-8
+      continue-on-error: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 0
+    timeout: 800ms
+    lettuce:
+      shutdown-timeout: 100ms
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      table-underline: true
+
+app:
+  jwt:
+    secret: xiangyou-citywalk-jwt-secret-key-2026-please-change-in-production
+    expiration-ms: 604800000
+  upload-dir: ./uploads
+  public-base-url: http://127.0.0.1:8080
+  demo-mode: true
+  wechat:
+    appid: ${WECHAT_APPID:wxf8b6762727ba7160}
+    secret: ${WECHAT_SECRET:}
+    subscribe:
+      team-approve-template: ${WECHAT_TEMPLATE_TEAM_APPROVE:}
+      trip-remind-template: ${WECHAT_TEMPLATE_TRIP_REMIND:}
+  tencent:
+    map-key: ${TENCENT_MAP_KEY:}
+  oss:
+    endpoint: ${ALIYUN_OSS_ENDPOINT:}
+    access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
+    bucket: ${ALIYUN_OSS_BUCKET:}
+  sms:
+    access-key-id: ${ALIYUN_SMS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_SMS_ACCESS_KEY_SECRET:}
+    sign-name: ${ALIYUN_SMS_SIGN_NAME:巷游}
+    template-code: ${ALIYUN_SMS_TEMPLATE_CODE:}
+    mock-code: "123456"
+  pay:
+    mch-id: ${WECHAT_PAY_MCH_ID:}
+    api-v3-key: ${WECHAT_PAY_API_V3_KEY:}
+    cert-serial: ${WECHAT_PAY_CERT_SERIAL:}
+    private-key-path: ${WECHAT_PAY_PRIVATE_KEY_PATH:}
+  cors:
+    allowed-origins: http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173
+
+logging:
+  level:
+    com.xiangyou.citywalk: info
+    org.springframework.security: warn
+    com.baomidou.mybatisplus: warn
