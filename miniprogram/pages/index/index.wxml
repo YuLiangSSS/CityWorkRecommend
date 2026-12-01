@@ -1,27 +1,213 @@
-<!--index.wxml-->
-<scroll-view class="scrollarea" scroll-y type="list">
-  <view class="container">
-    <view class="userinfo">
-      <block wx:if="{{canIUseNicknameComp && !hasUserInfo}}">
-        <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
-          <image class="avatar" src="{{userInfo.avatarUrl}}"></image>
-        </button>
-        <view class="nickname-wrapper">
-          <text class="nickname-label">昵称</text>
-          <input type="nickname" class="nickname-input" placeholder="请输入昵称" bind:change="onInputChange" />
-        </view>
-      </block>
-      <block wx:elif="{{!hasUserInfo}}">
-        <button wx:if="{{canIUseGetUserProfile}}" bindtap="getUserProfile"> 获取头像昵称 </button>
-        <view wx:else> 请使用2.10.4及以上版本基础库 </view>
-      </block>
-      <block wx:else>
-        <image bindtap="bindViewTap" class="userinfo-avatar" src="{{userInfo.avatarUrl}}" mode="cover"></image>
-        <text class="userinfo-nickname">{{userInfo.nickName}}</text>
-      </block>
+<view class="home page">
+  <view class="home-topbar" style="padding-top: {{statusBarHeight}}px; height: {{statusBarHeight + navBarHeight}}px;">
+    <view class="brand-mini">
+      <image src="/assets/images/logo-mark.png"></image>
+      <view class="brand-copy">
+        <text class="name">巷游</text>
+        <text class="brand-caption">CITYWALK MAGAZINE</text>
+      </view>
     </view>
-    <view class="usermotto">
-      <text class="user-motto">{{motto}}</text>
+    <view class="top-actions">
+      <view class="icon-btn" bindtap="openNotifications">
+        <text>✉</text>
+        <view wx:if="{{unreadCount > 0}}" class="dot"></view>
+      </view>
     </view>
   </view>
-</scroll-view>
+
+  <view class="home-body">
+    <view class="edition-line">
+      <text class="edition">THE WEEKEND EDIT</text>
+      <text class="edition-date">{{todayLabel}}</text>
+    </view>
+
+    <view class="hero-editorial fade-up">
+      <view class="hero-copy">
+        <view class="issue-label">ISSUE {{issueNo}}</view>
+        <view class="hero-title display">去散步，<br/><text class="italic">去遇见。</text></view>
+        <view class="hero-sub">一条路线，一段巷子，<br/>和城市重新认识一次。</view>
+        <view class="location-pill {{locationReady ? 'ready' : ''}}" bindtap="onTapLocation">
+          <view class="ping-wrap"><view class="ping"></view></view>
+          <text class="loc-text">{{locating ? '正在定位…' : locationLabel}}</text>
+          <text class="loc-arrow">→</text>
+        </view>
+        <view class="hello-line">{{greeting}}，{{user.nickname || '巷友'}}</view>
+      </view>
+      <view class="hero-photo-wrap">
+        <image class="hero-photo" src="/assets/images/hero-home.jpg" mode="aspectFill"></image>
+        <view class="photo-caption">
+          <text>HANGZHOU</text>
+          <text>WALK SLOWLY</text>
+        </view>
+        <view class="hero-stamp">漫游<br/>有时</view>
+      </view>
+    </view>
+
+    <view class="search-bar" bindtap="goSearch">
+      <view class="search-icon">⌕</view>
+      <text class="search-placeholder">搜一条巷子、一家店、一段故事</text>
+      <view class="search-filter">筛选</view>
+    </view>
+
+    <scroll-view scroll-x class="topic-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="topic-inner">
+        <view class="topic-chip all" data-tag="" bindtap="goRoutes">
+          <text class="topic-hash">#</text>
+          <text>本季主题</text>
+        </view>
+        <view
+          wx:for="{{topics}}"
+          wx:key="name"
+          class="topic-chip"
+          style="background: {{item.color}};"
+          data-tag="{{item.name}}"
+          bindtap="openTopic"
+        >
+          <text class="topic-hash">#</text>
+          <text>{{item.name}}</text>
+          <text class="topic-count">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>本地服务暂未连接，当前展示「巷游样张」内容。</text>
+      <text class="retry" bindtap="retry">连接重试</text>
+    </view>
+
+    <block wx:if="{{loading && !featuredRoute}}">
+      <view class="section-head">
+        <view class="skeleton sk-line short" style="width: 240rpx; height: 48rpx;"></view>
+      </view>
+      <view class="skeleton sk-card"></view>
+      <view class="grid-2">
+        <view class="grid-item skeleton sk-card" style="height: 300rpx;"></view>
+        <view class="grid-item skeleton sk-card" style="height: 300rpx;"></view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="section recommend-section">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">FOR YOU</view>
+            <view class="section-title">猜你喜欢</view>
+            <view class="section-sub">根据兴趣画像、距离与城市热度挑选</view>
+          </view>
+          <view class="section-more" bindtap="goRoutes">全部路线</view>
+        </view>
+
+        <view wx:if="{{featuredRoute}}" class="featured-card" data-id="{{featuredRoute.id}}" bindtap="goRoute">
+          <image class="featured-cover" src="{{featuredRoute.cover}}" mode="aspectFill"></image>
+          <view class="featured-shade"></view>
+          <view class="featured-top">
+            <text class="featured-tag">编辑首选 / EDITOR'S PICK</text>
+            <text class="featured-rank">NO.01</text>
+          </view>
+          <view class="featured-body">
+            <view class="featured-title display">{{featuredRoute.title}}</view>
+            <view class="featured-sub">{{featuredRoute.subtitle}}</view>
+            <view class="featured-meta">
+              <text>{{featuredRoute.distanceText}}</text>
+              <text class="dot">·</text>
+              <text>{{featuredRoute.durationText}}</text>
+              <text class="dot">·</text>
+              <text>{{featuredRoute.difficultyText}}</text>
+            </view>
+          </view>
+          <view class="featured-reason">
+            <view class="reason-mark">✦</view>
+            <view class="reason-copy">
+              <text class="reason-label">推荐理由</text>
+              <text class="reason-text">{{featuredRoute.reasonText}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="route-grid">
+          <view wx:for="{{recommendRest}}" wx:key="id" class="route-mini" data-id="{{item.id}}" bindtap="goRoute">
+            <image class="route-mini-cover" src="{{item.cover}}" mode="aspectFill"></image>
+            <view class="route-mini-body">
+              <view class="route-mini-tags">{{item.tagLine}}</view>
+              <view class="route-mini-title">{{item.title}}</view>
+              <view class="route-mini-meta">
+                <text>{{item.distanceText}}</text>
+                <text class="dot">·</text>
+                <text>{{item.durationText}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section hot-section">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">CITY CHART</view>
+            <view class="section-title">本周热门榜</view>
+          </view>
+          <view class="chart-badge">TOP 5</view>
+        </view>
+        <view class="chart-card">
+          <view wx:for="{{hotRoutes}}" wx:key="id" class="chart-row" data-id="{{item.id}}" bindtap="goRoute">
+            <view class="chart-rank {{item.hotTop ? 'top' : ''}}">{{item.rankText}}</view>
+            <image class="chart-cover" src="{{item.cover}}" mode="aspectFill"></image>
+            <view class="chart-info">
+              <view class="chart-title line-1">{{item.title}}</view>
+              <view class="chart-tags">{{item.tagLine}}</view>
+            </view>
+            <view class="chart-score">
+              <text class="score">{{item.hotScore || '—'}}</text>
+              <text class="score-label">热度</text>
+            </view>
+          </view>
+          <view wx:if="{{!hotRoutes.length}}" class="empty">
+            <view class="empty-art">榜</view>
+            <view class="empty-title">榜单还在路上</view>
+            <view class="empty-text">去路线库逛逛，为喜欢的路线添一份热度。</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section community-preview">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">STREET NOTES</view>
+            <view class="section-title">巷口新鲜事</view>
+          </view>
+          <view class="section-more" bindtap="goCommunity">进社区</view>
+        </view>
+        <view wx:for="{{posts}}" wx:key="id" class="note-card" data-id="{{item.id}}" bindtap="goPost">
+          <view class="note-head">
+            <image class="avatar avatar-sm" src="{{item.authorAvatar}}" mode="aspectFill"></image>
+            <view class="note-author">
+              <text class="name">{{item.authorName}}</text>
+              <text class="time">{{item.timeText}}</text>
+            </view>
+            <text class="note-topic" wx:if="{{item.topic}}">#{{item.topic}}</text>
+          </view>
+          <view class="note-content">{{item.excerpt}}</view>
+          <view class="note-bottom">
+            <image wx:if="{{item.firstImage}}" class="note-image" src="{{item.firstImage}}" mode="aspectFill"></image>
+            <view class="note-stats">
+              <text>♡ {{item.likeCount}}</text>
+              <text>◯ {{item.commentCount}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="editor-footer">
+        <view class="footer-rule"></view>
+        <text class="footer-brand">XIANGYOU</text>
+        <text class="footer-copy">城市很大，慢慢走的人总能相遇。</text>
+        <view class="footer-actions">
+          <text bindtap="goTeams">找个搭子 →</text>
+          <text bindtap="goRoutes">翻翻路线 →</text>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="home-bottom-space"></view>
+</view>

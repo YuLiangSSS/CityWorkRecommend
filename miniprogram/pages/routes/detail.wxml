@@ -1,0 +1,198 @@
+<view class="detail-page page">
+  <block wx:if="{{loading}}">
+    <view class="detail-cover skeleton"></view>
+    <view class="page-body">
+      <view class="skeleton sk-line short" style="height: 50rpx; margin-top: 20rpx;"></view>
+      <view class="skeleton sk-line mid"></view>
+      <view class="skeleton sk-card" style="height: 180rpx;"></view>
+      <view class="skeleton sk-card" style="height: 380rpx;"></view>
+    </view>
+  </block>
+
+  <block wx:elif="{{route}}">
+    <view class="detail-cover">
+      <image class="cover-img" src="{{route.cover}}" mode="aspectFill"></image>
+      <view class="cover-grain"></view>
+      <view class="cover-top">
+        <text class="cover-label">ROUTE NO. {{route.id}}</text>
+        <text class="cover-issue">巷游 · 路线档案</text>
+      </view>
+      <view class="cover-caption">
+        <text>{{route.city}} / CITY WALK</text>
+        <text>WALK SLOWLY, SEE MORE</text>
+      </view>
+    </view>
+
+    <view class="page-body detail-body">
+      <view wx:if="{{offline}}" class="offline-banner">
+        <text>{{errorMessage}}</text>
+        <text class="retry" bindtap="retry">重试</text>
+      </view>
+
+      <view class="headline-card">
+        <view class="headline-kicker">
+          <text>{{route.city}}{{route.district ? ' · ' + route.district : ''}}</text>
+          <view class="diff-stamp">{{route.difficultyText}}</view>
+        </view>
+        <view class="detail-title display">{{route.title}}</view>
+        <view class="detail-subtitle">{{route.subtitle}}</view>
+        <view class="tag-row">
+          <text wx:for="{{route.tags}}" wx:key="*this" class="tag tag-line">{{item}}</text>
+        </view>
+        <view class="stat-grid">
+          <view class="stat-item">
+            <text class="stat-value">{{route.distanceText}}</text>
+            <text class="stat-label">步行距离</text>
+          </view>
+          <view class="stat-sep"></view>
+          <view class="stat-item">
+            <text class="stat-value">{{route.durationText}}</text>
+            <text class="stat-label">预计时长</text>
+          </view>
+          <view class="stat-sep"></view>
+          <view class="stat-item">
+            <text class="stat-value">{{route.caloriesText}}</text>
+            <text class="stat-label">消耗热量</text>
+          </view>
+          <view class="stat-sep"></view>
+          <view class="stat-item">
+            <text class="stat-value">{{route.spotCount}}</text>
+            <text class="stat-label">途经点位</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{totalSpots}}" class="progress-note">
+        <view class="progress-head">
+          <view class="progress-title"><text class="status-dot"></text>我的打卡进度</view>
+          <text class="progress-fraction">{{checkedCount}} / {{totalSpots}}</text>
+        </view>
+        <view class="progress-track"><view class="progress-fill" style="width: {{progressPercent}}%;"></view></view>
+        <view class="progress-bottom">
+          <text>{{checkinText}}</text>
+          <text class="progress-link" bindtap="goCheckin">去打卡 →</text>
+        </view>
+      </view>
+
+      <view class="section map-section">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">ON THE MAP</view>
+            <view class="section-title">沿途地图</view>
+          </view>
+          <view class="nav-link" bindtap="openNavigation">一键导航 ↗</view>
+        </view>
+        <view class="map-card">
+          <map
+            class="route-map"
+            latitude="{{mapLat}}"
+            longitude="{{mapLng}}"
+            scale="{{mapScale}}"
+            markers="{{markers}}"
+            polyline="{{polyline}}"
+            show-location
+            enable-zoom
+            enable-scroll
+          ></map>
+          <view class="map-caption">
+            <text class="map-caption-label">ROUTE TRACE</text>
+            <text class="map-caption-text">点击地图途经点，可查看并导航至该地点</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section spot-section">
+        <view class="section-head">
+          <view>
+            <view class="eyebrow">STOPS & STORIES</view>
+            <view class="section-title">途经点</view>
+          </view>
+          <text class="section-sub">{{route.spotCount}} 个停留</text>
+        </view>
+        <view class="timeline">
+          <view wx:for="{{route.spots}}" wx:key="id" class="timeline-item" data-index="{{index}}" bindtap="previewSpot">
+            <view class="timeline-axis">
+              <view class="timeline-dot {{item.checked ? 'checked' : ''}}">
+                <text wx:if="{{item.checked}}">✓</text>
+                <text wx:else>{{index + 1}}</text>
+              </view>
+              <view class="timeline-line"></view>
+            </view>
+            <view class="spot-body">
+              <view class="spot-head">
+                <text class="spot-name">{{item.name}}</text>
+                <text class="spot-time">{{index === 0 ? 'START' : 'STOP ' + (index + 1)}}</text>
+              </view>
+              <view class="spot-desc">{{item.description}}</view>
+              <view class="spot-nav">在地图查看 <text>↗</text></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section story-section">
+        <view class="eyebrow">EDITOR'S NOTE</view>
+        <view class="story-title display">这条路，<br/>值得慢慢走。</view>
+        <view class="story-text">{{route.description}}</view>
+        <view class="story-quote">
+          <text class="quote-mark">“</text>
+          <text>散步不是从 A 到 B，而是重新看见住惯了的城市。</text>
+          <text class="quote-sign">— 巷游编辑部</text>
+        </view>
+      </view>
+
+      <view class="detail-foot">
+        <text class="foot-line"></text>
+        <text class="foot-brand">XIANGYOU CITYWALK</text>
+        <text class="foot-note">路线内容为本地演示数据</text>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+    <view class="bottom-bar detail-actions">
+      <view class="action-icon {{favorite ? 'active' : ''}}" bindtap="toggleFavorite">
+        <text>{{favorite ? '♥' : '♡'}}</text>
+        <text class="action-label">{{favorite ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="action-icon" bindtap="openPoster">
+        <text>▣</text>
+        <text class="action-label">海报</text>
+      </view>
+      <button class="btn btn-light action-team" bindtap="createTeam">发起组队</button>
+      <button class="btn btn-primary action-checkin" bindtap="goCheckin">去打卡</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="empty" style="padding-top: 220rpx;">
+      <view class="empty-art">路</view>
+      <view class="empty-title">这条路线暂时走丢了</view>
+      <view class="empty-text">可能是网络没连上，或路线已下架。</view>
+      <button class="btn btn-outline btn-sm" bindtap="retry">重新加载</button>
+    </view>
+  </block>
+
+  <view wx:if="{{showPoster}}" class="mask poster-mask" catchtouchmove="noop">
+    <view class="poster-modal">
+      <view class="poster-topbar">
+        <text class="poster-title">生成一张散步海报</text>
+        <view class="modal-close" bindtap="closePoster">×</view>
+      </view>
+      <view class="poster-stage">
+        <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
+        <view wx:if="{{posterFallback}}" class="poster-fallback">
+          <view class="poster-fallback-tag">ROUTE POSTER</view>
+          <view class="poster-fallback-title display">{{route.title}}</view>
+          <view class="poster-fallback-sub">{{route.subtitle}}</view>
+          <view class="poster-fallback-meta">{{route.distanceText}} · {{route.durationText}} · {{route.caloriesText}}</view>
+          <view class="poster-qr">小程序码<br/>占位</view>
+          <view class="poster-fallback-note">当前设备暂不支持画布生成，以上为海报数据预览。</view>
+        </view>
+      </view>
+      <view class="poster-actions">
+        <button class="btn btn-light" open-type="share">分享给朋友</button>
+        <button class="btn btn-primary" bindtap="savePoster" loading="{{posterSaving}}" disabled="{{posterFallback}}">保存到相册</button>
+      </view>
+    </view>
+  </view>
+</view>

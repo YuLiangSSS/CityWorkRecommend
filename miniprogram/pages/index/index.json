@@ -1,4 +1,6 @@
 {
-  "usingComponents": {
-  }
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "巷游 CityWalk",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#F7F3E8"
 }
