@@ -24,6 +24,10 @@ spring:
           uri: ${CITYWALK_WS_BACKEND:ws://127.0.0.1:8080}
           predicates:
             - Path=/ws/**
+        - id: citywalk-static
+          uri: ${CITYWALK_BACKEND:http://127.0.0.1:8080}
+          predicates:
+            - Path=/assets/**,/uploads/**
       globalcors:
         cors-configurations:
           '[/**]':

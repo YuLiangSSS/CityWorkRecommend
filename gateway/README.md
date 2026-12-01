@@ -23,4 +23,4 @@ docker run -d --name citywalk-nacos -p 8848:8848 -p 9848:9848 \
 NACOS_ENABLED=true NACOS_ADDR=127.0.0.1:8848 mvn spring-boot:run
 ```
 
-前端只需把 `VITE_API_BASE_URL` 指向 `http://127.0.0.1:8088/api`，WebSocket 指向 `ws://127.0.0.1:8088/ws/chat`。主业务仍按模块化单体部署，后续可按用户、路线、组队、社区、商业化拆成独立服务并注册到 Nacos。
+前端只需把 `VITE_API_BASE_URL` 指向 `http://127.0.0.1:8088/api`、`VITE_ASSET_BASE_URL` 指向 `http://127.0.0.1:8088`，WebSocket 指向 `ws://127.0.0.1:8088/ws/chat`。主业务仍按模块化单体部署，后续可按用户、路线、组队、社区、商业化拆成独立服务并注册到 Nacos。
