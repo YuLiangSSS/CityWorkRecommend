@@ -53,7 +53,7 @@ public class CommercialService {
                 distance = DistanceUtil.km(lat, lng, merchant.getLat(), merchant.getLng());
                 if (distance > 5) continue;
             }
-            boolean claimed = userCouponMapper.selectCount(new LambdaQueryWrapper<UserCoupon>()
+            boolean claimed = userId != null && userCouponMapper.selectCount(new LambdaQueryWrapper<UserCoupon>()
                     .eq(UserCoupon::getUserId, userId).eq(UserCoupon::getCouponId, coupon.getId())) > 0;
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", coupon.getId());

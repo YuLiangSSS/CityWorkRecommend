@@ -25,7 +25,7 @@ public class PostController {
                                                              @RequestParam(required = false) Long userId,
                                                              @RequestParam(defaultValue = "1") int page,
                                                              @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.ok(postService.list(topic, routeId, userId, user.getId(), page, size));
+        return ApiResponse.ok(postService.list(topic, routeId, userId, user == null ? null : user.getId(), page, size));
     }
 
     @PostMapping("/posts")
@@ -36,7 +36,7 @@ public class PostController {
 
     @GetMapping("/posts/{id}")
     public ApiResponse<Map<String, Object>> detail(@AuthenticationPrincipal LoginUser user, @PathVariable Long id) {
-        return ApiResponse.ok(postService.detail(id, user.getId()));
+        return ApiResponse.ok(postService.detail(id, user == null ? null : user.getId()));
     }
 
     @PostMapping("/posts/{id}/like")
@@ -75,6 +75,6 @@ public class PostController {
                                                                    @PathVariable String topic,
                                                                    @RequestParam(defaultValue = "1") int page,
                                                                    @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.ok(postService.list(topic, null, null, user.getId(), page, size));
+        return ApiResponse.ok(postService.list(topic, null, null, user == null ? null : user.getId(), page, size));
     }
 }

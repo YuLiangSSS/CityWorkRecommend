@@ -52,6 +52,7 @@ public class RecommendationService {
         List<UserRouteBehavior> allBehaviors = behaviorMapper.selectList(null);
         Map<Long, Map<Long, Double>> matrix = new HashMap<>();
         for (UserRouteBehavior b : allBehaviors) {
+            if (b.getUserId() == null || b.getUserId() == 0L) continue;
             double weight = b.getWeight() == null ? 1 : b.getWeight();
             matrix.computeIfAbsent(b.getUserId(), k -> new HashMap<>())
                     .merge(b.getRouteId(), weight, Double::sum);

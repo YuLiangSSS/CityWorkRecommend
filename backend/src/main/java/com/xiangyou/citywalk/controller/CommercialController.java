@@ -29,7 +29,7 @@ public class CommercialController {
                                                          @RequestParam(required = false) Long spotId,
                                                          @RequestParam(required = false) Double lat,
                                                          @RequestParam(required = false) Double lng) {
-        return ApiResponse.ok(commercialService.nearbyCoupons(user.getId(), spotId, lat, lng));
+        return ApiResponse.ok(commercialService.nearbyCoupons(user == null ? null : user.getId(), spotId, lat, lng));
     }
 
     @PostMapping("/coupons/{id}/claim")

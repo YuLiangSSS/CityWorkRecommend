@@ -23,7 +23,7 @@ public class RouteController {
                                                             @RequestParam(required = false) Double lat,
                                                             @RequestParam(required = false) Double lng,
                                                             @RequestParam(defaultValue = "6") int limit) {
-        return ApiResponse.ok(routeService.recommend(user.getId(), lat, lng, limit));
+        return ApiResponse.ok(routeService.recommend(user == null ? 0L : user.getId(), lat, lng, limit));
     }
 
     @GetMapping("/hot")
@@ -61,13 +61,13 @@ public class RouteController {
                                                    @PathVariable Long id,
                                                    @RequestParam(required = false) Double lat,
                                                    @RequestParam(required = false) Double lng) {
-        routeService.recordView(user.getId(), id);
-        return ApiResponse.ok(routeService.detail(id, user.getId(), lat, lng));
+        routeService.recordView(user == null ? 0L : user.getId(), id);
+        return ApiResponse.ok(routeService.detail(id, user == null ? 0L : user.getId(), lat, lng));
     }
 
     @PostMapping("/{id}/view")
     public ApiResponse<Void> view(@AuthenticationPrincipal LoginUser user, @PathVariable Long id) {
-        routeService.recordView(user.getId(), id);
+        if (user != null) routeService.recordView(user.getId(), id);
         return ApiResponse.ok();
     }
 

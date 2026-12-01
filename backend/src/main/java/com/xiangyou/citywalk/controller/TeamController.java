@@ -43,7 +43,7 @@ public class TeamController {
 
     @GetMapping("/{id}")
     public ApiResponse<Map<String, Object>> detail(@AuthenticationPrincipal LoginUser user, @PathVariable Long id) {
-        return ApiResponse.ok(teamService.detail(id, user.getId()));
+        return ApiResponse.ok(teamService.detail(id, user == null ? 0L : user.getId()));
     }
 
     @PostMapping("/{id}/join")
