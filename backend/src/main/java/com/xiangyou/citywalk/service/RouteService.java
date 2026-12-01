@@ -91,7 +91,8 @@ public class RouteService {
         q.orderByDesc(Route::getHotScore);
         List<Route> all = routeMapper.selectList(q);
         Map<Long, RouteSpot> first = firstSpots(all);
-        double maxDistance = distance == null || distance.isBlank() ? -1 : parseDouble(distance, -1);
+        double maxDistance = distance == null || distance.isBlank() ? -1
+                : parseDouble(distance.toLowerCase().replace("km", "").trim(), -1);
         List<Map<String, Object>> filtered = new ArrayList<>();
         for (Route route : all) {
             Map<String, Object> view = routeView(route, lat, lng);

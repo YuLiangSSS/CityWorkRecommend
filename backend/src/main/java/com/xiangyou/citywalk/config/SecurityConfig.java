@@ -42,7 +42,7 @@ public class SecurityConfig {
                 .and()
                 .authorizeRequests()
                 .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .antMatchers("/api/auth/**", "/uploads/**", "/ws/**", "/h2-console/**", "/error").permitAll()
+                .antMatchers("/api/auth/**", "/assets/**", "/uploads/**", "/ws/**", "/h2-console/**", "/error").permitAll()
                 .antMatchers("/api/admin/**").hasAnyRole("ADMIN", "OPERATOR", "AUDITOR")
                 .anyRequest().authenticated()
                 .and()

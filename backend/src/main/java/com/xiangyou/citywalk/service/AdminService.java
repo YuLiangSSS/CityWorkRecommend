@@ -109,11 +109,11 @@ public class AdminService {
     public List<Map<String, Object>> heatmap() {
         List<Checkin> checkins = checkinMapper.selectList(new LambdaQueryWrapper<Checkin>()
                 .eq(Checkin::getStatus, "SUCCESS"));
-        Map<Long, List<Checkin>> grouped = checkins.stream().collect(Collectors.groupingBy(Checkin::getSpotId));
+        Map<Long, Long> counts = checkins.stream()
+                .collect(Collectors.groupingBy(Checkin::getSpotId, Collectors.counting()));
+        List<RouteSpot> spots = spotMapper.selectList(null);
         List<Map<String, Object>> result = new ArrayList<>();
-        for (Map.Entry<Long, List<Checkin>> entry : grouped.entrySet()) {
-            RouteSpot spot = spotMapper.selectById(entry.getKey());
-            if (spot == null) continue;
+        for (RouteSpot spot : spots) {
             Route route = routeMapper.selectById(spot.getRouteId());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("spotId", spot.getId());
@@ -121,7 +121,8 @@ public class AdminService {
             m.put("route", route == null ? null : route.getTitle());
             m.put("lat", spot.getLat());
             m.put("lng", spot.getLng());
-            m.put("count", entry.getValue().size());
+            m.put("count", counts.getOrDefault(spot.getId(), 0L));
+            m.put("visited", counts.getOrDefault(spot.getId(), 0L) > 0);
             result.add(m);
         }
         result.sort((a, b) -> Long.compare((long) b.get("count"), (long) a.get("count")));
@@ -592,10 +593,6 @@ public class AdminService {
             Team t = teamMapper.selectById(report.getTargetId());
             return t == null ? null : t.getLeaderId();
         }
-        if ("COMMENT".equals(report.getTargetType())) {
-            PostComment c = null;
-            return null;
-        }
         return null;
     }
 
@@ -666,7 +663,15 @@ public class AdminService {
         return str(v, def);
     }
     private LocalDateTime timeVal(Object v, LocalDateTime def) {
-        try { return LocalDateTime.parse(String.valueOf(v), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")); }
-        catch (Exception e) { try { return LocalDateTime.parse(String.valueOf(v)); } catch (Exception ex) { return def; } }
+        if (v == null) return def;
+        String value = String.valueOf(v);
+        try { return LocalDateTime.parse(value, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")); }
+        catch (Exception e) {
+            try { return LocalDateTime.parse(value); }
+            catch (Exception ex) {
+                try { return LocalDate.parse(value).atStartOfDay(); }
+                catch (Exception ignored) { return def; }
+            }
+        }
     }
 }

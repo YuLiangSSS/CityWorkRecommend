@@ -50,7 +50,8 @@ public class AuthService {
         }
         String openid;
         if (demoMode || secret == null || secret.isBlank()) {
-            openid = "wx_" + code;
+            // 演示模式固定映射到 demo-user，避免每次 wx.login 的 code 变化导致重复建号。
+            openid = "demo-user";
         } else {
             openid = requestOpenid(code);
         }

@@ -23,6 +23,7 @@ public class CommercialService {
     private final UserCouponMapper userCouponMapper;
     private final AppUserMapper userMapper;
     private final VipOrderMapper vipOrderMapper;
+    private final RouteSpotMapper routeSpotMapper;
 
     public List<Map<String, Object>> merchants(Double lat, Double lng, String category) {
         LambdaQueryWrapper<Merchant> q = new LambdaQueryWrapper<Merchant>().eq(Merchant::getStatus, "ACTIVE");
@@ -31,6 +32,13 @@ public class CommercialService {
     }
 
     public List<Map<String, Object>> nearbyCoupons(Long userId, Long spotId, Double lat, Double lng) {
+        if (spotId != null) {
+            RouteSpot spot = routeSpotMapper.selectById(spotId);
+            if (spot != null && (lat == null || lng == null)) {
+                lat = spot.getLat();
+                lng = spot.getLng();
+            }
+        }
         List<Merchant> merchants = merchantMapper.selectList(new LambdaQueryWrapper<Merchant>()
                 .eq(Merchant::getStatus, "ACTIVE"));
         Map<Long, Merchant> merchantMap = merchants.stream().collect(Collectors.toMap(Merchant::getId, m -> m));

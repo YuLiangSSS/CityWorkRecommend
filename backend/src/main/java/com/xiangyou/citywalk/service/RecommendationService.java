@@ -30,19 +30,20 @@ public class RecommendationService {
 
     public List<Map<String, Object>> recommend(Long userId, Double lat, Double lng, int limit) {
         AppUser user = userMapper.selectById(userId);
-        List<Route> routes = routeMapper.selectList(new LambdaQueryWrapper<Route>()
+        List<Route> allRoutes = routeMapper.selectList(new LambdaQueryWrapper<Route>()
                 .eq(Route::getStatus, "PUBLISHED"));
+        List<Route> routes = allRoutes;
         if (user != null && user.getCity() != null && !user.getCity().isBlank()) {
-            List<Route> sameCity = routes.stream().filter(r -> user.getCity().equals(r.getCity()))
+            List<Route> sameCity = allRoutes.stream().filter(r -> user.getCity().equals(r.getCity()))
                     .collect(Collectors.toList());
-            if (sameCity.size() >= Math.min(limit, 4)) {
+            if (sameCity.size() >= Math.min(limit, 3)) {
                 routes = sameCity;
             }
         }
         if (routes.isEmpty()) {
             return List.of();
         }
-        Map<Long, RouteSpot> firstSpots = firstSpots(routes);
+        Map<Long, RouteSpot> firstSpots = firstSpots(allRoutes);
         Map<String, Double> weights = weights();
         List<String> interests = interestMapper.selectList(new LambdaQueryWrapper<UserInterest>()
                         .eq(UserInterest::getUserId, userId))
@@ -60,7 +61,7 @@ public class RecommendationService {
 
         Map<Long, Double> userCf = userCf(matrix, mine);
         Map<Long, Double> itemCf = itemCf(matrix, mine);
-        double maxHot = routes.stream().mapToDouble(r -> r.getHotScore() == null ? 0 : r.getHotScore())
+        double maxHot = allRoutes.stream().mapToDouble(r -> r.getHotScore() == null ? 0 : r.getHotScore())
                 .max().orElse(1);
         if (maxHot <= 0) maxHot = 1;
 
@@ -107,9 +108,10 @@ public class RecommendationService {
         }
         candidates.sort((a, b) -> Double.compare((double) b.get("score"), (double) a.get("score")));
         if (candidates.size() < limit) {
-            // 新用户候选不足时，用热门路线补齐
-            for (Route route : routes) {
+            // 候选不足时用热门路线补齐，但始终排除已收藏/已打卡路线；同城不足时补其他城市。
+            for (Route route : allRoutes) {
                 if (candidates.size() >= limit) break;
+                if (favoriteIds.contains(route.getId()) || checkinIds.contains(route.getId())) continue;
                 boolean exists = candidates.stream().anyMatch(x -> ((Route) x.get("route")).getId().equals(route.getId()));
                 if (!exists) {
                     RouteSpot first = firstSpots.get(route.getId());
@@ -117,7 +119,7 @@ public class RecommendationService {
                     Map<String, Object> item = new LinkedHashMap<>();
                     item.put("route", route);
                     item.put("score", 0.1);
-                    item.put("reason", coldStart ? "城市热门，先从这条开始" : "换个口味，也许会遇到惊喜");
+                    item.put("reason", coldStart ? "城市热门，先从这条开始" : "换个城市，也许会遇到惊喜");
                     item.put("matchedTags", List.of());
                     item.put("distanceKm", d < 0 ? null : Math.round(d * 10.0) / 10.0);
                     candidates.add(item);
