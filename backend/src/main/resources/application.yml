@@ -62,6 +62,7 @@ app:
     subscribe:
       team-approve-template: ${WECHAT_TEMPLATE_TEAM_APPROVE:}
       trip-remind-template: ${WECHAT_TEMPLATE_TRIP_REMIND:}
+      audit-template: ${WECHAT_TEMPLATE_AUDIT:}
   tencent:
     map-key: ${TENCENT_MAP_KEY:}
   oss:

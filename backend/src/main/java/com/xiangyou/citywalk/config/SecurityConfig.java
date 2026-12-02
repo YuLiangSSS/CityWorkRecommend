@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .antMatchers(HttpMethod.GET, "/api/routes/favorites", "/api/teams/mine").authenticated()
                 .antMatchers(HttpMethod.GET,
                         "/api/routes/recommend", "/api/routes/hot", "/api/routes/search", "/api/routes/*",
-                        "/api/routes/*/share-poster", "/api/posts/*", "/api/posts/*/comments",
+                        "/api/routes/*/share-poster", "/api/posts", "/api/posts/*", "/api/posts/*/comments",
                         "/api/topics/**", "/api/teams", "/api/teams/*", "/api/merchants",
                         "/api/coupons/nearby", "/api/membership/plans").permitAll()
                 .antMatchers("/api/admin/**").hasAnyRole("ADMIN", "OPERATOR", "AUDITOR")
