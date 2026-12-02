@@ -6,10 +6,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.EncodedResource;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
@@ -41,7 +43,8 @@ public class DemoDataInitializer implements ApplicationRunner {
                 }
             }
             if (count == 0) {
-                ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/data-h2.sql"));
+                EncodedResource data = new EncodedResource(new ClassPathResource("db/data-h2.sql"), StandardCharsets.UTF_8);
+                ScriptUtils.executeSqlScript(connection, data);
                 log.info("Demo data initialized from db/data-h2.sql");
             }
         }

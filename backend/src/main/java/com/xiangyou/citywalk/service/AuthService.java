@@ -175,6 +175,7 @@ public class AuthService {
         map.put("avatar", user.getAvatar());
         map.put("phone", user.getPhone());
         map.put("verified", user.getVerified());
+        map.put("realNameStatus", Boolean.TRUE.equals(user.getVerified()) ? "VERIFIED" : "UNVERIFIED");
         map.put("role", user.getRole());
         map.put("creditScore", user.getCreditScore());
         map.put("creditFrozen", user.getCreditFrozen());
