@@ -35,6 +35,7 @@ pnpm dev
 # 3. 微信小程序
 # 用微信开发者工具打开仓库根目录，已配置 miniprogramRoot = miniprogram/
 # 开发阶段在「详情 → 本地设置」关闭“校验合法域名、web-view 业务域名、TLS 版本”
+# 真机调试时把 miniprogram/utils/config.js 的 127.0.0.1 改成电脑局域网 IP
 ```
 
 默认 API：`http://127.0.0.1:8080/api`；WebSocket：`ws://127.0.0.1:8080/ws/chat`。

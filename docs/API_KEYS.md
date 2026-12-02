@@ -33,7 +33,7 @@
 | AccessKey Secret | `ALIYUN_OSS_ACCESS_KEY_SECRET` | 同上 |
 | 跨域设置 | 允许 `http://127.0.0.1:5173` 与小程序域名 | Bucket → 数据安全 → 跨域设置 |
 
-当前实现：`POST /api/upload` 已统一收口，默认写本地 `backend/uploads/`；配置 OSS 后只需替换 `UploadService` 的存储实现。
+当前实现：`POST /api/upload` 已统一收口，默认写本地 `backend/uploads/`；配置 OSS 后只需替换 `UploadController` 背后的存储适配层。
 
 ## 4. 阿里云短信（验证码、实名手机号核验）
 

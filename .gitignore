@@ -33,6 +33,10 @@ deploy/.env
 # Local QA artifacts
 screenshots/
 
+# Do not commit personal thesis source documents
+docs/*.docx
+*.doc
+
 
 # WeChat DevTools local settings
 project.private.config.json
