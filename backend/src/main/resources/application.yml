@@ -65,6 +65,7 @@ app:
       audit-template: ${WECHAT_TEMPLATE_AUDIT:}
   tencent:
     map-key: ${TENCENT_MAP_KEY:}
+    mini-key: ${TENCENT_MAP_MINI_KEY:}
   oss:
     endpoint: ${ALIYUN_OSS_ENDPOINT:}
     access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}

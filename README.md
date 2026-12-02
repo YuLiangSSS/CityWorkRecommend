@@ -3,6 +3,16 @@
 > 于城市街巷间，与同好相遇。  
 > 微信小程序 + Vue 响应式网站 + Spring Boot 后端 + 改进协同过滤推荐 + LBS 打卡 + 社交组队 + UGC 社区 + 商业化运营后台。
 
+## 界面预览
+
+| 登录 | 首页推荐 |
+|---|---|
+| ![登录](docs/images/login.jpg) | ![首页](docs/images/home.jpg) |
+
+| 组队大厅 | 管理数据大屏 |
+|---|---|
+| ![组队](docs/images/teams.jpg) | ![看板](docs/images/admin.jpg) |
+
 ## 项目组成
 
 | 端 | 目录 | 说明 |
