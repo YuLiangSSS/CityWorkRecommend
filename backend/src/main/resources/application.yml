@@ -17,9 +17,7 @@ spring:
     init:
       mode: always
       schema-locations: classpath:db/schema-h2.sql
-      data-locations: classpath:db/data-h2.sql
       encoding: UTF-8
-      continue-on-error: true
   h2:
     console:
       enabled: true

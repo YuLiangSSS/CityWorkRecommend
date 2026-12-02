@@ -44,9 +44,11 @@ public class SecurityConfig {
                 .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .antMatchers("/api/auth/wechat-login", "/api/auth/dev-login", "/api/auth/admin-login", "/api/auth/logout",
                         "/assets/**", "/uploads/**", "/ws/**", "/h2-console/**", "/error").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/routes/favorites", "/api/teams/mine").authenticated()
                 .antMatchers(HttpMethod.GET,
                         "/api/routes/recommend", "/api/routes/hot", "/api/routes/search", "/api/routes/*",
-                        "/api/posts/**", "/api/topics/**", "/api/teams/**", "/api/merchants",
+                        "/api/routes/*/share-poster", "/api/posts/*", "/api/posts/*/comments",
+                        "/api/topics/**", "/api/teams", "/api/teams/*", "/api/merchants",
                         "/api/coupons/nearby", "/api/membership/plans").permitAll()
                 .antMatchers("/api/admin/**").hasAnyRole("ADMIN", "OPERATOR", "AUDITOR")
                 .anyRequest().authenticated()

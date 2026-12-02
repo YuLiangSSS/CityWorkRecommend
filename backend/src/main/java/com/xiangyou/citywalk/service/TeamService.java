@@ -353,9 +353,9 @@ public class TeamService {
         map.put("isLeader", team.getLeaderId().equals(viewerId));
         map.put("myStatus", me == null ? null : me.getStatus());
         map.put("canJoin", me == null && List.of("RECRUITING", "FULL").contains(team.getStatus()));
-        List<Map<String, Object>> applications = members.stream()
-                .filter(m -> "PENDING".equals(m.getStatus()))
-                .map(this::memberView).collect(Collectors.toList());
+        List<Map<String, Object>> applications = team.getLeaderId().equals(viewerId)
+                ? members.stream().filter(m -> "PENDING".equals(m.getStatus())).map(this::memberView).collect(Collectors.toList())
+                : List.of();
         map.put("applications", applications);
         return map;
     }
