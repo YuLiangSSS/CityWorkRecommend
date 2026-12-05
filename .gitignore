@@ -23,11 +23,14 @@ backend/uploads/
 *.trace.db
 logs/
 
-# Local secrets
+# Local secrets — never commit real API keys
 .env
 .env.local
 *.local
 application-local.yml
+backend/config/
+backend/src/main/resources/application-local.yml
+frontend/.env.local
 deploy/.env
 
 # Local QA artifacts

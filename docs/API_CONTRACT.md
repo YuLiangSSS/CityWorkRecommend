@@ -25,7 +25,8 @@
 | PUT | `/api/users/me` | 修改昵称/头像/城市/简介 | `nickname,avatar,city,bio` |
 | PUT | `/api/users/me/interests` | 保存兴趣标签 | `tags: string[]` |
 | GET | `/api/users/me/interests` | 我的兴趣标签 | — |
-| POST | `/api/users/me/bind-phone` | 绑定手机号（演示验证码 123456） | `phone,code` |
+| POST | `/api/users/me/sms-code` | 发送短信验证码（Spug；未配置时演示码 123456） | `phone` |
+| POST | `/api/users/me/bind-phone` | 绑定手机号（Spug 验证码；演示模式兼容 123456） | `phone,code` |
 | POST | `/api/users/me/verify` | 实名认证（演示模式） | `realName,idCard,phone,code` |
 | GET | `/api/users/me/credit` | 信用分、等级、冻结分、权限 | — |
 | GET | `/api/users/me/credit/logs` | 信用流水 | `page,size` |

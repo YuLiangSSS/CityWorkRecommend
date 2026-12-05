@@ -13,6 +13,16 @@
 | 审核结果订阅模板（可选） | `WECHAT_TEMPLATE_AUDIT` | 同上 |
 | 服务器域名 | request/socket/upload/download 合法域名 | 开发管理 → 服务器域名；本地开发可在开发者工具关闭校验 |
 
+### 订阅消息模板怎么选
+
+在微信公众平台「订阅消息 → 公共模板库 → **一次性订阅**」搜索并选用下面两个模板（不要选长期订阅/会员订阅），选用时勾选对应关键词，保存后在「我的模板」复制模板 ID：
+
+1. **入队审批结果**：搜索「预约通知」，选「预约/报名」类目。建议关键词：`预约项目`（队伍名称）、`预约状态`（通过/拒绝）、`预约时间`（出发时间）、`预约地点`（集合点）、`备注`。填到 `WECHAT_TEMPLATE_TEAM_APPROVE`。
+2. **出发提醒**：搜索「活动开始通知」，选「预约/报名」类目。建议关键词：`活动名称`（队伍名称）、`开始时间`、`活动地点`、`温馨提示`。填到 `WECHAT_TEMPLATE_TRIP_REMIND`。
+3. 内容审核结果如能找到「审核结果通知」再填 `WECHAT_TEMPLATE_AUDIT`，找不到可以留空。
+
+模板 ID 不是模板名称，形如 `XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`；用户必须在点击“申请入队/发起组队”时通过 `wx.requestSubscribeMessage` 主动授权一次，之后平台才能在该业务节点发送一次订阅消息。站内信无需授权，始终可用。
+
 ## 2. 腾讯位置服务（地图、地理围栏、逆地理编码）
 
 | 项目 | 变量 | 获取地址 |
@@ -33,18 +43,21 @@
 | AccessKey Secret | `ALIYUN_OSS_ACCESS_KEY_SECRET` | 同上 |
 | 跨域设置 | 允许 `http://127.0.0.1:5173` 与小程序域名 | Bucket → 数据安全 → 跨域设置 |
 
-当前实现：`POST /api/upload` 已统一收口，默认写本地 `backend/uploads/`；配置 OSS 后只需替换 `UploadController` 背后的存储适配层。
+当前实现：`POST /api/upload` 已统一收口；配置 OSS 后上传到 `xiang-you` Bucket，并通过 30 天有效签名 URL 返回（适合当前私有 Bucket）。如需永久公开图片，可在 OSS 控制台给 `citywalk/*` 前缀设置公共读或绑定 CDN 后改回公开 URL。
 
-## 4. 阿里云短信（验证码、实名手机号核验）
+## 4. 短信验证码（Spug，个人可用）
 
-| 项目 | 变量 | 获取地址 |
+阿里云短信个人账号无法开通，改为 Spug 推送助手的短信验证码接口。
+
+| 项目 | 变量 | 获取方式 |
 |---|---|---|
-| AccessKey ID | `ALIYUN_SMS_ACCESS_KEY_ID` | https://ram.console.aliyun.com |
-| AccessKey Secret | `ALIYUN_SMS_ACCESS_KEY_SECRET` | 同上 |
-| 短信签名 | `ALIYUN_SMS_SIGN_NAME`（默认 `巷游`） | https://dysms.console.aliyun.com → 国内消息 → 签名管理 |
-| 验证码模板 Code | `ALIYUN_SMS_TEMPLATE_CODE` | 同上 → 模板管理 |
+| Spug 短信验证码调用 URL | `SPUG_SMS_URL` | https://push.spug.cc → 短信验证码 → 新建模板 → 复制完整 URL |
 
-当前实现：演示验证码固定 `123456`；生产接入后替换 `UserService.verifyCode` 的本地分支。
+当前实现：
+- `POST /api/users/me/sms-code` 生成 6 位验证码，服务端以表单方式请求 `POST https://push.spug.cc/sms/<TEMPLATE_CODE>`，参数 `to=手机号&code=验证码`。
+- 验证码 5 分钟有效；未配置 `SPUG_SMS_URL` 时保留 `123456` 本地演示验证码。
+- 短信只用于手机号绑定/实名认证，队伍审批、出发提醒等使用站内信与微信订阅消息，不会每条通知都发短信。
+- 原阿里云短信配置项仅保留兼容占位，本项目默认不使用。
 
 ## 5. 微信支付（VIP 模拟/真实支付）
 
@@ -56,7 +69,7 @@
 | 商户私钥路径 | `WECHAT_PAY_PRIVATE_KEY_PATH` | 下载的 `apiclient_key.pem` |
 | 支付回调地址 | `PUBLIC_BASE_URL + /api/pay/notify` | 需公网 HTTPS 域名 |
 
-当前实现：VIP 下单返回 `payMode: MOCK` 并直接生效，适合答辩演示；真实支付需配置证书并接统一下单与回调验签。
+当前实现：VIP 下单固定返回 `payMode: MOCK` 并直接生效，不需要商户号；真实支付需注册微信支付商户并配置证书后另行接入。
 
 ## 6. 数据库与缓存（可选）
 
