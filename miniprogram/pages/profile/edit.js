@@ -30,6 +30,8 @@ Page({
     phone: '',
     code: '',
     bindSaving: false,
+    phoneSending: false,
+    verifySending: false,
     realName: '',
     idCard: '',
     verifyPhone: '',
@@ -222,12 +224,21 @@ Page({
     this.setData({ code: e.detail.value })
   },
 
-  sendPhoneCode() {
-    if (!/^1\d{10}$/.test(this.data.phone)) {
-      wx.showToast({ title: '请输入 11 位手机号', icon: 'none' })
+  async sendPhoneCode() {
+    if (this.data.phoneSending) return
+    if (!/^1[3-9]\d{9}$/.test(this.data.phone)) {
+      wx.showToast({ title: '请输入正确的手机号', icon: 'none' })
       return
     }
-    wx.showToast({ title: '演示验证码：123456', icon: 'none', duration: 3000 })
+    this.setData({ phoneSending: true })
+    try {
+      await post('/users/me/sms-code', { phone: this.data.phone }, { loading: '发送中' })
+      wx.showToast({ title: '验证码已发送', icon: 'success' })
+    } catch (e) {
+      if (e.code === 401) return
+    } finally {
+      this.setData({ phoneSending: false })
+    }
   },
 
   async bindPhone() {
@@ -271,12 +282,21 @@ Page({
     this.setData({ verifyCode: e.detail.value })
   },
 
-  sendVerifyCode() {
-    if (!/^1\d{10}$/.test(this.data.verifyPhone)) {
-      wx.showToast({ title: '请输入 11 位手机号', icon: 'none' })
+  async sendVerifyCode() {
+    if (this.data.verifySending) return
+    if (!/^1[3-9]\d{9}$/.test(this.data.verifyPhone)) {
+      wx.showToast({ title: '请输入正确的手机号', icon: 'none' })
       return
     }
-    wx.showToast({ title: '演示验证码：123456', icon: 'none', duration: 3000 })
+    this.setData({ verifySending: true })
+    try {
+      await post('/users/me/sms-code', { phone: this.data.verifyPhone }, { loading: '发送中' })
+      wx.showToast({ title: '验证码已发送', icon: 'success' })
+    } catch (e) {
+      if (e.code === 401) return
+    } finally {
+      this.setData({ verifySending: false })
+    }
   },
 
   async submitVerify() {

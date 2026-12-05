@@ -35,6 +35,13 @@ export const usersApi = {
     )
   },
 
+  async sendSmsCode(phone) {
+    return withFallback(
+      () => request.post('/users/me/sms-code', { phone }),
+      () => ({ message: '演示验证码：123456', demoCode: '123456' })
+    )
+  },
+
   async bindPhone(payload) {
     return withFallback(
       () => request.post('/users/me/bind-phone', payload),

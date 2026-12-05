@@ -59,6 +59,7 @@ const creditOpen = ref(false)
 const verifyOpen = ref(false)
 const verifyForm = reactive({ realName: '', idCard: '', phone: '', code: '' })
 const submitting = ref(false)
+const sendingCode = ref(false)
 const avatarInput = ref(null)
 
 const user = computed(() => auth.currentUser || {})
@@ -214,13 +215,25 @@ async function openVerify() {
   verifyOpen.value = true
 }
 
+async function sendVerifyCode() {
+  if (!/^1[3-9]\d{9}$/.test(verifyForm.phone)) {
+    ElMessage.warning('请输入正确的手机号')
+    return
+  }
+  sendingCode.value = true
+  try {
+    await usersApi.sendSmsCode(verifyForm.phone)
+    ElMessage.success('验证码已发送，5 分钟内有效')
+  } catch (error) {
+    ElMessage.error(error.message || '验证码发送失败')
+  } finally {
+    sendingCode.value = false
+  }
+}
+
 async function submitVerify() {
   if (!verifyForm.realName || !verifyForm.idCard || !verifyForm.phone || !verifyForm.code) {
     ElMessage.warning('请完整填写认证信息')
-    return
-  }
-  if (verifyForm.code !== '123456') {
-    ElMessage.warning('演示验证码为 123456')
     return
   }
   submitting.value = true
@@ -501,7 +514,7 @@ onMounted(loadProfile)
           <label class="field-label">手机号</label>
           <el-input v-model="verifyForm.phone" maxlength="11" placeholder="请输入手机号" />
           <label class="field-label">验证码</label>
-          <div class="verify-code"><el-input v-model="verifyForm.code" maxlength="6" placeholder="演示验证码 123456" /><button>获取验证码</button></div>
+          <div class="verify-code"><el-input v-model="verifyForm.code" maxlength="6" placeholder="请输入 6 位验证码" /><button :disabled="sendingCode" @click="sendVerifyCode">{{ sendingCode ? '发送中…' : '获取验证码' }}</button></div>
         </div>
         <template #footer>
           <button class="btn btn--ghost btn--sm" @click="verifyOpen = false">取消</button>
