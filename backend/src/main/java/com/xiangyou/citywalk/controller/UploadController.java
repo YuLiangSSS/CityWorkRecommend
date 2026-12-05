@@ -3,6 +3,8 @@ package com.xiangyou.citywalk.controller;
 import com.xiangyou.citywalk.common.ApiResponse;
 import com.xiangyou.citywalk.common.BizException;
 import com.xiangyou.citywalk.security.LoginUser;
+import com.xiangyou.citywalk.service.OssStorageService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +24,10 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/upload")
+@RequiredArgsConstructor
 public class UploadController {
+
+    private final OssStorageService ossStorageService;
 
     @Value("${app.upload-dir:./uploads}")
     private String uploadDir;
@@ -40,6 +45,11 @@ public class UploadController {
         if (!ALLOWED.contains(ext)) {
             throw new BizException("仅支持 jpg/png/webp/gif 图片");
         }
+        String ossUrl = ossStorageService.upload(file, ext);
+        if (ossUrl != null) {
+            String secureUrl = ossUrl.startsWith("http://") ? "https://" + ossUrl.substring(7) : ossUrl;
+            return ApiResponse.ok(Map.of("url", secureUrl, "name", original, "storage", "OSS"));
+        }
         try {
             String date = LocalDate.now().toString();
             Path dir = Paths.get(uploadDir, date).toAbsolutePath().normalize();
@@ -47,7 +57,7 @@ public class UploadController {
             String name = UUID.randomUUID().toString().replace("-", "") + "." + ext;
             File target = dir.resolve(name).toFile();
             file.transferTo(target);
-            return ApiResponse.ok(Map.of("url", "/uploads/" + date + "/" + name, "name", name));
+            return ApiResponse.ok(Map.of("url", "/uploads/" + date + "/" + name, "name", name, "storage", "LOCAL"));
         } catch (Exception e) {
             throw new BizException("图片上传失败");
         }

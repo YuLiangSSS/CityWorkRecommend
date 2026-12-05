@@ -1,6 +1,8 @@
 package com.xiangyou.citywalk.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xiangyou.citywalk.common.BizException;
 import com.xiangyou.citywalk.entity.AppUser;
 import com.xiangyou.citywalk.entity.UserInterest;
@@ -33,9 +35,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final RestTemplate restTemplate;
     private final NotificationService notificationService;
-
-    @Value("${app.demo-mode:true}")
-    private boolean demoMode;
+    private final ObjectMapper objectMapper;
 
     @Value("${app.wechat.appid:}")
     private String appid;
@@ -49,8 +49,8 @@ public class AuthService {
             throw new BizException("缺少微信登录 code");
         }
         String openid;
-        if (demoMode || secret == null || secret.isBlank()) {
-            // 演示模式固定映射到 demo-user，避免每次 wx.login 的 code 变化导致重复建号。
+        if (secret == null || secret.isBlank()) {
+            // 未配置 AppSecret 时固定映射到 demo-user，避免每次 wx.login 的 code 变化导致重复建号。
             openid = "demo-user";
         } else {
             openid = requestOpenid(code);
@@ -77,7 +77,10 @@ public class AuthService {
         String url = "https://api.weixin.qq.com/sns/jscode2session?appid=" + appid
                 + "&secret=" + secret + "&js_code=" + code + "&grant_type=authorization_code";
         try {
-            Map<?, ?> response = restTemplate.getForObject(url, Map.class);
+            // 微信 jscode2session 常见返回 text/plain，先取字符串再按 JSON 解析。
+            String raw = restTemplate.getForObject(url, String.class);
+            Map<String, Object> response = raw == null ? null
+                    : objectMapper.readValue(raw, new TypeReference<Map<String, Object>>() {});
             Object openid = response == null ? null : response.get("openid");
             if (openid == null) {
                 throw new BizException("微信登录失败：" + (response == null ? "空响应" : response.get("errmsg")));
@@ -86,6 +89,7 @@ public class AuthService {
         } catch (BizException e) {
             throw e;
         } catch (Exception e) {
+            log.warn("WeChat jscode2session request failed: {}", e.getMessage());
             throw new BizException("微信服务连接失败，请检查 AppID/AppSecret");
         }
     }

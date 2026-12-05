@@ -7,8 +7,6 @@ import com.xiangyou.citywalk.common.PageResult;
 import com.xiangyou.citywalk.entity.*;
 import com.xiangyou.citywalk.mapper.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,12 +28,7 @@ public class UserService {
     private final TeamMemberMapper teamMemberMapper;
     private final AuthService authService;
     private final CreditService creditService;
-
-    @Value("${app.demo-mode:true}")
-    private boolean demoMode;
-
-    @Value("${app.sms.mock-code:123456}")
-    private String mockCode;
+    private final SmsService smsService;
 
     private static final Pattern PHONE = Pattern.compile("^1[3-9]\\d{9}$");
     private static final Pattern ID_CARD = Pattern.compile("^\\d{17}[\\dXx]$");
@@ -97,7 +90,7 @@ public class UserService {
         if (phone == null || !PHONE.matcher(phone).matches()) {
             throw new BizException("请输入正确的手机号");
         }
-        verifyCode(code);
+        smsService.verify(phone, code);
         AppUser user = require(userId);
         user.setPhone(phone);
         user.setUpdatedAt(LocalDateTime.now());
@@ -116,7 +109,7 @@ public class UserService {
         if (phone == null || !PHONE.matcher(phone).matches()) {
             throw new BizException("请输入正确的手机号");
         }
-        verifyCode(code);
+        smsService.verify(phone, code);
         AppUser user = require(userId);
         user.setRealName(realName.trim());
         user.setPhone(phone);
@@ -127,16 +120,6 @@ public class UserService {
         Map<String, Object> result = authService.basicView(user);
         result.put("idCardMasked", user.getIdCardMasked());
         return result;
-    }
-
-    private void verifyCode(String code) {
-        if (code == null || code.isBlank()) {
-            throw new BizException("请输入短信验证码");
-        }
-        if (demoMode && !mockCode.equals(code)) {
-            throw new BizException("验证码错误（演示环境验证码 123456）");
-        }
-        // 生产环境在此调用阿里云短信验证码校验接口。
     }
 
     public Map<String, Object> otherProfile(Long id) {

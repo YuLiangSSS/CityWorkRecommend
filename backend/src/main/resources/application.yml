@@ -6,6 +6,8 @@ server:
       force: true
 
 spring:
+  config:
+    import: optional:file:./config/application-local.yml,optional:file:./backend/config/application-local.yml
   application:
     name: citywalk-backend
   datasource:
@@ -72,6 +74,7 @@ app:
     access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
     bucket: ${ALIYUN_OSS_BUCKET:}
   sms:
+    spug-url: ${SPUG_SMS_URL:}
     access-key-id: ${ALIYUN_SMS_ACCESS_KEY_ID:}
     access-key-secret: ${ALIYUN_SMS_ACCESS_KEY_SECRET:}
     sign-name: ${ALIYUN_SMS_SIGN_NAME:巷游}

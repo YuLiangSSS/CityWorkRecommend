@@ -23,6 +23,12 @@ public class MetaController {
     @Value("${app.wechat.secret:}")
     private String wechatSecret;
 
+    @Value("${app.sms.spug-url:}")
+    private String spugSmsUrl;
+
+    @Value("${app.oss.access-key-id:}")
+    private String ossAccessKeyId;
+
     @GetMapping("/interests")
     public ApiResponse<List<Map<String, Object>>> interests() {
         return ApiResponse.ok(List.of(
@@ -50,6 +56,10 @@ public class MetaController {
         map.put("wechatConfigured", wechatSecret != null && !wechatSecret.isBlank());
         map.put("mapConfigured", tencentMapKey != null && !tencentMapKey.isBlank());
         map.put("mapKey", tencentMapKey);
+        map.put("smsConfigured", spugSmsUrl != null && !spugSmsUrl.isBlank());
+        map.put("smsProvider", "spug");
+        map.put("ossConfigured", ossAccessKeyId != null && !ossAccessKeyId.isBlank());
+        map.put("payMode", "MOCK");
         map.put("apiVersion", "1.0.0");
         return ApiResponse.ok(map);
     }

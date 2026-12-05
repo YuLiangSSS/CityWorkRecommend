@@ -5,6 +5,7 @@ import com.xiangyou.citywalk.common.PageResult;
 import com.xiangyou.citywalk.entity.CreditLog;
 import com.xiangyou.citywalk.security.LoginUser;
 import com.xiangyou.citywalk.service.CreditService;
+import com.xiangyou.citywalk.service.SmsService;
 import com.xiangyou.citywalk.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,6 +21,7 @@ public class UserController {
 
     private final UserService userService;
     private final CreditService creditService;
+    private final SmsService smsService;
 
     @GetMapping("/me")
     public ApiResponse<Map<String, Object>> me(@AuthenticationPrincipal LoginUser user) {
@@ -44,6 +46,14 @@ public class UserController {
     @GetMapping("/me/interests")
     public ApiResponse<List<String>> interests(@AuthenticationPrincipal LoginUser user) {
         return ApiResponse.ok(userService.interests(user.getId()));
+    }
+
+    @PostMapping("/me/sms-code")
+    public ApiResponse<Map<String, Object>> sendSmsCode(@AuthenticationPrincipal LoginUser user,
+                                                        @RequestBody Map<String, Object> body) {
+        String phone = str(body.get("phone"));
+        smsService.sendCode(phone);
+        return ApiResponse.ok(Map.of("message", "验证码已发送，5 分钟内有效", "phone", phone));
     }
 
     @PostMapping("/me/bind-phone")
