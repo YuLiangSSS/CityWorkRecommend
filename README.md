@@ -25,6 +25,13 @@
 | 部署与数据 | [`deploy/`](deploy) | MySQL 8 初始化脚本、Redis、docker-compose |
 | 文档 | [`docs/`](docs) | 需求矩阵、API 契约、架构算法、接口密钥清单 |
 
+## Windows 一键启动
+
+双击项目根目录的 **`start-citywalk.bat`**：自动启动后端（8080）和网站（5173），等后端就绪后打开浏览器。  
+停止服务：双击 **`stop-citywalk.bat`**。
+
+需要额外启动 Gateway（8088）时，在命令行运行 `start-citywalk.bat gateway`。
+
 ## 快速启动（本地演示，无需 MySQL/Redis）
 
 环境：JDK 17、Maven 3.9+、Node.js 20+、pnpm、微信开发者工具。
