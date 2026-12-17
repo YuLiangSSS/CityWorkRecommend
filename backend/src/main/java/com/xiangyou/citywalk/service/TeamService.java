@@ -30,6 +30,7 @@ public class TeamService {
     private final AppUserMapper userMapper;
     private final CreditService creditService;
     private final NotificationService notificationService;
+    private final WechatSubscribeService wechatSubscribeService;
     private final RedisSupport redisSupport;
 
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -177,6 +178,7 @@ public class TeamService {
                 teamMapper.updateById(team);
                 notificationService.send(m.getUserId(), "TEAM", "入队申请已通过",
                         "你已加入「" + team.getTitle() + "」，出发时间 " + team.getStartTime().format(DATE_TIME));
+                wechatSubscribeService.notifyTeamApproval(team, m.getUserId(), true);
             } finally {
                 redisSupport.unlock(lock);
             }
@@ -186,6 +188,7 @@ public class TeamService {
             memberMapper.updateById(m);
             notificationService.send(m.getUserId(), "TEAM", "入队申请未通过",
                     "「" + team.getTitle() + "」队长拒绝了申请" + (reason == null ? "" : "：" + reason));
+            wechatSubscribeService.notifyTeamApproval(team, m.getUserId(), false);
         }
         return detail(teamId, operatorId);
     }
@@ -471,6 +474,7 @@ public class TeamService {
                     for (TeamMember m : approvedMembers(team.getId())) {
                         notificationService.send(m.getUserId(), "REMIND", "行程即将开始",
                                 "「" + team.getTitle() + "」将在 " + team.getStartTime().format(DATE_TIME) + " 出发，请提前规划路线。");
+                        wechatSubscribeService.notifyTripRemind(team, m.getUserId());
                     }
                     team.setReminderSent(true);
                     teamMapper.updateById(team);

@@ -38,6 +38,7 @@ public class AdminService {
     private final AuditLogMapper auditLogMapper;
     private final UserRouteBehaviorMapper behaviorMapper;
     private final NotificationService notificationService;
+    private final WechatSubscribeService wechatSubscribeService;
     private final CreditService creditService;
 
     public Map<String, Object> summary() {
@@ -274,6 +275,7 @@ public class AdminService {
         if (!List.of("PUBLISHED", "REJECTED", "OFFLINE", "PENDING").contains(status)) {
             throw new BizException("审核状态不正确");
         }
+        String previousStatus = post.getStatus();
         post.setStatus(status);
         post.setAuditReason(reason);
         postMapper.updateById(post);
@@ -281,6 +283,10 @@ public class AdminService {
         if ("REJECTED".equals(status) || "OFFLINE".equals(status)) {
             notificationService.send(post.getUserId(), "AUDIT", "动态审核结果",
                     "你的动态未通过审核：" + (reason == null ? "内容不符合社区规范" : reason));
+            wechatSubscribeService.notifyAudit(post, post.getUserId(), false, reason);
+        } else if ("PUBLISHED".equals(status) && "PENDING".equals(previousStatus)) {
+            notificationService.send(post.getUserId(), "AUDIT", "动态审核通过", "你的动态已通过审核。");
+            wechatSubscribeService.notifyAudit(post, post.getUserId(), true, "内容符合社区规范");
         }
     }
 

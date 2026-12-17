@@ -3,6 +3,7 @@ const { normalizeTeam, normalizeTeamMember, normalizeComment, pick } = require('
 const fmt = require('../../utils/format')
 const demo = require('../../utils/demo')
 const auth = require('../../utils/auth')
+const { requestTeamMessages } = require('../../utils/subscribe')
 
 Page({
   data: {
@@ -188,6 +189,7 @@ Page({
     if (this.data.actionBusy) return
     this.setData({ actionBusy: true })
     try {
+      await requestTeamMessages()
       await post(`/teams/${this.data.id}/join`, { message: this.data.joinMessage.trim() }, { loading: '正在申请' })
       this.setData({ showJoin: false, applyPending: true, canApply: false })
       wx.showToast({ title: '申请已发出，等待队长回应', icon: 'none' })

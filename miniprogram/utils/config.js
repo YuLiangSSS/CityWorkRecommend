@@ -2,6 +2,13 @@ const API_BASE = 'http://127.0.0.1:8080/api'
 const WS_BASE = 'ws://127.0.0.1:8080'
 const ROOT_BASE = 'http://127.0.0.1:8080'
 
+// 微信公众平台「公共服务模板库 → 一次性订阅」选定并复制的模板 ID（非密钥，可随小程序代码发布）
+const SUBSCRIBE_TEMPLATES = {
+  teamApprove: 'gd2T6kv3Q-gz9b6iBoDy-mCjk1E3OkYF_6zXP3a5QPQ',
+  tripRemind: 'e-2a2W5PFP2CJII2cV5TXh5-1qSHRx9_VqeBaCmaFhk',
+  audit: 'g4lz93qyUlRULlCrAlphAR3rMBfuSiSRqVLNbWwtSAU'
+}
+
 const STORAGE_KEYS = {
   TOKEN: 'citywalk_token',
   USER: 'citywalk_user',
@@ -36,6 +43,7 @@ module.exports = {
   API_BASE,
   WS_BASE,
   ROOT_BASE,
+  SUBSCRIBE_TEMPLATES,
   STORAGE_KEYS,
   TAB_PAGES,
   INTEREST_FALLBACK

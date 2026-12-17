@@ -2,6 +2,7 @@ const { get, post } = require('../../utils/request')
 const { pageData, normalizeRoute, normalizeCredit } = require('../../utils/adapters')
 const demo = require('../../utils/demo')
 const auth = require('../../utils/auth')
+const { requestTeamMessages } = require('../../utils/subscribe')
 
 Page({
   data: {
@@ -218,6 +219,7 @@ Page({
     }
     this.setData({ submitting: true })
     try {
+      await requestTeamMessages()
       const data = await post('/teams', {
         routeId: this.data.routeId,
         title: this.data.title.trim(),

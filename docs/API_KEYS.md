@@ -19,9 +19,14 @@
 
 1. **入队审批结果**：搜索「预约通知」，选「预约/报名」类目。建议关键词：`预约项目`（队伍名称）、`预约状态`（通过/拒绝）、`预约时间`（出发时间）、`预约地点`（集合点）、`备注`。填到 `WECHAT_TEMPLATE_TEAM_APPROVE`。
 2. **出发提醒**：搜索「活动开始通知」，选「预约/报名」类目。建议关键词：`活动名称`（队伍名称）、`开始时间`、`活动地点`、`温馨提示`。填到 `WECHAT_TEMPLATE_TRIP_REMIND`。
-3. 内容审核结果如能找到「审核结果通知」再填 `WECHAT_TEMPLATE_AUDIT`，找不到可以留空。
+3. 内容审核结果选「审核结果提醒」→ 填 `WECHAT_TEMPLATE_AUDIT`。
 
 模板 ID 不是模板名称，形如 `XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`；用户必须在点击“申请入队/发起组队”时通过 `wx.requestSubscribeMessage` 主动授权一次，之后平台才能在该业务节点发送一次订阅消息。站内信无需授权，始终可用。
+
+本项目已选用并写入本地配置：预约通知（模板编号 461）`gd2T6kv3Q-gz9b6iBoDy-mCjk1E3OkYF_6zXP3a5QPQ`；活动开始通知（515）`e-2a2W5PFP2CJII2cV5TXh5-1qSHRx9_VqeBaCmaFhk`；审核结果提醒（974）`g4lz93qyUlRULlCrAlphAR3rMBfuSiSRqVLNbWwtSAU`。字段映射分别为：
+- 预约通知：`thing13`=队伍名称、`phrase14`=预约状态、`date3`=出发时间、`thing2`=集合地点、`thing7`=备注。
+- 活动开始通知：`thing4`=队伍名称、`date3`=开始时间、`thing6`=活动地点、`thing2`=活动内容、`thing7`=温馨提示。
+- 审核结果提醒：`phrase5`=审核结果、`thing27`=原因、`date7`=审核时间。
 
 ## 2. 腾讯位置服务（地图、地理围栏、逆地理编码）
 

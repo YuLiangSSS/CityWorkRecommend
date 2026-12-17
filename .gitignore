@@ -36,9 +36,13 @@ deploy/.env
 # Local QA artifacts
 screenshots/
 
-# Do not commit personal thesis source documents
+# Personal thesis documents live locally only — keep them on disk, never stage them
 docs/*.docx
+docs/*.pdf
+docs/*.doc
+*.docx
 *.doc
+.work/
 
 
 # WeChat DevTools local settings

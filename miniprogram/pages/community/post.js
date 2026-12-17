@@ -2,6 +2,7 @@ const { get, post, uploadFile } = require('../../utils/request')
 const { pageData, normalizeRoute } = require('../../utils/adapters')
 const demo = require('../../utils/demo')
 const auth = require('../../utils/auth')
+const { requestAuditMessage } = require('../../utils/subscribe')
 
 const SENSITIVE_WORDS = ['赌博', '诈骗', '色情', '暴力', '代开发票', '办证', '加微信', '刷单']
 
@@ -238,6 +239,7 @@ Page({
     if (this.data.routeId) payload.routeId = this.data.routeId
     if (this.data.topic.trim()) payload.topic = this.data.topic.trim().replace(/#/g, '')
     try {
+      await requestAuditMessage()
       const data = await post('/posts', payload, { loading: '正在发布' })
       this.published = true
       wx.removeStorageSync('citywalk_post_draft')

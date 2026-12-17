@@ -29,6 +29,15 @@ public class MetaController {
     @Value("${app.oss.access-key-id:}")
     private String ossAccessKeyId;
 
+    @Value("${app.wechat.subscribe.team-approve-template:}")
+    private String teamApproveTemplate;
+
+    @Value("${app.wechat.subscribe.trip-remind-template:}")
+    private String tripRemindTemplate;
+
+    @Value("${app.wechat.subscribe.audit-template:}")
+    private String auditTemplate;
+
     @GetMapping("/interests")
     public ApiResponse<List<Map<String, Object>>> interests() {
         return ApiResponse.ok(List.of(
@@ -59,6 +68,11 @@ public class MetaController {
         map.put("smsConfigured", spugSmsUrl != null && !spugSmsUrl.isBlank());
         map.put("smsProvider", "spug");
         map.put("ossConfigured", ossAccessKeyId != null && !ossAccessKeyId.isBlank());
+        map.put("subscribeConfigured", teamApproveTemplate != null && !teamApproveTemplate.isBlank());
+        map.put("subscribeTemplates", Map.of(
+                "teamApprove", teamApproveTemplate == null ? "" : teamApproveTemplate,
+                "tripRemind", tripRemindTemplate == null ? "" : tripRemindTemplate,
+                "audit", auditTemplate == null ? "" : auditTemplate));
         map.put("payMode", "MOCK");
         map.put("apiVersion", "1.0.0");
         return ApiResponse.ok(map);
