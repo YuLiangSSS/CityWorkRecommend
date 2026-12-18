@@ -85,8 +85,9 @@
 }
 
 .avatar-button {
-  width: 158rpx;
-  height: 158rpx;
+  /* style v2 的 wx-button:not([size=mini]) 默认 width: 184px 且优先级更高，会把圆形头像撑成椭圆 */
+  width: 158rpx !important;
+  height: 158rpx !important;
   border-radius: 50%;
   overflow: hidden;
   position: relative;
