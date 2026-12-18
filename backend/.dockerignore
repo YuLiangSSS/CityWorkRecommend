@@ -1,0 +1,5 @@
+target
+data
+uploads
+config
+*.log

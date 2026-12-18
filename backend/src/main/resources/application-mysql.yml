@@ -1,8 +1,10 @@
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB:citywalk}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-    username: ${MYSQL_USER:root}
+    # 微信云托管 MySQL 提供 MYSQL_ADDRESS（host:port）、MYSQL_USERNAME、MYSQL_PASSWORD；
+    # 本地 docker-compose 仍可用 MYSQL_HOST / MYSQL_PORT / MYSQL_USER 覆盖。
+    url: jdbc:mysql://${MYSQL_ADDRESS:${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}}/${MYSQL_DB:citywalk}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${MYSQL_USERNAME:${MYSQL_USER:root}}
     password: ${MYSQL_PASSWORD:root}
   sql:
     init:
@@ -17,7 +19,7 @@ spring:
     database: 0
 
 app:
-  demo-mode: false
+  demo-mode: ${APP_DEMO_MODE:true}
   public-base-url: ${PUBLIC_BASE_URL:http://127.0.0.1:8080}
 
 logging:

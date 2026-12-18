@@ -1,0 +1,66 @@
+# 微信云托管部署记录
+
+## 已配置资源
+
+| 项目 | 值 |
+|---|---|
+| 环境 ID | `prod-d3gseqx3n422eb32b` |
+| 服务名称 | `springboot-ylwq` |
+| 当前线上版本 | `springboot-ylwq-005` |
+| 容器端口 | `8080` |
+| 默认测试域名 | `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`（仅测试用，有效期至 2026-12-19 15:57） |
+| 自定义域名（待备案） | `api.yulau.space` |
+| MySQL | 云托管 MySQL 5.7，内网地址 `10.21.103.61:3306`，库 `springboot_demo` |
+| Redis | 云托管内网服务 `citywalk-redis`，镜像 `redis:latest`，端口 `6379`，内网域名 `gdmpsrpz.citywalk-redis.kcwpgbd4.0egscf0x.com` |
+
+## 服务端环境变量（服务设置 → 环境变量）
+
+- `SPRING_PROFILES_ACTIVE=mysql`
+- `MYSQL_DB=springboot_demo`
+- `MYSQL_ADDRESS` / `MYSQL_USERNAME` / `MYSQL_PASSWORD`：云托管 MySQL 自动注入，保持原值
+- `REDIS_HOST=gdmpsrpz.citywalk-redis.kcwpgbd4.0egscf0x.com`
+- `REDIS_PORT=6379`
+- `PUBLIC_BASE_URL=https://api.yulau.space`
+- `APP_DEMO_MODE=true`
+
+## 数据库初始化
+
+已在云托管 MySQL 的 `springboot_demo` 库执行 `deploy/mysql/01-schema.sql`（31 个对象，全部成功）与
+`deploy/mysql/02-seed.sql`（22 条 INSERT，全部成功；重复执行时个别索引会报 Duplicate key，可忽略）。
+核对结果：`app_user=8`、`cw_route=8`、`route_spot=39`、`post=7`。
+
+## 部署方式
+
+1. 在 `backend/` 放 `Dockerfile`（多阶段 Maven 17 构建）、`settings.xml`（腾讯云 Maven 镜像）、`.dockerignore`。
+2. 打包上传：根目录需含 `Dockerfile`、`pom.xml`、`settings.xml`、`src/`，且 `< 2 MiB`。
+   用 `deploy/cloud/build_backend_package.ps1`（或 `python -m zipfile`）生成，注意 ZIP 必须使用 `/` 路径分隔符。
+3. 微信云托管 → 服务 `springboot-ylwq` → 部署发布 → 手动上传代码包 → 端口 8080 → 发布。
+4. 后续改环境变量会生成新的 `server config change` 版本并自动上线。
+
+## 自定义域名与 DNS
+
+Spaceship（yulau.space）DNS 当前记录：
+
+- `_cloudbase-challenge.api`　TXT　`prod-d3gseqx3n422eb32b`（域名归属权验证，已通过）
+- `api`　CNAME　`prod-d3gseqx3n422eb32b.tcbaccess-in.tencentcloudbase.com`（自有 `api.yulau.space`）
+- 另外曾上传自签证书 `api.yulau.space.crt` / `api.yulau.space.key` 作为 HTTPS 占位
+
+**未完成项**：在微信云托管绑定 `api.yulau.space` 时，控制台接口返回
+`InvalidParameter.HTTPServiceDomainNotICP, 域名未备案`（关闭 HTTPS 后同样报错）。
+这是云端 ICP 备案校验，不是 DNS 或证书配置问题；域名归属权已经通过 TXT 验证。
+待域名在腾讯云完成 ICP 备案后，重新在「自定义域名 → 绑定域名」提交即可（证书已上传）。
+在此之前小程序/公众号访问走 `wx.cloud.callContainer`（不依赖域名，也无需备案）。
+
+## 小程序侧
+
+- `miniprogram/utils/config.js`: `CLOUD_ENV=prod-d3gseqx3n422eb32b`、`CLOUD_SERVICE=springboot-ylwq`、
+  `USE_CLOUD_CONTAINER=true`，`API_BASE=https://api.yulau.space/api`、`WS_BASE=wss://api.yulau.space`、`ROOT_BASE=https://api.yulau.space`。
+- `miniprogram/app.js` 的 `onLaunch` 调 `wx.cloud.init({ env: CLOUD_ENV })`。
+- `miniprogram/utils/request.js` 的 `request()` 优先走 `wx.cloud.callContainer`（config.env + header X-WX-SERVICE），
+  失败时可回退 `wx.request`（自定义域名未备案时留作后备）。
+
+## 验证
+
+- 公网默认域名：`GET /api/routes/hot?limit=1` → 200 业务成功；`POST /api/auth/dev-login` + `GET /api/auth/me` 通过。
+- 启动日志：`The following 1 profile is active: "mysql"`；Spring Data Redis repository 初始化、无连接报错。
+- 云托管 MySQL 数据与 H2 seed 一致（8 用户 / 8 路线 / 39 个点位 / 7 条动态）。

@@ -1,6 +1,12 @@
-const API_BASE = 'http://127.0.0.1:8080/api'
-const WS_BASE = 'ws://127.0.0.1:8080'
-const ROOT_BASE = 'http://127.0.0.1:8080'
+// 微信云托管生产环境：env prod-d3gseqx3n422eb32b / 服务 springboot-ylwq。
+// 小程序走 wx.cloud.callContainer 内网通道（无需配置服务器域名），
+// 图片与文件地址、WebSocket 走已绑定的自定义域名 api.yulau.space。
+const CLOUD_ENV = 'prod-d3gseqx3n422eb32b'
+const CLOUD_SERVICE = 'springboot-ylwq'
+const USE_CLOUD_CONTAINER = true
+const API_BASE = 'https://api.yulau.space/api'
+const WS_BASE = 'wss://api.yulau.space'
+const ROOT_BASE = 'https://api.yulau.space'
 
 // 微信公众平台「公共服务模板库 → 一次性订阅」选定并复制的模板 ID（非密钥，可随小程序代码发布）
 const SUBSCRIBE_TEMPLATES = {
@@ -40,6 +46,9 @@ const INTEREST_FALLBACK = [
 ]
 
 module.exports = {
+  CLOUD_ENV,
+  CLOUD_SERVICE,
+  USE_CLOUD_CONTAINER,
   API_BASE,
   WS_BASE,
   ROOT_BASE,

@@ -1,4 +1,4 @@
-const { API_BASE, WS_BASE, ROOT_BASE, STORAGE_KEYS } = require('./config')
+const { API_BASE, WS_BASE, ROOT_BASE, STORAGE_KEYS, CLOUD_ENV, CLOUD_SERVICE, USE_CLOUD_CONTAINER } = require('./config')
 
 let redirecting = false
 let loadingCount = 0
@@ -16,6 +16,11 @@ function stopLoading() {
 function buildUrl(path) {
   if (/^https?:\/\//.test(path)) return path
   return `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`
+}
+
+function buildCloudPath(path) {
+  if (path.startsWith('/api/')) return path
+  return `/api${path.startsWith('/') ? '' : '/'}${path}`
 }
 
 function clearSessionAndRedirect() {
@@ -59,40 +64,56 @@ function request(path, options) {
   if (opts.loading) startLoading(typeof opts.loading === 'string' ? opts.loading : '加载中')
 
   return new Promise((resolve, reject) => {
+    const handleSuccess = (res) => {
+      if (opts.loading) stopLoading()
+      const payload = res.data || {}
+      if (res.statusCode === 401 || payload.code === 401) {
+        clearSessionAndRedirect()
+        const err = normalizeError(res, '登录已过期')
+        if (!opts.silent) wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
+        reject(err)
+        return
+      }
+      if (res.statusCode >= 200 && res.statusCode < 300 && (payload.code === 0 || payload.code === undefined || payload.code === 200)) {
+        resolve(payload.data !== undefined ? payload.data : payload)
+        return
+      }
+      const err = normalizeError(res)
+      if (!opts.silent) wx.showToast({ title: err.message || '操作失败', icon: 'none', duration: 2200 })
+      reject(err)
+    }
+    const handleFail = (err) => {
+      if (opts.loading) stopLoading()
+      const error = new Error('网络开小差了，请稍后再试')
+      error.code = 'NETWORK_ERROR'
+      error.original = err
+      if (!opts.silent) {
+        wx.showToast({ title: error.message, icon: 'none', duration: 2400 })
+      }
+      reject(error)
+    }
+
+    // 微信云托管内网调用：不耗公网流量、无需配置服务器域名，并自动带 x-wx-openid 等登录态。
+    if (USE_CLOUD_CONTAINER && wx.cloud && typeof wx.cloud.callContainer === 'function') {
+      wx.cloud.callContainer({
+        config: { env: CLOUD_ENV },
+        path: buildCloudPath(path),
+        method: (opts.method || 'GET').toUpperCase(),
+        data: opts.data || {},
+        header: Object.assign({}, header, { 'X-WX-SERVICE': CLOUD_SERVICE }),
+        timeout: opts.timeout || 15000
+      }).then(handleSuccess).catch(handleFail)
+      return
+    }
+
     wx.request({
       url: buildUrl(path),
       method: (opts.method || 'GET').toUpperCase(),
       data: opts.data || {},
       header,
       timeout: opts.timeout || 15000,
-      success(res) {
-        if (opts.loading) stopLoading()
-        const payload = res.data || {}
-        if (res.statusCode === 401 || payload.code === 401) {
-          clearSessionAndRedirect()
-          const err = normalizeError(res, '登录已过期')
-          if (!opts.silent) wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' })
-          reject(err)
-          return
-        }
-        if (res.statusCode >= 200 && res.statusCode < 300 && (payload.code === 0 || payload.code === undefined || payload.code === 200)) {
-          resolve(payload.data !== undefined ? payload.data : payload)
-          return
-        }
-        const err = normalizeError(res)
-        if (!opts.silent) wx.showToast({ title: err.message || '操作失败', icon: 'none', duration: 2200 })
-        reject(err)
-      },
-      fail(err) {
-        if (opts.loading) stopLoading()
-        const error = new Error('网络开小差了，请确认本地服务已启动')
-        error.code = 'NETWORK_ERROR'
-        error.original = err
-        if (!opts.silent) {
-          wx.showToast({ title: error.message, icon: 'none', duration: 2400 })
-        }
-        reject(error)
-      }
+      success: handleSuccess,
+      fail: handleFail
     })
   })
 }

@@ -14,6 +14,9 @@ App({
   },
 
   onLaunch() {
+    if (wx.cloud) {
+      wx.cloud.init({ env: config.CLOUD_ENV, traceUser: true })
+    }
     this.readSystemInfo()
     const token = auth.getToken()
     const user = auth.getUser()

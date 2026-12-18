@@ -57,6 +57,12 @@ pnpm dev
 
 默认 API：`http://127.0.0.1:8080/api`；WebSocket：`ws://127.0.0.1:8080/ws/chat`。
 
+## 微信云托管（云上部署）
+
+已完成微信云托管环境 `prod-d3gseqx3n422eb32b` 的服务 `springboot-ylwq` 部署，并接入云托管 MySQL 与内网 Redis。
+小程序端默认走 `wx.cloud.callContainer`（无需服务器域名）；自定义域名 `api.yulau.space` 的 DNS 已配置，
+待域名 ICP 备案完成后在控制台重新绑定。详见 [`docs/CLOUD_DEPLOYMENT.md`](docs/CLOUD_DEPLOYMENT.md)。
+
 ### 演示账号
 
 | 端 | 账号 |
