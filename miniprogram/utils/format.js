@@ -192,10 +192,21 @@ function avatarFallback() {
   return '/assets/images/avatar-default.png'
 }
 
+function localImagePath(url) {
+  const path = String(url || '')
+  const cover = path.match(/^\/assets\/route-([1-8])\.jpg$/)
+  if (cover) return `/assets/images/covers/route-${cover[1]}.jpg`
+  if (/^\/assets\/avatar-[^/]+$/.test(path)) return avatarFallback()
+  return ''
+}
+
 function resolveImage(url, id, fallback) {
   if (!url) return fallback !== undefined ? fallback : coverFallback(id)
   if (url.indexOf('local://assets/') === 0) return `/${url.slice('local://'.length)}`
   if (/^(https?:|wxfile:|data:)/.test(url)) return url
+  // 后端 seed 的 coverUrl 是 /assets/route-N.jpg，小程序包内已带同名封面，优先用本地文件，免受域名限制。
+  const local = localImagePath(url)
+  if (local) return local
   if (url.indexOf('/assets/') === 0 || url.indexOf('/uploads/') === 0) return `${ROOT_BASE}${url}`
   if (url.indexOf('/') === 0) return `${ROOT_BASE}${url}`
   return `${ROOT_BASE}/${url}`

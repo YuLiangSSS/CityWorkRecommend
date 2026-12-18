@@ -1,12 +1,15 @@
 // 微信云托管生产环境：env prod-d3gseqx3n422eb32b / 服务 springboot-ylwq。
-// 小程序走 wx.cloud.callContainer 内网通道（无需配置服务器域名），
-// 图片与文件地址、WebSocket 走已绑定的自定义域名 api.yulau.space。
+// 接口走 wx.cloud.callContainer 内网通道（无需配置服务器域名）。
+// api.yulau.space 的云托管自定义域名绑定被 ICP 校验拦截前，静态资源与 WebSocket
+// 先使用云托管控制台提供的默认测试域名 / WebSocket 地址。
+const CLOUD_DEFAULT_DOMAIN = 'https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com'
+const CLOUD_WS_BASE = 'wss://springboot-ylwq-prod-d3gseqx3n422eb32b-1564536454.ap-shanghai.run.wxcloudrun.com'
 const CLOUD_ENV = 'prod-d3gseqx3n422eb32b'
 const CLOUD_SERVICE = 'springboot-ylwq'
 const USE_CLOUD_CONTAINER = true
-const API_BASE = 'https://api.yulau.space/api'
-const WS_BASE = 'wss://api.yulau.space'
-const ROOT_BASE = 'https://api.yulau.space'
+const API_BASE = `${CLOUD_DEFAULT_DOMAIN}/api`
+const WS_BASE = CLOUD_WS_BASE
+const ROOT_BASE = CLOUD_DEFAULT_DOMAIN
 
 // 微信公众平台「公共服务模板库 → 一次性订阅」选定并复制的模板 ID（非密钥，可随小程序代码发布）
 const SUBSCRIBE_TEMPLATES = {
@@ -46,6 +49,8 @@ const INTEREST_FALLBACK = [
 ]
 
 module.exports = {
+  CLOUD_DEFAULT_DOMAIN,
+  CLOUD_WS_BASE,
   CLOUD_ENV,
   CLOUD_SERVICE,
   USE_CLOUD_CONTAINER,

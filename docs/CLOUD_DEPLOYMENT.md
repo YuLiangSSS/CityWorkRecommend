@@ -64,3 +64,15 @@ Spaceship（yulau.space）DNS 当前记录：
 - 公网默认域名：`GET /api/routes/hot?limit=1` → 200 业务成功；`POST /api/auth/dev-login` + `GET /api/auth/me` 通过。
 - 启动日志：`The following 1 profile is active: "mysql"`；Spring Data Redis repository 初始化、无连接报错。
 - 云托管 MySQL 数据与 H2 seed 一致（8 用户 / 8 路线 / 39 个点位 / 7 条动态）。
+
+## 预览版图片空白的修复
+
+手机预览截图能显示「运河边·拱宸桥工业遗存」等推荐文案（该标题只在云托管 MySQL 的 seed 里，不在小程序
+`utils/demo.js`），说明 `wx.cloud.callContainer` 已通、后端已生效，页面加载的是真实后端数据。
+图片空白的原因是 `ROOT_BASE` 仍指向已通过归属验证但尚未完成 ICP 备案、绑定未生效的 `api.yulau.space`。
+
+修复：`config.js` 的 `ROOT_BASE` / `API_BASE` / `WS_BASE` 临时改回云托管默认测试域名与 WebSocket 地址；
+同时 `format.js` 的 `resolveImage()` 把 `/assets/route-N.jpg` 映射到小程序包内已有的
+`/assets/images/covers/route-N.jpg`，`/assets/avatar-*` 映射到默认头像，封面不再依赖网络域名。
+重新在微信开发者工具「编译」并「上传」后，手机重新进入预览版即可。若预览仍提示域名不合法，
+在开发者工具「详情 → 本地设置」勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」。
