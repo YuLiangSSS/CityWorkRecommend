@@ -138,6 +138,7 @@ Page({
   },
 
   goTeams() {
+    wx.setStorageSync('citywalk_teams_mine', '1')
     wx.switchTab({ url: '/pages/teams/index' })
   },
 

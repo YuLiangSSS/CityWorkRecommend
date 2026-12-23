@@ -30,12 +30,17 @@ Page({
     size: 10,
     total: 0,
     hasMore: true,
-    user: {}
+    user: {},
+    mineOnly: false
   },
 
   onLoad() {
     if (!auth.requireLogin('/pages/teams/index')) return
     this.setData({ user: auth.getUser() || {} })
+    if (wx.getStorageSync('citywalk_teams_mine')) {
+      wx.removeStorageSync('citywalk_teams_mine')
+      this.setData({ mineOnly: true })
+    }
     this.loadRoutes()
     this.loadTeams(true)
   },
@@ -114,7 +119,8 @@ Page({
     if (this.data.city) params.city = this.data.city
     if (this.data.routeId) params.routeId = this.data.routeId
     try {
-      const data = await get('/teams', params, { silent: true })
+      const path = this.data.mineOnly ? '/teams/mine' : '/teams'
+      const data = await get(path, params, { silent: true })
       const paged = pageData(data)
       const list = paged.records.map(normalizeTeam).map(this.decorateTeam)
       this.setData({
@@ -181,6 +187,11 @@ Page({
 
   goCreate() {
     wx.navigateTo({ url: '/pages/teams/create' })
+  },
+
+  showAllTeams() {
+    this.setData({ mineOnly: false, teams: [] })
+    this.loadTeams(true)
   },
 
   retry() {

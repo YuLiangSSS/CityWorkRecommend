@@ -45,6 +45,18 @@
         <view wx:if="{{query.tag || query.distance !== '' || query.duration !== '' || query.difficulty}}" class="filter-reset" bindtap="resetFilters">清除</view>
       </view>
     </scroll-view>
+    <scroll-view wx:if="{{scene === 'search'}}" scroll-x class="filter-scroll" show-scrollbar="{{false}}">
+      <view class="filter-inner">
+        <text class="filter-pill" style="border: none; padding-left: 0;">场景 ·</text>
+        <view
+          wx:for="{{sceneChips}}"
+          wx:key="value"
+          class="filter-pill {{query.tag === item.value ? 'active' : ''}}"
+          data-tag="{{item.value}}"
+          bindtap="pickScene"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
   </view>
 
   <view class="page-body route-body">
@@ -53,7 +65,7 @@
         <text class="result-title">{{scene === 'favorites' ? 'SAVED PLACES' : 'CURATED WALKS'}}</text>
         <text class="result-count">共 {{total}} 条路线</text>
       </view>
-      <text class="result-sort">距离优先 ↓</text>
+      <text class="result-sort">综合热度 ↓</text>
     </view>
 
     <view wx:if="{{offline}}" class="offline-banner">

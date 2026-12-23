@@ -8,7 +8,7 @@
       <image class="avatar avatar-sm hero-avatar" src="/assets/images/avatar-default.png"></image>
       <image class="avatar avatar-sm hero-avatar" src="/assets/images/avatar-default.png"></image>
       <image class="avatar avatar-sm hero-avatar" src="/assets/images/avatar-default.png"></image>
-      <text class="hero-meta-text">{{user.city || '杭州'}} · 本周有 12 支队伍出发</text>
+      <text class="hero-meta-text">{{user.city || '杭州'}} · 共 {{total}} 支队伍</text>
     </view>
   </view>
 
@@ -47,6 +47,10 @@
   </view>
 
   <view class="page-body teams-body">
+    <view wx:if="{{mineOnly}}" class="offline-banner">
+      <text>只显示我发起或加入的队伍</text>
+      <text class="retry" bindtap="showAllTeams">查看全部</text>
+    </view>
     <view wx:if="{{offline}}" class="offline-banner">
       <text>本地服务未连接，当前展示可浏览的组队样张。</text>
       <text class="retry" bindtap="retry">重试</text>

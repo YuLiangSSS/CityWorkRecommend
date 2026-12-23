@@ -30,6 +30,12 @@ Page({
     keyword: '',
     activeTag: '',
     activeCity: '',
+    sceneChips: [
+      { label: '亲子友好', value: '亲子友好' },
+      { label: '夜景散步', value: '夜景' },
+      { label: '摄影打卡', value: '摄影' },
+      { label: '咖啡探店', value: '咖啡' }
+    ],
     query: { distance: '', duration: '', difficulty: '', tag: '' },
     filterPills: [
       { key: 'distance', label: '距离', value: '', text: '距离' },
@@ -249,6 +255,18 @@ Page({
   clearTag() {
     const query = Object.assign({}, this.data.query, { tag: '' })
     this.setData({ query, activeTag: '' })
+    this.syncFilterPills()
+    this.loadRoutes(true)
+  },
+
+  pickScene(e) {
+    const tag = e.currentTarget.dataset.tag
+    if (this.data.query.tag === tag) {
+      this.clearTag()
+      return
+    }
+    const query = Object.assign({}, this.data.query, { tag })
+    this.setData({ query, activeTag: tag })
     this.syncFilterPills()
     this.loadRoutes(true)
   },

@@ -196,6 +196,8 @@ function localImagePath(url) {
   const path = String(url || '')
   const cover = path.match(/^\/assets\/route-([1-8])\.jpg$/)
   if (cover) return `/assets/images/covers/route-${cover[1]}.jpg`
+  const avatar = path.match(/^\/assets\/avatar-(1|2|3|4|5|6|admin)\.png$/)
+  if (avatar) return `/assets/images/avatars/avatar-${avatar[1]}.jpg`
   if (/^\/assets\/avatar-[^/]+$/.test(path)) return avatarFallback()
   return ''
 }

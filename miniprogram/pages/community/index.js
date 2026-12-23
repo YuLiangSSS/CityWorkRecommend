@@ -123,10 +123,10 @@ Page({
 
   previewImages(e) {
     const index = Number(e.currentTarget.dataset.index)
-    const urls = e.currentTarget.dataset.urls
     const post = this.data.posts[index]
     if (!post || !post.images.length) return
-    wx.previewImage({ current: post.images[0], urls: post.images })
+    const current = e.currentTarget.dataset.url || post.images[0]
+    wx.previewImage({ current, urls: post.images })
   },
 
   toggleLike(e) {

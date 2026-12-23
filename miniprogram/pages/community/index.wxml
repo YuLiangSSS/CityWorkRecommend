@@ -73,7 +73,7 @@
         <view class="post-content line-3">{{item.content}}</view>
 
         <view wx:if="{{item.images.length}}" class="post-images count-{{item.images.length}}">
-          <view wx:for="{{item.images}}" wx:for-item="img" wx:for-index="imgIndex" wx:key="*this" class="post-image-wrap" data-index="{{index}}" data-urls="{{item.images}}" catchtap="previewImages">
+          <view wx:for="{{item.images}}" wx:for-item="img" wx:for-index="imgIndex" wx:key="*this" class="post-image-wrap" data-index="{{index}}" data-url="{{img}}" data-urls="{{item.images}}" catchtap="previewImages">
             <image class="post-image" src="{{img}}" mode="aspectFill"></image>
             <view wx:if="{{imgIndex === 2 && item.imageCount > 3}}" class="image-more">+{{item.imageCount - 3}}</view>
           </view>

@@ -94,6 +94,8 @@ function request(path, options) {
     }
 
     // 微信云托管内网调用：不耗公网流量、无需配置服务器域名，并自动带 x-wx-openid 等登录态。
+    // 云托管实例冷启动约 15 秒，默认 15 秒超时会在最冷的一次请求上误报“服务未连接”，统一放宽到 30 秒。
+    const timeout = opts.timeout || 30000
     if (USE_CLOUD_CONTAINER && wx.cloud && typeof wx.cloud.callContainer === 'function') {
       wx.cloud.callContainer({
         config: { env: CLOUD_ENV },
@@ -101,7 +103,7 @@ function request(path, options) {
         method: (opts.method || 'GET').toUpperCase(),
         data: opts.data || {},
         header: Object.assign({}, header, { 'X-WX-SERVICE': CLOUD_SERVICE }),
-        timeout: opts.timeout || 15000
+        timeout
       }).then(handleSuccess).catch(handleFail)
       return
     }
@@ -111,7 +113,7 @@ function request(path, options) {
       method: (opts.method || 'GET').toUpperCase(),
       data: opts.data || {},
       header,
-      timeout: opts.timeout || 15000,
+      timeout,
       success: handleSuccess,
       fail: handleFail
     })

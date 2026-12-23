@@ -134,7 +134,6 @@ Page({
 
     this.decorateRoutes(recommends, hot)
     this.setData({
-      recommendations: recommends,
       posts: posts.map(this.decoratePost),
       topics: topics.slice(0, 8),
       offline,
@@ -181,7 +180,7 @@ Page({
       const count = typeof data === 'number' ? data : Number((data && (data.count || data.unreadCount)) || 0)
       this.setData({ unreadCount: count })
     } catch (e) {
-      this.setData({ unreadCount: this.data.unreadCount || 2 })
+      this.setData({ unreadCount: 0 })
     }
   },
 
