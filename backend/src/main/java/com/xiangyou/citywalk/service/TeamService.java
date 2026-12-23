@@ -468,6 +468,10 @@ public class TeamService {
                 .in(Team::getStatus, "RECRUITING", "FULL", "ONGOING"));
         for (Team team : teams) {
             try {
+                // 演示种子中的历史日期不参与自动流转；否则服务一启动，全部“招募中/进行中”队伍会在第一次定时扫描后变成“已结束”。
+                if (team.getStartTime() == null || team.getStartTime().isBefore(now.minusDays(30))) {
+                    continue;
+                }
                 if (List.of("RECRUITING", "FULL").contains(team.getStatus())
                         && team.getStartTime().isBefore(now.plusHours(2))
                         && !Boolean.TRUE.equals(team.getReminderSent())) {
