@@ -1,14 +1,22 @@
 # 微信云托管部署记录
 
+## 2026-12-23 复检与再次部署（最新）
+
+- 线上版本：`springboot-ylwq-008`（2026-12-23 18:41:47 发布，本地上传），状态“服务正常”，1 个实例。
+- 版本链：`springboot-ylwq-006`（TeamService 定时任务修复 + DemoDataInitializer 演示队伍时间刷新）→ `springboot-ylwq-007`（服务配置：最小实例 1，`PUBLIC_BASE_URL` 改为默认测试域名）→ `springboot-ylwq-008`（全量真实图片 + 同一份后端代码）。
+- 数据库：`springboot_demo` 用 `deploy/mysql/01-schema.sql` + `02-seed.sql` 全量重建（60 条 SQL 成功）。核验：team 1/4 RECRUITING、2 ONGOING、3 FINISHED；app_user.credit_score=96；user_interest=4；notification=3；app_user=8/cw_route=8/route_spot=39。
+- 服务设置：实例副本数 最小 1 / 最大 5；默认域名已点击续期，浏览器操作有效期至 2026-12-23 21:48；`PUBLIC_BASE_URL=https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`。
+- 说明：中途一次误把端口填成 65536 导致“创建版本失败”（端口必须 1~61000），已改回 8080 重新部署成功；该失败版本未产生线上版本。
+
 ## 已配置资源
 
 | 项目 | 值 |
 |---|---|
 | 环境 ID | `prod-d3gseqx3n422eb32b` |
 | 服务名称 | `springboot-ylwq` |
-| 当前线上版本 | `springboot-ylwq-005` |
+| 当前线上版本 | `springboot-ylwq-008`（2026-12-23） |
 | 容器端口 | `8080` |
-| 默认测试域名 | `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`（仅测试用，有效期至 2026-12-19 15:57） |
+| 默认测试域名 | `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`（已续期至 2026-12-23 21:48） |
 | 自定义域名（待备案） | `api.yulau.space` |
 | MySQL | 云托管 MySQL 5.7，内网地址 `10.21.103.61:3306`，库 `springboot_demo` |
 | Redis | 云托管内网服务 `citywalk-redis`，镜像 `redis:latest`，端口 `6379`，内网域名 `gdmpsrpz.citywalk-redis.kcwpgbd4.0egscf0x.com` |

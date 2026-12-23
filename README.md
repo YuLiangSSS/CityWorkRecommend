@@ -128,6 +128,8 @@ cd frontend && pnpm build
 python backend/scripts/generate_assets.py   # 可选：重新生成本地演示图片
 ```
 
+小程序 19 个页面的逐页测试记录与截图见 [`docs/testing/测试报告.md`](docs/testing/测试报告.md)（截图在 `docs/testing/screens/`）；图片素材来源见 [`docs/IMAGE_SOURCES.md`](docs/IMAGE_SOURCES.md)。
+
 ## 目录结构
 
 ```
