@@ -105,7 +105,9 @@
         </view>
         <view class="ticket-code">{{selectedCoupon.code || selectedCoupon.id}}</view>
       </view>
-      <button class="btn btn-primary btn-block" bindtap="copyCode">复制券码</button>
+      <button wx:if="{{selectedCoupon.jumpAppId}}" class="btn btn-primary btn-block" style="margin-top: 16rpx;" bindtap="jumpMerchant">去{{selectedCoupon.merchantName}}小程序使用 →</button>
+      <button class="btn btn-light btn-block" style="margin-top: 16rpx;" bindtap="copyCode">复制券码</button>
+      <button wx:if="{{selectedCoupon.jumpAppId}}" class="btn btn-light btn-block" style="margin-top: 12rpx;" bindtap="useCoupon">到店核销（演示）</button>
       <view class="code-note">演示券码仅用于本地流程展示，请在商家核销页使用。</view>
     </view>
   </view>

@@ -1,4 +1,4 @@
-const { get } = require('../../utils/request')
+const { get, post } = require('../../utils/request')
 const { normalizeRoute, normalizePost, pageData } = require('../../utils/adapters')
 const fmt = require('../../utils/format')
 const demo = require('../../utils/demo')
@@ -24,7 +24,8 @@ Page({
     topics: [],
     unreadCount: 0,
     todayLabel: '',
-    issueNo: '012'
+    issueNo: '012',
+    nearbyPromo: { visible: false, leaving: false, claimed: false, id: '', title: '', discountText: '', merchantName: '', distanceText: '' }
   },
 
   onLoad() {
@@ -44,6 +45,8 @@ Page({
     this.loadAll()
     if (!cachedLocation) {
       this.requestLocation(false)
+    } else {
+      this.checkNearbyPromo(cachedLocation)
     }
   },
 
@@ -206,6 +209,7 @@ Page({
         })
         if (showFeedback) wx.showToast({ title: '定位成功', icon: 'none' })
         this.loadAll()
+        this.checkNearbyPromo(location)
       },
       fail: (err) => {
         this.setData({ locating: false, locationReady: false, locationLabel: '定位未开启 · 点击授权' })
@@ -271,6 +275,70 @@ Page({
 
   retry() {
     this.loadAll()
+  },
+
+  async checkNearbyPromo(location) {
+    if (!location || !location.latitude || !location.longitude) return
+    try {
+      const data = await get('/coupons/nearby', { lat: location.latitude, lng: location.longitude }, { silent: true })
+      const list = Array.isArray(data) ? data : ((data && (data.records || data.list)) || [])
+      const hit = list.find((item) => item && !item.claimed && item.merchant &&
+        String(item.merchant.name || '').indexOf('瑞幸') > -1 &&
+        Number(item.distanceKm === null || item.distanceKm === undefined ? 99 : item.distanceKm) <= (Number(item.claimRadiusM || 1000) / 1000))
+      if (!hit) return
+      const seenKey = 'citywalk_nearby_promo_' + hit.id
+      const seen = Number(wx.getStorageSync(seenKey) || 0)
+      if (seen && Date.now() - seen < 6 * 60 * 60 * 1000) return
+      wx.setStorageSync(seenKey, Date.now())
+      const distanceM = Math.max(1, Math.round(Number(hit.distanceKm || 0) * 1000))
+      this.setData({
+        nearbyPromo: {
+          visible: true,
+          leaving: false,
+          claimed: false,
+          id: hit.id,
+          title: hit.title || '附近好券',
+          discountText: hit.discountDesc || '',
+          merchantName: (hit.merchant && hit.merchant.name) || '附近商家',
+          distanceText: distanceM < 1000 ? distanceM + ' 米' : (distanceM / 1000).toFixed(1) + ' 公里'
+        }
+      })
+      clearTimeout(this.nearbyPromoTimer)
+      this.nearbyPromoTimer = setTimeout(() => this.dismissNearbyPromo(), 8000)
+    } catch (e) {}
+  },
+
+  dismissNearbyPromo() {
+    if (!this.data.nearbyPromo.visible) return
+    this.setData({ 'nearbyPromo.leaving': true })
+    setTimeout(() => this.setData({ 'nearbyPromo.visible': false, 'nearbyPromo.leaving': false }), 420)
+  },
+
+  closeNearbyPromo() {
+    clearTimeout(this.nearbyPromoTimer)
+    this.dismissNearbyPromo()
+  },
+
+  async claimNearbyCoupon() {
+    const promo = this.data.nearbyPromo
+    if (!promo.visible) return
+    if (promo.claimed) {
+      this.goCouponsFromPromo()
+      return
+    }
+    try {
+      await post('/coupons/' + promo.id + '/claim', {}, { loading: '正在领券' })
+      clearTimeout(this.nearbyPromoTimer)
+      this.setData({ 'nearbyPromo.claimed': true })
+      wx.showToast({ title: '已领取，已放入我的券包', icon: 'none' })
+      this.nearbyPromoTimer = setTimeout(() => this.dismissNearbyPromo(), 5000)
+    } catch (e) {}
+  },
+
+  goCouponsFromPromo() {
+    clearTimeout(this.nearbyPromoTimer)
+    this.setData({ 'nearbyPromo.visible': false, 'nearbyPromo.leaving': false })
+    wx.navigateTo({ url: '/pages/coupons/coupons' })
   },
 
   onShareAppMessage() {

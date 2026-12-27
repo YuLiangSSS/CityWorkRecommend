@@ -210,4 +210,16 @@
   </view>
 
   <view class="home-bottom-space"></view>
+
+  <!-- 附近商家优惠：右上角轻量滑入，不遮挡页面；8 秒无操作自动滑出 -->
+  <view wx:if="{{nearbyPromo.visible}}" class="nearby-promo {{nearbyPromo.leaving ? 'leaving' : ''}}" bindtap="claimNearbyCoupon">
+    <view class="nearby-promo-top">
+      <text class="nearby-promo-badge">附近福利</text>
+      <text class="nearby-promo-close" catchtap="closeNearbyPromo">×</text>
+    </view>
+    <view class="nearby-promo-title">{{nearbyPromo.title}}</view>
+    <view class="nearby-promo-sub">{{nearbyPromo.merchantName}} · 距你 {{nearbyPromo.distanceText}}</view>
+    <view class="nearby-promo-desc">{{nearbyPromo.discountText}}</view>
+    <view class="nearby-promo-action">{{nearbyPromo.claimed ? '已领取 · 去我的券包 →' : '立即领取 →'}}</view>
+  </view>
 </view>

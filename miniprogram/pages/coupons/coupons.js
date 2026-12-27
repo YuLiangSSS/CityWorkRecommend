@@ -1,4 +1,4 @@
-const { get } = require('../../utils/request')
+const { get, post } = require('../../utils/request')
 const { normalizeCoupon, pageData } = require('../../utils/adapters')
 const fmt = require('../../utils/format')
 const demo = require('../../utils/demo')
@@ -111,6 +111,37 @@ Page({
       data: coupon.code || String(coupon.id),
       success: () => wx.showToast({ title: '券码已复制', icon: 'none' })
     })
+  },
+
+  jumpMerchant() {
+    const coupon = this.data.selectedCoupon
+    if (!coupon || !coupon.jumpAppId) {
+      wx.showToast({ title: '这张券可向商家出示券码使用', icon: 'none' })
+      return
+    }
+    if (typeof wx.navigateToMiniProgram !== 'function') {
+      wx.showToast({ title: '当前环境不支持跳转小程序', icon: 'none' })
+      return
+    }
+    wx.navigateToMiniProgram({
+      appId: coupon.jumpAppId,
+      path: coupon.jumpPath || '',
+      extraData: { couponCode: coupon.code || '' },
+      fail: () => {
+        wx.showToast({ title: '未找到商家小程序，请确认 AppID 配置', icon: 'none' })
+      }
+    })
+  },
+
+  async useCoupon() {
+    const coupon = this.data.selectedCoupon
+    if (!coupon) return
+    try {
+      await post(`/coupons/${coupon.couponId || coupon.id}/use`, { code: coupon.code || '' }, { loading: '核销中' })
+      wx.showToast({ title: '已核销，欢迎下次再来', icon: 'none' })
+      this.setData({ showCode: false })
+      this.loadCoupons()
+    } catch (e) { if (e.code === 401) return }
   },
 
   goExplore() {

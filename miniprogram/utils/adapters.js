@@ -306,6 +306,9 @@ function normalizeCoupon(raw) {
     claimed: !!(coupon.claimed || coupon.isClaimed),
     distance: pick(coupon, ['distance', 'distanceKm'], ''),
     spotId: pick(coupon, ['spotId'], ''),
+    jumpAppId: pick(coupon, ['jumpAppId', 'jump_app_id'], ''),
+    jumpPath: pick(coupon, ['jumpPath', 'jump_path'], ''),
+    claimRadiusM: num(pick(coupon, ['claimRadiusM', 'claim_radius_m'], 1000), 1000),
     raw: coupon
   }
 }

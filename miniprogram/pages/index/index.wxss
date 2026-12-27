@@ -694,3 +694,28 @@
 .home-bottom-space {
   height: calc(50rpx + env(safe-area-inset-bottom));
 }
+
+/* 附近商家优惠：右上角滑入的轻量浮层（非遮罩，不挡页面） */
+.nearby-promo {
+  position: fixed;
+  top: 196rpx;
+  right: 20rpx;
+  z-index: 90;
+  width: 500rpx;
+  padding: 22rpx 24rpx 20rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(145deg, #1f4e3d 0%, #2c5b49 100%);
+  color: #FFF9E8;
+  box-shadow: 0 18rpx 46rpx rgba(23, 50, 41, 0.28);
+  animation: nearbyPromoIn .45s cubic-bezier(.22, .8, .28, 1) both;
+}
+.nearby-promo.leaving { animation: nearbyPromoOut .42s ease both; }
+.nearby-promo-top { display: flex; align-items: center; justify-content: space-between; }
+.nearby-promo-badge { padding: 2rpx 12rpx; border-radius: 999rpx; background: #E4B84C; color: #1F4E3D; font-size: 18rpx; font-weight: 700; letter-spacing: 2rpx; }
+.nearby-promo-close { padding: 0 4rpx; font-size: 30rpx; line-height: 1; color: rgba(255,249,232,.7); }
+.nearby-promo-title { margin-top: 12rpx; font-size: 29rpx; font-weight: 700; line-height: 1.35; }
+.nearby-promo-sub { margin-top: 5rpx; font-size: 20rpx; color: rgba(255,249,232,.72); }
+.nearby-promo-desc { margin-top: 8rpx; font-size: 20rpx; color: #E4B84C; }
+.nearby-promo-action { margin-top: 12rpx; display: inline-block; padding: 6rpx 18rpx; border-radius: 999rpx; background: #E66A3C; color: #fff; font-size: 22rpx; font-weight: 700; }
+@keyframes nearbyPromoIn { from { transform: translateX(115%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes nearbyPromoOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(115%); opacity: 0; } }
