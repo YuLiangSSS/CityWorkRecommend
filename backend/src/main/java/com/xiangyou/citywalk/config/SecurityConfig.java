@@ -43,7 +43,8 @@ public class SecurityConfig {
                 .authorizeRequests()
                 .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .antMatchers("/api/auth/wechat-login", "/api/auth/dev-login", "/api/auth/admin-login", "/api/auth/logout",
-                        "/api/meta/**", "/assets/**", "/uploads/**", "/ws/**", "/h2-console/**", "/error").permitAll()
+                        "/api/meta/**", "/assets/**", "/covers/**", "/textures/**", "/uploads/**", "/favicon.ico",
+                        "/ws/**", "/h2-console/**", "/error").permitAll()
                 .antMatchers("/", "/index.html", "/favicon.svg", "/login", "/routes/**", "/teams/**", "/community/**",
                         "/footprints", "/checkin/**", "/profile", "/coupons", "/membership", "/admin/**", "/merchant/**").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/routes/favorites", "/api/teams/mine").authenticated()
