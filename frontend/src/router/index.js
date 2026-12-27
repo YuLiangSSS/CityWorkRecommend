@@ -111,6 +111,23 @@ const routes = [
     meta: { title: '管理后台登录 · 巷游 CityWalk', guestOnly: true }
   },
   {
+    path: '/merchant/login',
+    name: 'merchant-login',
+    component: () => import('@/merchant/MerchantLoginView.vue'),
+    meta: { title: '商家端登录 · 巷游 CityWalk', guestOnly: true }
+  },
+  {
+    path: '/merchant',
+    component: () => import('@/layouts/MerchantLayout.vue'),
+    meta: { requiresMerchant: true },
+    children: [
+      { path: '', redirect: '/merchant/dashboard' },
+      { path: 'dashboard', name: 'merchant-dashboard', component: () => import('@/merchant/MerchantDashboardView.vue'), meta: { title: '商家工作台 · 巷游 CityWalk' } },
+      { path: 'coupons', name: 'merchant-coupons', component: () => import('@/merchant/MerchantCouponsView.vue'), meta: { title: '我的优惠券 · 商家端' } },
+      { path: 'settlements', name: 'merchant-settlements', component: () => import('@/merchant/MerchantSettlementsView.vue'), meta: { title: '结算对账 · 商家端' } }
+    ]
+  },
+  {
     path: '/admin',
     component: () => import('@/layouts/AdminLayout.vue'),
     meta: { requiresAdmin: true },
@@ -201,11 +218,14 @@ router.beforeEach(async (to) => {
   await auth.restore()
   document.title = to.meta.title || '巷游 CityWalk'
 
-  if (to.meta.guestOnly && to.path === '/login' && auth.isLoggedIn && !auth.isAdmin) {
+  if (to.meta.guestOnly && to.path === '/login' && auth.isLoggedIn && !auth.isAdmin && !auth.isMerchant) {
     return to.query.redirect || '/'
   }
   if (to.meta.guestOnly && to.path === '/admin/login' && auth.isAdmin) {
     return to.query.redirect || '/admin/dashboard'
+  }
+  if (to.meta.guestOnly && to.path === '/merchant/login' && auth.isMerchant) {
+    return to.query.redirect || '/merchant/dashboard'
   }
 
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
@@ -219,6 +239,9 @@ router.beforeEach(async (to) => {
     if (to.meta.roles && !to.meta.roles.includes(auth.role)) {
       return '/admin/dashboard'
     }
+  }
+  if (to.meta.requiresMerchant && !auth.isMerchant) {
+    return { path: '/merchant/login', query: { redirect: to.fullPath } }
   }
 
   return true

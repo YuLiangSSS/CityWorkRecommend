@@ -1,7 +1,8 @@
 const browserHost =
   typeof window !== 'undefined' && window.location?.hostname ? window.location.hostname : '127.0.0.1'
 const ASSET_BASE = (
-  import.meta.env.VITE_ASSET_BASE_URL || `${window.location.protocol}//${browserHost}:8080`
+  import.meta.env.VITE_ASSET_BASE_URL ||
+  (import.meta.env.DEV ? `${window.location.protocol}//${browserHost}:8080` : window.location.origin)
 ).replace(/\/$/, '')
 
 /**

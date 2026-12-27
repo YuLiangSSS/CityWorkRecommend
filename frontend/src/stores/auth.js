@@ -28,6 +28,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdmin = computed(() =>
     ['ADMIN', 'OPERATOR', 'AUDITOR'].includes(role.value) && Boolean(adminToken.value || token.value)
   )
+  const isMerchant = computed(() => role.value === 'MERCHANT' && Boolean(adminToken.value || token.value))
   const isLeader = computed(() => role.value === 'LEADER')
   const roleLabel = computed(
     () =>
@@ -36,7 +37,8 @@ export const useAuthStore = defineStore('auth', () => {
         LEADER: '领队',
         ADMIN: '超级管理员',
         OPERATOR: '运营专员',
-        AUDITOR: '内容审核员'
+        AUDITOR: '内容审核员',
+        MERCHANT: '商家管理员'
       })[role.value] || '游客'
   )
 
@@ -182,6 +184,7 @@ export const useAuthStore = defineStore('auth', () => {
     role,
     roleLabel,
     isAdmin,
+    isMerchant,
     isLeader,
     loginDev,
     loginWechat,

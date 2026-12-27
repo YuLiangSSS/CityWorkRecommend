@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F0E8D2"/><stop offset=".5" stop-color="#D6D5B8"/><stop offset="1" stop-color="#7F9B75"/></linearGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#668A5D"/><stop offset="1" stop-color="#254D3B"/></linearGradient>
+    <filter id="g"><feTurbulence baseFrequency=".55" numOctaves="2"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 .045 0"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#s)"/>
+  <circle cx="230" cy="190" r="100" fill="#FEF8E5" opacity=".65"/>
+  <path d="M0 370C140 250 280 250 410 340 510 410 650 330 790 260 950 180 1080 250 1200 320V520H0Z" fill="#A8B899" opacity=".6"/>
+  <path d="M0 450C170 380 260 400 400 440 580 490 720 400 900 380 1040 364 1150 390 1200 410V800H0Z" fill="url(#t)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-40 560C180 440 380 500 560 540 760 584 980 470 1240 520" stroke="#91AD7D" stroke-width="34" opacity=".6"/>
+    <path d="M-40 620C180 500 400 570 590 600 820 636 1010 536 1240 590" stroke="#C1CB9D" stroke-width="42" opacity=".6"/>
+    <path d="M-40 692C190 578 404 652 620 670 840 688 1040 604 1240 650" stroke="#799366" stroke-width="48" opacity=".7"/>
+    <path d="M-40 760C200 675 420 720 640 740 860 760 1040 690 1240 718" stroke="#B8C397" stroke-width="56" opacity=".65"/>
+  </g>
+  <g stroke="#D9D5B5" stroke-width="2" opacity=".5">
+    <path d="M0 575C190 480 390 530 570 566 780 606 990 512 1200 546"/>
+    <path d="M0 638C180 536 400 606 590 632 830 664 1030 576 1200 610"/>
+  </g>
+  <path d="M710 800C800 650 870 566 1010 460" fill="none" stroke="#D9CDAB" stroke-width="42" opacity=".6"/>
+  <g transform="translate(900 420)">
+    <path d="M0 150c-38-80 8-148 72-180 64 32 110 100 72 180Z" fill="#274C3A"/>
+    <path d="M72 150V10" stroke="#1C3C2D" stroke-width="8"/>
+  </g>
+  <path d="M230 600c10-50 18-80 45-115" stroke="#3E5B45" stroke-width="5"/>
+  <g fill="#D5C496"><ellipse cx="260" cy="583" rx="43" ry="12" transform="rotate(-20 260 583)"/><ellipse cx="287" cy="548" rx="35" ry="10" transform="rotate(-40 287 548)"/><ellipse cx="250" cy="520" rx="28" ry="9" transform="rotate(-65 250 520)"/></g>
+  <rect width="1200" height="800" filter="url(#g)"/>
+</svg>

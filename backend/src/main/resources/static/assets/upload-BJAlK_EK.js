@@ -1,0 +1,1 @@
+import{a as o}from"./index-Vq0noNqC.js";const p={async upload(r){const a=new FormData;a.append("file",r);try{const t=await o.post("/upload",a,{headers:{"Content-Type":"multipart/form-data"}});return(t==null?void 0:t.url)||t}catch(t){if(t!=null&&t.isNetworkError)return URL.createObjectURL(r);throw t}}};export{p as u};

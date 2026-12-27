@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F1E5CE"/><stop offset="1" stop-color="#D8C7AA"/></linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#BF8770"/><stop offset=".5" stop-color="#D8A783"/><stop offset="1" stop-color="#9D6D5C"/></linearGradient>
+    <filter id="g"><feTurbulence baseFrequency=".8" numOctaves="2"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .045 0"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#s)"/>
+  <circle cx="230" cy="170" r="95" fill="#F7F0DC" opacity=".72"/>
+  <path d="M0 370H560V800H0Z" fill="#B66F59"/>
+  <path d="M0 335C90 245 220 270 280 335 330 390 480 410 560 330V800H0Z" fill="#845247"/>
+  <path d="M584 420H1200V800H584Z" fill="#D8B790"/>
+  <path d="M640 300H1200V800H640Z" fill="#E2C9A7"/>
+  <path d="M640 300H1200V350H640Z" fill="#8D5C49"/>
+  <g fill="#3F5C4C" opacity=".9">
+    <path d="M740 350h70v130h-70zM860 350h48v90h-48zM988 350h80v150h-80z"/>
+  </g>
+  <g fill="#F7F3E8"><path d="M752 382h46v80h-46zM1002 380h50v92h-50zM870 374h26v50h-26z"/></g>
+  <path d="M640 300h560M687 300v500M825 300v500M980 300v500M1110 300v500" stroke="#A3755E" stroke-width="7" opacity=".45"/>
+  <path d="M0 484H560" stroke="#7E4B40" stroke-width="14"/>
+  <path d="M0 646C220 580 410 660 640 610 830 570 1000 636 1200 580V800H0Z" fill="#B99E78"/>
+  <path d="M0 690C180 640 380 718 570 670 760 622 980 700 1200 640V800H0Z" fill="#736D57"/>
+  <path d="M130 800C180 610 300 520 460 470" fill="none" stroke="#E6D6B7" stroke-width="46" opacity=".55"/>
+  <path d="M360 600c-4-190 30-310 76-400M360 600c-46-170-102-260-190-330" fill="none" stroke="#2A3E30" stroke-width="16" stroke-linecap="round"/>
+  <g fill="#4D705A"><ellipse cx="430" cy="260" rx="112" ry="45" transform="rotate(-35 430 260)"/><ellipse cx="510" cy="320" rx="100" ry="38" transform="rotate(-15 510 320)"/><ellipse cx="190" cy="330" rx="105" ry="40" transform="rotate(30 190 330)"/><ellipse cx="270" cy="440" rx="72" ry="28" transform="rotate(-12 270 440)"/></g>
+  <g transform="translate(760 655)">
+    <circle cx="0" cy="40" r="38" fill="#1F3F32"/><circle cx="110" cy="40" r="38" fill="#1F3F32"/>
+    <path d="M0 40l35-35 60 0 20 35M35 5l-10-35h50" fill="none" stroke="#1F3F32" stroke-width="9"/>
+    <circle cx="42" cy="10" r="24" fill="none" stroke="#1F3F32" stroke-width="6"/>
+  </g>
+  <rect width="1200" height="800" filter="url(#g)" opacity=".9"/>
+</svg>

@@ -78,7 +78,10 @@ function useAccount(account) {
 
     <div class="admin-login-form-wrap">
       <div class="admin-login-form">
-        <button class="admin-login-back" @click="router.push('/')"><ArrowLeft /> 返回用户端</button>
+        <div class="admin-login-back-row">
+          <button class="admin-login-back" @click="router.push('/')"><ArrowLeft /> 返回用户端</button>
+          <RouterLink class="admin-login-merchant-link" to="/merchant/login">商家端入口 →</RouterLink>
+        </div>
         <div class="admin-login-form__head">
           <span class="admin-login-form__label">ADMIN ACCESS</span>
           <h2>登录管理后台</h2>
@@ -373,6 +376,17 @@ function useAccount(account) {
 
 .admin-login-back svg {
   width: 11px;
+}
+
+.admin-login-back-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-login-merchant-link {
+  color: var(--terracotta);
+  font-size: 10px;
 }
 
 .admin-login-form__head {

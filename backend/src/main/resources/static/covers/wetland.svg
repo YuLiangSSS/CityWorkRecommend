@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F1DFC2"/><stop offset=".55" stop-color="#D8C8A9"/><stop offset="1" stop-color="#B7A47E"/></linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#B6B295"/><stop offset="1" stop-color="#697E6E"/></linearGradient>
+    <filter id="g"><feTurbulence baseFrequency=".7" numOctaves="2"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 .04 0"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#s)"/>
+  <circle cx="940" cy="190" r="95" fill="#FBF0D5" opacity=".7"/>
+  <path d="M0 440C180 390 310 430 440 415 600 396 740 350 900 390 1020 420 1120 400 1200 370V560H0Z" fill="#9E9B7D" opacity=".6"/>
+  <path d="M0 520C200 490 390 520 560 500 760 476 980 500 1200 470V800H0Z" fill="url(#w)"/>
+  <path d="M0 575C170 550 330 590 520 568 730 542 950 574 1200 544" fill="none" stroke="#E3D4B8" stroke-width="4" opacity=".4"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M90 720c10-120 12-200 30-300M120 540l-42-60M120 540l45-70M120 540l-48-22M120 540l52-20" stroke="#655E44" stroke-width="4"/>
+    <path d="M240 760c0-150 6-230 24-320M264 520l-35-62M264 520l45-74M264 520l-55-18M264 520l44-18" stroke="#7B7050" stroke-width="4"/>
+    <path d="M1020 700c0-140 4-210 20-286M1040 510l-33-55M1040 510l40-61M1040 510l-48-16M1040 510l36-18" stroke="#695F43" stroke-width="4"/>
+    <path d="M1120 780c4-120 12-192 30-280M1150 550l-36-62M1150 550l40-69" stroke="#73684A" stroke-width="4"/>
+  </g>
+  <path d="M380 800C500 650 640 610 800 620 930 628 1050 570 1200 560V800Z" fill="#4D644E"/>
+  <path d="M390 800C500 670 640 630 790 640 920 648 1040 600 1180 580" fill="none" stroke="#E9D9BC" stroke-width="40" opacity=".45"/>
+  <g fill="#3E5742"><ellipse cx="700" cy="570" rx="90" ry="38"/><ellipse cx="780" cy="530" rx="65" ry="28"/><ellipse cx="600" cy="520" rx="55" ry="25"/></g>
+  <g stroke="#E7D8BB" stroke-width="3" opacity=".6"><path d="M530 620c120-40 220-50 310-25"/><path d="M550 660c140-34 250-38 350-12"/></g>
+  <rect width="1200" height="800" filter="url(#g)"/>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#E6E0D0"/><stop offset=".6" stop-color="#D2D9CC"/><stop offset="1" stop-color="#A8BBAE"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#96AFA1"/><stop offset="1" stop-color="#43685A"/></linearGradient>
+    <filter id="g"><feTurbulence baseFrequency=".65" numOctaves="2"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .04 0"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#s)"/>
+  <circle cx="940" cy="160" r="110" fill="#F7F3E8" opacity=".65"/>
+  <path d="M0 380h500v300H0z" fill="#9C7560"/>
+  <path d="M0 340h500v58H0z" fill="#715A4B"/>
+  <path d="M52 398h78v110H52zM183 398h92v110h-92zM325 398h110v110H325z" fill="#D4C3A7"/>
+  <path d="M620 300h180v280H620z" fill="#B4A48B"/>
+  <path d="M860 240h220v340H860z" fill="#8B9A8A"/>
+  <path d="M1100 340h100v240h-100z" fill="#A46B54"/>
+  <g fill="#E9E0CB" opacity=".85"><path d="M652 350h110v36H652zM652 418h110v36H652zM890 290h72v44h-72zM984 290h58v44h-58zM890 370h152v34H890z"/></g>
+  <path d="M0 560H1200V800H0Z" fill="url(#r)"/>
+  <path d="M0 610C180 580 280 630 470 608 670 584 820 626 1200 590V800H0Z" fill="#6B8D7B"/>
+  <path d="M180 800C260 670 430 620 630 614" fill="none" stroke="#E7DEC7" stroke-width="52" opacity=".45"/>
+  <path d="M260 540c0-140 300-160 300 0" fill="none" stroke="#2B4B3D" stroke-width="32"/>
+  <path d="M215 540h390" stroke="#2B4B3D" stroke-width="26" stroke-linecap="round"/>
+  <path d="M268 512c16-76 72-112 150-112 72 0 118 34 140 112" fill="none" stroke="#D7C5A7" stroke-width="17"/>
+  <path d="M260 530v50M560 530v50" stroke="#2B4B3D" stroke-width="26"/>
+  <g fill="#314F40" opacity=".8"><circle cx="720" cy="570" r="50"/><circle cx="790" cy="566" r="34"/><circle cx="850" cy="580" r="42"/><circle cx="470" cy="570" r="38"/></g>
+  <path d="M900 680c80-10 150-8 220 0" stroke="#DCD2B9" stroke-width="3" opacity=".6"/>
+  <rect width="1200" height="800" filter="url(#g)"/>
+</svg>

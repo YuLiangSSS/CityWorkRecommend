@@ -128,7 +128,10 @@ function backHome() {
 
         <div class="login-panel__footer">
           <span><Lock /> 安全、轻量、本地优先</span>
-          <RouterLink to="/admin/login">管理员入口 →</RouterLink>
+          <span class="login-panel__links">
+            <RouterLink to="/merchant/login">商家端入口 →</RouterLink>
+            <RouterLink to="/admin/login">管理后台 →</RouterLink>
+          </span>
         </div>
       </div>
       <div class="login-panel__corner">
@@ -575,6 +578,11 @@ function backHome() {
 
 .login-panel__footer a {
   color: var(--forest-3);
+}
+
+.login-panel__links {
+  display: flex;
+  gap: 14px;
 }
 
 .login-panel__corner {
