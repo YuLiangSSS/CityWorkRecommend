@@ -173,7 +173,7 @@
 
     <view class="bottom-space"></view>
     <view class="bottom-bar team-actions">
-      <button class="share-action" open-type="share">
+      <button class="share-action" open-type="share" aria-label="分享">
         <text class="share-icon">↗</text>
         <text class="share-label">分享</text>
       </button>

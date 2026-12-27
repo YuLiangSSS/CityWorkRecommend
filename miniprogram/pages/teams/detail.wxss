@@ -575,37 +575,51 @@
 }
 
 .share-action {
-  width: 80rpx;
+  width: 64rpx !important;
+  min-width: 64rpx !important;
+  height: 78rpx;
+  padding: 0 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   color: #6C7D70;
   flex-shrink: 0;
   background: transparent;
-  margin-right: 12rpx;
+  margin: 0 8rpx 0 0;
+  line-height: 1;
 }
 
 .share-icon {
-  font-size: 32rpx;
-  line-height: 1.2;
+  font-size: 28rpx;
+  line-height: 1;
 }
 
 .share-label {
-  font-size: 17rpx;
+  display: block;
+  font-size: 16rpx;
+  line-height: 1.1;
   color: #8A968C;
+  margin-top: 2rpx;
 }
 
 .chat-btn {
-  flex: 0.95;
+  flex: 1 1 0;
+  min-width: 0;
   height: 78rpx;
   font-size: 24rpx;
+  padding: 0 16rpx;
+  white-space: nowrap;
 }
 
 .join-btn, .manage-btn {
-  flex: 1.25;
+  flex: 1.2 1 0;
+  min-width: 0;
   height: 78rpx;
   font-size: 24rpx;
   margin-left: 12rpx;
+  padding: 0 16rpx;
+  white-space: nowrap;
 }
 
 .join-modal, .review-modal {
