@@ -1,6 +1,13 @@
 # 微信云托管部署记录
 
-## 2026-12-27 第四轮部署（最新）
+## 2026-12-27 20:18 现场反馈修复（最新）
+
+- 线上版本：`springboot-ylwq-012`（2026-12-27 20:18:15 发布，1 个实例，服务正常，端口 8080）。
+- 版本链：`springboot-ylwq-010`（18:26）→ `springboot-ylwq-011`（20:06，CORS 白名单补默认域名）→ `springboot-ylwq-012`（20:18，SecurityConfig 放行 `/covers/**` `/textures/**` `/favicon.ico`）。
+- 根因（详见 `docs/testing/第五轮-白屏与弹窗修复记录.md`）：`app.cors.allowed-origins` 只有本地 5173/4173，默认域名的 ES module 请求带 Origin 被 Spring CORS 判 403 `Invalid CORS request`；HTML 能打开但 JS/CSS 全被 403，所以标题在、页面白。修完后 `/covers/*.svg` 又 401（未 permitAll），012 一并修复。浏览器实测：点完腾讯云默认域名「风险提醒 → 确定访问」后，页面完整渲染首页文案，资源全部 200（仅 favicon.ico 404 无影响）。
+- 另修复小程序弹窗位置（`.mask` 缺 `justify-content:center` 导致窄弹窗贴左）、所有弹窗页面用 `page-meta page-style="overflow:hidden"` 锁底页滚动、`routes/detail.onPageScroll` 在 `showPoster` 时回弹滚动位置。见第五轮记录与截图 36–39。
+
+## 2026-12-27 第四轮部署（上一版）
 
 - 线上版本：`springboot-ylwq-010`（2026-12-27 18:26:18 发布，本地上传，1 个实例，服务正常，端口 8080）。
 - 本轮版本链：`springboot-ylwq-008` → `springboot-ylwq-009`（18:13：Vue 前端 dist 合并进 `backend/src/main/resources/static/` + SPA fallback + 腾讯云 TMS 内容审核代码 + 商家端接口/页面 + coupon 跳转字段；包体 2,035,870 B ≤ 2 MiB）→ `springboot-ylwq-010`（18:26：TeamService 跳过 1–4 号演示队、DemoDataInitializer 每次启动复位演示队三态，修掉跨天又全部 FINISHED 的持久问题）。
@@ -23,7 +30,7 @@
 |---|---|
 | 环境 ID | `prod-d3gseqx3n422eb32b` |
 | 服务名称 | `springboot-ylwq` |
-| 当前线上版本 | `springboot-ylwq-010`（2026-12-27） |
+| 当前线上版本 | `springboot-ylwq-012`（2026-12-27 20:18） |
 | 容器端口 | `8080` |
 | 默认测试域名 | `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`（2026-12-27 显示浏览器操作有效期至 20:07，当前有效） |
 | 自定义域名（待备案） | `api.yulau.space` |
