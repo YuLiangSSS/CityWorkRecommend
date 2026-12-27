@@ -8,6 +8,10 @@ INSERT INTO app_user (id, openid, unionid, username, password, nickname, avatar,
 (7, 'operator-openid', NULL, 'operator', '{noop}operator123', '运营专员', '/assets/avatar-admin.png', '13800000001', '平台运营', '3301**********0022', TRUE, 'OPERATOR', 100, 0, 0, NULL, '杭州', '路线与活动运营', 'ACTIVE', CURRENT_TIMESTAMP),
 (8, 'auditor-openid', NULL, 'auditor', '{noop}auditor123', '内容审核员', '/assets/avatar-default.png', '13800000002', '内容审核', '3301**********0033', TRUE, 'AUDITOR', 100, 0, 0, NULL, '杭州', '社区内容安全', 'ACTIVE', CURRENT_TIMESTAMP);
 
+-- 商家端演示账号：username=luckin / password=luckin123（密码为明文演示模式）
+INSERT INTO app_user (id, openid, username, password, nickname, avatar, phone, verified, role, credit_score, credit_frozen, vip_level, city, bio, status, merchant_id) VALUES
+(9, 'merchant-luckin', 'luckin', '{noop}luckin123', '瑞幸咖啡商家端', '/assets/avatar-default.png', '0571-88880004', TRUE, 'MERCHANT', 100, 0, 0, '杭州', '瑞幸咖啡（断桥店）商家账号', 'ACTIVE', 4);
+
 INSERT INTO user_interest (user_id, tag) VALUES
 (2, '历史建筑'), (2, '探店美食'), (2, '摄影'), (2, '市井烟火'),
 (3, '历史建筑'), (3, '建筑美学'), (3, '摄影'),
@@ -137,7 +141,8 @@ INSERT INTO notification (user_id, type, title, content, read_flag, created_at) 
 INSERT INTO merchant (id, name, category, contact, phone, address, lat, lng, description, status) VALUES
 (1, '山间咖啡', '咖啡', '陈店长', '0571-88880001', '杭州市西湖区北山街28号', 30.25600, 120.14200, '北山街边的社区咖啡馆，手冲和桂花拿铁是招牌。', 'ACTIVE'),
 (2, '梧桐面包房', '烘焙', '李店长', '021-66660002', '上海市徐汇区武康路98号', 31.20700, 121.44000, '每天现烤的可颂和酸种面包。', 'ACTIVE'),
-(3, '宋韵茶事', '茶饮', '周主理人', '0571-88880003', '杭州市上城区河坊街118号', 30.23920, 120.16920, '以宋式点茶为特色的茶空间。', 'ACTIVE');
+(3, '宋韵茶事', '茶饮', '周主理人', '0571-88880003', '杭州市上城区河坊街118号', 30.23920, 120.16920, '以宋式点茶为特色的茶空间。', 'ACTIVE'),
+(4, '瑞幸咖啡（断桥店）', '咖啡', '瑞幸店长', '0571-88880004', '杭州市西湖区北山街1号（断桥残雪旁）', 30.25925, 120.14835, 'luckin coffee 瑞幸咖啡 · 断桥残雪店（平台演示合作商家）', 'ACTIVE');
 
 INSERT INTO coupon_template (id, merchant_id, title, discount_desc, total, claimed, used_count, expire_at, commission_rate, status) VALUES
 (1, 1, '桂花拿铁第二杯半价', '到店出示券码，第二杯桂花拿铁半价', 200, 18, 6, '2027-01-31 23:59:59', 0.08, 'ACTIVE'),
@@ -145,6 +150,9 @@ INSERT INTO coupon_template (id, merchant_id, title, discount_desc, total, claim
 (3, 2, '全场面包 9 折', '到店消费满 30 元享 9 折', 300, 86, 28, '2027-02-28 23:59:59', 0.10, 'ACTIVE'),
 (4, 3, '宋式点茶体验券', '原价 128 元体验课，巷游用户 88 元', 50, 11, 4, '2027-03-31 23:59:59', 0.15, 'ACTIVE'),
 (5, 3, '茶点拼盘赠饮', '消费茶点拼盘赠桂花乌龙一杯', 80, 9, 3, '2027-01-15 23:59:59', 0.12, 'ACTIVE');
+
+INSERT INTO coupon_template (id, merchant_id, title, discount_desc, total, claimed, used_count, expire_at, commission_rate, status, jump_app_id, jump_path, claim_radius_m) VALUES
+(6, 4, '瑞幸咖啡 · 生椰拿铁 9.9 元券', '新客专享：生椰拿铁 9.9 元，到店出示券码核销', 500, 0, 0, '2027-03-31 23:59:59', 0.10, 'ACTIVE', 'wx21c7506e98a2fe75', 'pages/index/index', 1000);
 
 INSERT INTO user_coupon (user_id, coupon_id, code, status, claimed_at, used_at) VALUES
 (2, 1, 'CW202612010001', 'UNUSED', '2026-12-01 12:00:00', NULL),

@@ -415,6 +415,9 @@ public class AdminService {
         String rate = str(body.get("commissionRate"), null);
         if (rate != null) coupon.setCommissionRate(new BigDecimal(rate));
         coupon.setStatus(str(body.get("status"), coupon.getStatus() == null ? "ACTIVE" : coupon.getStatus()));
+        if (body.containsKey("jumpAppId")) coupon.setJumpAppId(str(body.get("jumpAppId"), ""));
+        if (body.containsKey("jumpPath")) coupon.setJumpPath(str(body.get("jumpPath"), ""));
+        if (body.containsKey("claimRadiusM")) coupon.setClaimRadiusM(intVal(body.get("claimRadiusM"), coupon.getClaimRadiusM() == null ? 1000 : coupon.getClaimRadiusM()));
         if (id == null) couponMapper.insert(coupon); else couponMapper.updateById(coupon);
         audit(adminId, id == null ? "COUPON_CREATE" : "COUPON_UPDATE", "COUPON", coupon.getId(), coupon.getTitle());
         return couponView(coupon);
@@ -632,6 +635,9 @@ public class AdminService {
         m.put("expireAt", c.getExpireAt());
         m.put("commissionRate", c.getCommissionRate());
         m.put("status", c.getStatus());
+        m.put("jumpAppId", c.getJumpAppId());
+        m.put("jumpPath", c.getJumpPath());
+        m.put("claimRadiusM", c.getClaimRadiusM());
         m.put("createdAt", c.getCreatedAt());
         return m;
     }

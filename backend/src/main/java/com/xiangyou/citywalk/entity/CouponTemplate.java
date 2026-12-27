@@ -22,5 +22,8 @@ public class CouponTemplate {
     private LocalDateTime expireAt;
     private BigDecimal commissionRate;
     private String status;
+    private String jumpAppId;
+    private String jumpPath;
+    private Integer claimRadiusM;
     private LocalDateTime createdAt;
 }

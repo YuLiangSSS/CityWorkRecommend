@@ -33,6 +33,7 @@ public class AppUser {
     private String status;
     private LocalDateTime lastLoginAt;
     private String lastLoginIp;
+    private Long merchantId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

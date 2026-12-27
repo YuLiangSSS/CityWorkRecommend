@@ -74,5 +74,13 @@ public class DemoDataInitializer implements ApplicationRunner {
             ps.executeBatch();
         }
         log.info("Demo team times refreshed for demo");
+        // 演示队伍三态固定：1/4 招募中，2 进行中，3 已结束（配合 TeamService 跳过自动流转，跨天也不会跑偏）
+        try (Statement st = connection.createStatement()) {
+            st.executeUpdate("UPDATE team SET status='RECRUITING', current_members=3, max_members=6, reminder_sent=FALSE WHERE id=1");
+            st.executeUpdate("UPDATE team SET status='ONGOING', current_members=4, max_members=5, reminder_sent=FALSE WHERE id=2");
+            st.executeUpdate("UPDATE team SET status='FINISHED', current_members=2, max_members=4 WHERE id=3");
+            st.executeUpdate("UPDATE team SET status='RECRUITING', current_members=1, max_members=5, reminder_sent=FALSE WHERE id=4");
+        }
+        log.info("Demo team statuses reset for demo");
     }
 }

@@ -118,7 +118,7 @@ public class AuthService {
         if (user == null || user.getPassword() == null || !passwordEncoder.matches(password, user.getPassword())) {
             throw new BizException(401, "账号或密码错误");
         }
-        if (!List.of("ADMIN", "OPERATOR", "AUDITOR").contains(user.getRole())) {
+        if (!List.of("ADMIN", "OPERATOR", "AUDITOR", "MERCHANT").contains(user.getRole())) {
             throw new BizException(403, "该账号无后台权限");
         }
         if (!"ACTIVE".equals(user.getStatus())) {
@@ -181,6 +181,8 @@ public class AuthService {
         map.put("verified", user.getVerified());
         map.put("realNameStatus", Boolean.TRUE.equals(user.getVerified()) ? "VERIFIED" : "UNVERIFIED");
         map.put("role", user.getRole());
+        map.put("username", user.getUsername());
+        map.put("merchantId", user.getMerchantId());
         map.put("creditScore", user.getCreditScore());
         map.put("creditFrozen", user.getCreditFrozen());
         map.put("vipLevel", user.getVipLevel());

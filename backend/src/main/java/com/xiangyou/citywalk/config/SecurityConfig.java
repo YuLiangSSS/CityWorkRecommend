@@ -43,7 +43,9 @@ public class SecurityConfig {
                 .authorizeRequests()
                 .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .antMatchers("/api/auth/wechat-login", "/api/auth/dev-login", "/api/auth/admin-login", "/api/auth/logout",
-                        "/assets/**", "/uploads/**", "/ws/**", "/h2-console/**", "/error").permitAll()
+                        "/api/meta/**", "/assets/**", "/uploads/**", "/ws/**", "/h2-console/**", "/error").permitAll()
+                .antMatchers("/", "/index.html", "/favicon.svg", "/login", "/routes/**", "/teams/**", "/community/**",
+                        "/footprints", "/checkin/**", "/profile", "/coupons", "/membership", "/admin/**", "/merchant/**").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/routes/favorites", "/api/teams/mine").authenticated()
                 .antMatchers(HttpMethod.GET,
                         "/api/routes/recommend", "/api/routes/hot", "/api/routes/search", "/api/routes/*",
@@ -51,6 +53,7 @@ public class SecurityConfig {
                         "/api/topics/**", "/api/teams", "/api/teams/*", "/api/merchants",
                         "/api/coupons/nearby", "/api/membership/plans").permitAll()
                 .antMatchers("/api/admin/**").hasAnyRole("ADMIN", "OPERATOR", "AUDITOR")
+                .antMatchers("/api/merchant/**").hasRole("MERCHANT")
                 .anyRequest().authenticated()
                 .and()
                 .exceptionHandling()

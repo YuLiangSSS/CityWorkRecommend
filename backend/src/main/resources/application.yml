@@ -58,6 +58,14 @@ app:
   upload-dir: ./uploads
   public-base-url: http://127.0.0.1:8080
   demo-mode: true
+  content-moderation:
+    enabled: ${CONTENT_MODERATION_ENABLED:false}
+    provider: ${CONTENT_MODERATION_PROVIDER:tencent}
+    tencent:
+      secret-id: ${TENCENT_CONTENT_MODERATION_SECRET_ID:}
+      secret-key: ${TENCENT_CONTENT_MODERATION_SECRET_KEY:}
+      region: ${TENCENT_CONTENT_MODERATION_REGION:ap-guangzhou}
+      endpoint: ${TENCENT_CONTENT_MODERATION_ENDPOINT:tms.tencentcloudapi.com}
   wechat:
     appid: ${WECHAT_APPID:wxf8b6762727ba7160}
     secret: ${WECHAT_SECRET:}

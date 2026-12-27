@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS app_user (
     status VARCHAR(20) DEFAULT 'ACTIVE',
     last_login_at DATETIME,
     last_login_ip VARCHAR(50),
+    merchant_id BIGINT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uk_user_openid UNIQUE (openid),
@@ -216,6 +217,9 @@ CREATE TABLE IF NOT EXISTS coupon_template (
     expire_at DATETIME,
     commission_rate DECIMAL(6,4) DEFAULT 0.10,
     status VARCHAR(20) DEFAULT 'ACTIVE',
+    jump_app_id VARCHAR(80) DEFAULT '',
+    jump_path VARCHAR(255) DEFAULT '',
+    claim_radius_m INT DEFAULT 1000,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

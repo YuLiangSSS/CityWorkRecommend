@@ -63,6 +63,9 @@ public class CommercialService {
             m.put("remaining", Math.max(0, coupon.getTotal() - coupon.getClaimed()));
             m.put("claimed", claimed);
             m.put("distanceKm", distance < 0 ? null : Math.round(distance * 10.0) / 10.0);
+            m.put("jumpAppId", coupon.getJumpAppId());
+            m.put("jumpPath", coupon.getJumpPath());
+            m.put("claimRadiusM", coupon.getClaimRadiusM());
             m.put("merchant", merchantView(merchant, lat, lng));
             result.add(m);
         }
@@ -190,6 +193,9 @@ public class CommercialService {
             map.put("discountDesc", coupon.getDiscountDesc());
             map.put("expireAt", coupon.getExpireAt());
             map.put("commissionRate", coupon.getCommissionRate());
+            map.put("jumpAppId", coupon.getJumpAppId());
+            map.put("jumpPath", coupon.getJumpPath());
+            map.put("claimRadiusM", coupon.getClaimRadiusM());
         }
         if (merchant != null) {
             map.put("merchantName", merchant.getName());

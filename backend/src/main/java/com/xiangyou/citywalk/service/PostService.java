@@ -26,6 +26,7 @@ public class PostService {
     private final AppUserMapper userMapper;
     private final RouteMapper routeMapper;
     private final DfaFilter dfaFilter;
+    private final ContentModerationService contentModerationService;
     private final NotificationService notificationService;
     private final SysConfigMapper configMapper;
     private final ObjectMapper objectMapper;
@@ -58,14 +59,24 @@ public class PostService {
         }
         List<String> images = stringList(body.get("images"));
         List<String> hits = dfaFilter.match(content);
+        Map<String, Object> moderation = contentModerationService.checkText(content);
+        String moderationStatus = String.valueOf(moderation.getOrDefault("status", "NOT_CONFIGURED"));
+        boolean moderationHold = "REVIEW".equals(moderationStatus) || "BLOCK".equals(moderationStatus)
+                || "ERROR".equals(moderationStatus);
         Post post = new Post();
         post.setUserId(userId);
         post.setRouteId(longVal(body.get("routeId")));
         post.setContent(content.trim());
         post.setImages(writeImages(images.stream().limit(9).collect(Collectors.toList())));
         post.setTopic(normalizeTopic(str(body.get("topic"))));
-        post.setStatus(hits.isEmpty() ? "PUBLISHED" : "PENDING");
-        post.setAuditReason(hits.isEmpty() ? null : "命中敏感词：" + String.join("、", hits));
+        post.setStatus(hits.isEmpty() && !moderationHold ? "PUBLISHED" : "PENDING");
+        if (!hits.isEmpty()) {
+            post.setAuditReason("命中敏感词：" + String.join("、", hits));
+        } else if (moderationHold) {
+            post.setAuditReason("腾讯云内容审核 " + moderationStatus
+                    + (moderation.get("label") == null ? "" : "：" + moderation.get("label"))
+                    + (moderation.get("score") == null ? "" : "（" + moderation.get("score") + "分）"));
+        }
         post.setLikeCount(0);
         post.setCommentCount(0);
         post.setRepostCount(0);
@@ -73,7 +84,9 @@ public class PostService {
         postMapper.insert(post);
         Map<String, Object> result = view(post, userId, true);
         result.put("auditStatus", post.getStatus());
-        result.put("auditMessage", hits.isEmpty() ? "发布成功" : "内容命中敏感词，已转人工审核");
+        result.put("auditMessage", "PUBLISHED".equals(post.getStatus()) ? "发布成功" : "内容已转人工审核");
+        result.put("moderationStatus", moderationStatus);
+        result.put("moderation", moderation);
         return result;
     }
 
@@ -135,22 +148,27 @@ public class PostService {
         Post post = requirePublished(postId);
         if (content == null || content.trim().length() < 1) throw new BizException("评论不能为空");
         boolean sensitive = dfaFilter.containsSensitive(content);
+        Map<String, Object> moderation = contentModerationService.checkText(content);
+        String moderationStatus = String.valueOf(moderation.getOrDefault("status", "NOT_CONFIGURED"));
+        boolean moderationHold = "REVIEW".equals(moderationStatus) || "BLOCK".equals(moderationStatus)
+                || "ERROR".equals(moderationStatus);
+        boolean hold = sensitive || moderationHold;
         PostComment comment = new PostComment();
         comment.setPostId(postId);
         comment.setUserId(userId);
         comment.setParentId(parentId);
         comment.setContent(content.trim());
-        comment.setStatus(sensitive ? "PENDING" : "PUBLISHED");
+        comment.setStatus(hold ? "PENDING" : "PUBLISHED");
         comment.setCreatedAt(LocalDateTime.now());
         commentMapper.insert(comment);
-        if (!sensitive) {
+        if (!hold) {
             post.setCommentCount((post.getCommentCount() == null ? 0 : post.getCommentCount()) + 1);
             postMapper.updateById(post);
         }
         if (!post.getUserId().equals(userId)) {
             notificationService.send(post.getUserId(), "COMMENT", "收到新评论", "有人评论了你的动态：" + content.substring(0, Math.min(30, content.length())));
         }
-        return Map.of("status", comment.getStatus(), "message", sensitive ? "评论已转人工审核" : "评论成功");
+        return Map.of("status", comment.getStatus(), "message", hold ? "评论已转人工审核" : "评论成功");
     }
 
     @Transactional
