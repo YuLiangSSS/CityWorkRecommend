@@ -332,6 +332,12 @@
   border-radius: 12rpx;
   padding: 24rpx 24rpx 28rpx;
   max-height: 90vh;
+  overflow-y: auto;
+}
+
+.code-mask {
+  align-items: center;
+  justify-content: center;
 }
 
 .ticket-stub {

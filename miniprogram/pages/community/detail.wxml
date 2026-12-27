@@ -1,3 +1,4 @@
+<page-meta page-style="{{ (showRepost || showReport) ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="post-detail page">
   <block wx:if="{{loading}}">
     <view class="page-body" style="padding-top: 30rpx;">

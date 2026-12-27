@@ -1,3 +1,4 @@
+<page-meta page-style="{{ showRoutePicker ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="create-page page">
   <view class="create-hero">
     <view class="hero-kicker">START A WALK / 发起一次相遇</view>

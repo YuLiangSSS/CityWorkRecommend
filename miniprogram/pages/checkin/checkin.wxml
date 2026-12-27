@@ -1,3 +1,4 @@
+<page-meta page-style="{{ showSuccess ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="checkin-page page">
   <view class="checkin-hero">
     <view class="hero-top">

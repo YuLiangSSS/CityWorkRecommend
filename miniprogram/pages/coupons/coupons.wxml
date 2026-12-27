@@ -1,3 +1,4 @@
+<page-meta page-style="{{ showCode ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="coupons-page page">
   <view class="coupon-hero">
     <view class="hero-ticket ticket-a"></view>
@@ -85,7 +86,7 @@
     </view>
   </view>
 
-  <view wx:if="{{showCode}}" class="mask" bindtap="closeCode" catchtouchmove="noop">
+  <view wx:if="{{showCode}}" class="mask code-mask" bindtap="closeCode" catchtouchmove="noop">
     <view class="code-modal" catchtap="noop">
       <view class="modal-head">
         <text class="modal-title">出示券码</text>

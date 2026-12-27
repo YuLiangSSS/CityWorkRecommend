@@ -1,3 +1,4 @@
+<page-meta page-style="{{ (showJoin || showReview) ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="team-detail page">
   <block wx:if="{{loading}}">
     <view class="skeleton" style="height: 500rpx;"></view>

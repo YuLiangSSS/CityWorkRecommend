@@ -1,3 +1,4 @@
+<page-meta page-style="{{ showAgreement ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="login-page">
   <view class="hero-wrap">
     <image class="hero-img" src="/assets/images/login-hero.jpg" mode="aspectFill"></image>

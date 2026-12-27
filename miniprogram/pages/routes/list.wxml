@@ -1,3 +1,4 @@
+<page-meta page-style="{{ showFilter ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="routes-page page">
   <view class="route-hero">
     <view class="hero-grid"></view>

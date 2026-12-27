@@ -1,3 +1,4 @@
+<page-meta page-style="{{ showRouteFilter ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="teams-page page">
   <view class="teams-hero">
     <view class="hero-arch"></view>

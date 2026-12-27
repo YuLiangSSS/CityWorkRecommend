@@ -1,3 +1,4 @@
+<page-meta page-style="{{ showPoster ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="detail-page page">
   <block wx:if="{{loading}}">
     <view class="detail-cover skeleton"></view>

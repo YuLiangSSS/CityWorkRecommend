@@ -43,6 +43,13 @@ Page({
     this.loadDetail().finally(() => wx.stopPullDownRefresh())
   },
 
+  onPageScroll(e) {
+    // 海报弹层打开时锁住页面滚动：背景页一动，固定遮罩内的海报看起来就会“跟着跑”。
+    if (this.data.showPoster && typeof this._posterScrollTop === 'number' && Math.abs(e.scrollTop - this._posterScrollTop) > 1) {
+      wx.pageScrollTo({ scrollTop: this._posterScrollTop, duration: 0 })
+    }
+  },
+
   async loadDetail() {
     this.setData({ loading: true })
     const loc = getApp().getLocation ? getApp().getLocation() : null
@@ -246,11 +253,15 @@ Page({
   },
 
   openPoster() {
+    const query = wx.createSelectorQuery()
+    query.selectViewport().scrollOffset((res) => { this._posterScrollTop = res.scrollTop || 0 })
+    query.exec()
     this.setData({ showPoster: true, posterFallback: false })
     setTimeout(() => this.drawPoster(), 120)
   },
 
   closePoster() {
+    this._posterScrollTop = null
     this.setData({ showPoster: false })
   },
 

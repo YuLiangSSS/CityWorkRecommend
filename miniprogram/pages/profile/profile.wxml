@@ -1,3 +1,4 @@
+<page-meta page-style="{{ (showCreditInfo || showSettings) ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="profile-page page">
   <view class="profile-hero">
     <view class="hero-orbit orbit-a"></view>

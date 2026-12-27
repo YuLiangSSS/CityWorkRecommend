@@ -1,3 +1,4 @@
+<page-meta page-style="{{ (showRoutePicker || showTopicPicker) ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="post-compose page">
   <view class="compose-hero">
     <view class="compose-topline">
