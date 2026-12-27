@@ -1,6 +1,15 @@
 # 微信云托管部署记录
 
-## 2026-12-23 复检与再次部署（最新）
+## 2026-12-27 第四轮部署（最新）
+
+- 线上版本：`springboot-ylwq-010`（2026-12-27 18:26:18 发布，本地上传，1 个实例，服务正常，端口 8080）。
+- 本轮版本链：`springboot-ylwq-008` → `springboot-ylwq-009`（18:13：Vue 前端 dist 合并进 `backend/src/main/resources/static/` + SPA fallback + 腾讯云 TMS 内容审核代码 + 商家端接口/页面 + coupon 跳转字段；包体 2,035,870 B ≤ 2 MiB）→ `springboot-ylwq-010`（18:26：TeamService 跳过 1–4 号演示队、DemoDataInitializer 每次启动复位演示队三态，修掉跨天又全部 FINISHED 的持久问题）。
+- 数据库：DMS 执行 `deploy/mysql/03-20261227_merchant_moderation.sql`（7 条 SQL 全成功：app_user.merchant_id、coupon_template 三个 jump/radius 列、商家4、账号 luckin、券6）；随后用新版 01-schema + 02-seed 全量重建（62 条 SQL 成功），最终 team 1/4 RECRUITING、2 ONGOING、3 FINISHED；credit(2)=96、user_interest=4、notification=3。
+- 验证：`GET /` 200 text/html（不再是 401 JSON，Vue 首页直接渲染）；`/admin/login`、`/merchant/login` 200 HTML；`/api/auth/admin-login` luckin/luckin123 → role MERCHANT；`/api/merchant/dashboard|profile|coupons|settlements` 200；`/api/coupons/nearby?lat=30.25925&lng=120.14835` 返回 id=6 瑞幸券（distanceKm=0.0, claimRadiusM=1000, jumpAppId=wx21c7506e98a2fe75）；`/api/meta/app` contentModerationConfigured=false（待密钥）。
+- 截图：`docs/testing/screens/23`–`35`；详细验收见 `docs/testing/第四轮-审核商家端与附近券-验收记录.md`。
+- 待配置：`CONTENT_MODERATION_ENABLED=true`、`TENCENT_CONTENT_MODERATION_SECRET_ID`、`TENCENT_CONTENT_MODERATION_SECRET_KEY`（可选 `TENCENT_CONTENT_MODERATION_REGION=ap-guangzhou`）——见 `docs/CONTENT_MODERATION.md`。
+
+## 2026-12-23 复检与再次部署（前一轮）
 
 - 线上版本：`springboot-ylwq-008`（2026-12-23 18:41:47 发布，本地上传），状态“服务正常”，1 个实例。
 - 版本链：`springboot-ylwq-006`（TeamService 定时任务修复 + DemoDataInitializer 演示队伍时间刷新）→ `springboot-ylwq-007`（服务配置：最小实例 1，`PUBLIC_BASE_URL` 改为默认测试域名）→ `springboot-ylwq-008`（全量真实图片 + 同一份后端代码）。
@@ -14,9 +23,9 @@
 |---|---|
 | 环境 ID | `prod-d3gseqx3n422eb32b` |
 | 服务名称 | `springboot-ylwq` |
-| 当前线上版本 | `springboot-ylwq-008`（2026-12-23） |
+| 当前线上版本 | `springboot-ylwq-010`（2026-12-27） |
 | 容器端口 | `8080` |
-| 默认测试域名 | `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`（已续期至 2026-12-23 21:48） |
+| 默认测试域名 | `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`（2026-12-27 显示浏览器操作有效期至 20:07，当前有效） |
 | 自定义域名（待备案） | `api.yulau.space` |
 | MySQL | 云托管 MySQL 5.7，内网地址 `10.21.103.61:3306`，库 `springboot_demo` |
 | Redis | 云托管内网服务 `citywalk-redis`，镜像 `redis:latest`，端口 `6379`，内网域名 `gdmpsrpz.citywalk-redis.kcwpgbd4.0egscf0x.com` |
@@ -30,6 +39,7 @@
 - `REDIS_PORT=6379`
 - `PUBLIC_BASE_URL=https://api.yulau.space`
 - `APP_DEMO_MODE=true`
+- `CONTENT_MODERATION_ENABLED`（待密钥后设 `true`，默认 false）；`TENCENT_CONTENT_MODERATION_SECRET_ID` / `TENCENT_CONTENT_MODERATION_SECRET_KEY` / `TENCENT_CONTENT_MODERATION_REGION=ap-guangzhou`（待用户提供）
 
 ## 数据库初始化
 

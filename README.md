@@ -63,6 +63,14 @@ pnpm dev
 小程序端默认走 `wx.cloud.callContainer`（无需服务器域名）；自定义域名 `api.yulau.space` 的 DNS 已配置，
 待域名 ICP 备案完成后在控制台重新绑定。详见 [`docs/CLOUD_DEPLOYMENT.md`](docs/CLOUD_DEPLOYMENT.md)。
 
+### 2026-12-27 第四轮：电脑端网站 · 商家端 · 内容审核 · 附近券
+
+- 电脑端：默认测试域名 `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com/` 现在直接打开 Vue 网站（之前是 401 JSON）。`/admin` 管理后台、`/merchant` 商家端同域可用。
+- 商家端：`/merchant/login`，演示账号 `luckin / luckin123`（瑞幸咖啡（断桥店））——工作台、优惠券管理（跳转 AppID/路径/弹窗半径）、结算对账。
+- 内容审核：腾讯云 TMS TextModeration 已接入，未配密钥时 `contentModerationConfigured=false` 走本地 DFA；密钥说明见 [`docs/CONTENT_MODERATION.md`](docs/CONTENT_MODERATION.md)。
+- 附近券：小程序首页定位 1km 内出现瑞幸门店 → 右上角滑入非遮罩小卡片 → 领取进「我的券包」→ 券码弹窗「去瑞幸咖啡小程序使用 →」。
+- 验收：`docs/testing/第四轮-审核商家端与附近券-验收记录.md`（截图 23–35）。
+
 ### 演示账号
 
 | 端 | 账号 |
@@ -70,6 +78,7 @@ pnpm dev
 | Web 管理后台 | `admin / admin123`（超级管理员） |
 | Web 管理后台 | `operator / operator123`（运营专员） |
 | Web 管理后台 | `auditor / auditor123`（内容审核员） |
+| Web 商家端 | `luckin / luckin123`（瑞幸咖啡（断桥店）商家管理员） |
 | 小程序/网站用户 | 登录页一键演示登录 USER / LEADER |
 | 短信验证码 | Spug 实发；未配置短信通道时演示码 `123456` |
 

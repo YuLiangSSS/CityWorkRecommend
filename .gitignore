@@ -47,3 +47,6 @@ docs/*.doc
 
 # WeChat DevTools local settings
 project.private.config.json
+
+# Office temporary owner-lock files
+~$*
