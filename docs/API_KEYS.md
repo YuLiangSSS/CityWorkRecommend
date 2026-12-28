@@ -36,7 +36,7 @@
 | 小程序 SDK Key（可选，若改用腾讯地图小程序 SDK） | `TENCENT_MAP_MINI_KEY` | 同上，绑定 AppID |
 | 域名白名单 | `apis.map.qq.com` | 控制台 → Key 管理 → 域名白名单 |
 
-当前实现：小程序用原生 `map` 组件展示途经点，后端用经纬度 Haversine 公式做 50 米围栏判定；配置 Key 后可替换为腾讯逆地理编码与更精细的围栏服务。
+当前实现（2026-12-28 核实）：小程序已经直接使用腾讯位置服务——微信原生 `<map>` 组件在 3 个页面（路线详情/路线打卡/我的足迹）展示 marker+polyline；`wx.openLocation` 5 处调起腾讯地图、`wx.chooseLocation` 1 处选点、`wx.getLocation` 2 处定位（`app.json` 已声明 getLocation/chooseLocation 权限）。这些是微信内嵌腾讯地图能力，**无需单独申请 Key**；`TENCENT_MAP_KEY` 仅供后续 WebService（逆地理编码/更细围栏）扩展，未配置时 `mapConfigured=false`，不影响上述原生腾讯地图。后端围栏仍用 Haversine 复核。
 
 ## 3. 阿里云 OSS（图片/视频云存储）
 
