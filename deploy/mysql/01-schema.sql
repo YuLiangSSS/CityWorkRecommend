@@ -118,6 +118,7 @@ CREATE TABLE IF NOT EXISTS chat_message (
     sender_name VARCHAR(60),
     type VARCHAR(20) DEFAULT 'TEXT',
     content VARCHAR(2000),
+    duration_ms INT DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

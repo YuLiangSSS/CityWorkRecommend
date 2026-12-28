@@ -326,3 +326,105 @@
 .scroll-bottom-space {
   height: 20rpx;
 }
+
+/* ---- 语音消息（按住说话） ---- */
+.voice-switch-btn {
+  width: 70rpx;
+  height: 66rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+  background: #EFE8D8;
+  color: #1F4E3D;
+  font-size: 19rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.voice-switch-btn.active {
+  background: #1F4E3D;
+  color: #FFF9E8;
+}
+
+.voice-hold {
+  flex: 1;
+  height: 74rpx;
+  margin: 0 14rpx;
+  border: 1rpx solid rgba(31, 78, 61, .22);
+  border-radius: 999rpx;
+  background: #F5F0E5;
+  color: #1F4E3D;
+  font-size: 24rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.voice-hold.is-recording {
+  background: #E8EEE8;
+  border-color: #1F4E3D;
+}
+
+.voice-hold.is-cancel {
+  background: #F8E3DD;
+  border-color: #E66A3C;
+  color: #B34826;
+}
+
+.voice-bubble {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 190rpx;
+  padding: 2rpx 0;
+}
+
+.voice-play {
+  font-size: 22rpx;
+  line-height: 1;
+}
+
+.voice-wave {
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  opacity: .75;
+}
+
+.voice-duration {
+  margin-left: auto;
+  font-size: 19rpx;
+  opacity: .68;
+}
+
+.voice-bubble.is-playing .voice-wave {
+  opacity: 1;
+}
+
+.voice-recording {
+  position: fixed;
+  z-index: 200;
+  left: 50%;
+  bottom: 230rpx;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 16rpx 30rpx;
+  border-radius: 999rpx;
+  background: rgba(24, 48, 38, .88);
+  color: #FFF9E8;
+  font-size: 22rpx;
+  white-space: nowrap;
+}
+
+.voice-recording-dot {
+  color: #E66A3C;
+  font-size: 18rpx;
+}
+
+.voice-recording-text {
+  font-size: 22rpx;
+}

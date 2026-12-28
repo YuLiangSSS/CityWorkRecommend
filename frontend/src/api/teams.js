@@ -352,6 +352,7 @@ export const teamsApi = {
           id: Date.now(),
           type: payload.type || 'text',
           content: payload.content,
+          durationMs: payload.durationMs || 0,
           senderId: state.user.id,
           senderName: state.user.nickname,
           createdAt: new Date().toISOString(),

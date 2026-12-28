@@ -16,6 +16,11 @@ Page({
     hasMore: true,
     loadingHistory: false,
     uploading: false,
+    voiceMode: false,
+    voiceRecording: false,
+    voiceCancel: false,
+    voiceSeconds: 0,
+    playingVoiceId: null,
     scrollIntoView: '',
     uid: null,
     memberCount: 0
@@ -29,11 +34,17 @@ Page({
       wx.showToast({ title: '缺少队伍编号', icon: 'none' })
       return
     }
-    this.setData({ teamId, teamTitle: title, uid: auth.getUserId() })
+    this.setData({ teamId, teamTitle: title, uid: auth.getUserId(), voiceMode: false, voiceRecording: false, voiceCancel: false, voiceSeconds: 0, playingVoiceId: null })
     wx.setNavigationBarTitle({ title })
     this.messageSeq = 0
     this.manualClose = false
     this.reconnectAttempts = 0
+    this.voiceTimer = null
+    this.voiceStartY = 0
+    this.voiceCancelled = false
+    this.voiceAudio = null
+    this.voiceAudioId = null
+    this.setupVoiceRecorder()
     this.loadHistory(true).finally(() => this.connectSocket())
     this.networkListener = (res) => {
       if (res.isConnected && !this.data.connected) {
@@ -47,6 +58,14 @@ Page({
 
   onUnload() {
     this.manualClose = true
+    this.clearVoiceTimer()
+    if (this.recorder && this.data.voiceRecording) {
+      try { this.recorder.stop() } catch (e) {}
+    }
+    if (this.voiceAudio) {
+      try { this.voiceAudio.stop(); this.voiceAudio.destroy() } catch (e) {}
+      this.voiceAudio = null
+    }
     this.clearReconnectTimer()
     if (this.socket) {
       try { this.socket.close({ code: 1000, reason: 'leave page' }) } catch (e) {}
@@ -71,7 +90,7 @@ Page({
   normalizeMessage(raw, previous) {
     const item = raw || {}
     const rawType = String(item.type || 'text').toLowerCase()
-    const type = rawType === 'system' ? 'system' : (rawType.indexOf('image') > -1 ? 'image' : 'text')
+    const type = rawType === 'system' ? 'system' : (rawType.indexOf('image') > -1 ? 'image' : (rawType.indexOf('voice') > -1 ? 'voice' : 'text'))
     const senderId = item.senderId || item.userId || (item.sender && item.sender.id) || ''
     const createdAt = item.createdAt || item.createTime || item.time || new Date().toISOString()
     const isSelf = this.data.uid !== null && String(senderId) === String(this.data.uid)
@@ -81,7 +100,10 @@ Page({
       localId: item.localId || '',
       type,
       isImage: type === 'image',
-      content: type === 'image' ? resolveUrl(item.content || item.url || '') : (item.content || item.text || ''),
+      isVoice: type === 'voice',
+      content: type === 'image' || type === 'voice' ? resolveUrl(item.content || item.url || '') : (item.content || item.text || ''),
+      durationMs: Number(item.durationMs || item.duration || 0),
+      durationText: `${Math.max(1, Math.round(Number(item.durationMs || item.duration || 0) / 1000))}″`,
       senderId,
       senderName: item.senderName || item.nickname || (item.sender && item.sender.nickname) || (isSelf ? '我' : '队友'),
       senderAvatar: fmt.resolveImage((item.sender && item.sender.avatar) || item.senderAvatar || '', '', fmt.avatarFallback()),
@@ -237,7 +259,7 @@ Page({
     await this.sendMessage('text', content)
   },
 
-  async sendMessage(type, content) {
+  async sendMessage(type, content, durationMs) {
     if (!content) return
     const localId = `local-${Date.now()}-${this.messageSeq += 1}`
     const temp = this.normalizeMessage({
@@ -245,6 +267,7 @@ Page({
       localId,
       type,
       content,
+      durationMs: durationMs || 0,
       senderId: this.data.uid,
       senderName: '我',
       createdAt: new Date().toISOString(),
@@ -257,7 +280,7 @@ Page({
     if (this.data.connected && this.socket) {
       try {
         this.socket.send({
-          data: JSON.stringify({ type, content }),
+          data: JSON.stringify({ type, content, durationMs: durationMs || 0 }),
           success: () => this.markMessage(localId, { pending: false })
         })
       } catch (e) {
@@ -272,7 +295,7 @@ Page({
     }
 
     try {
-      const data = await post(`/teams/${this.data.teamId}/messages`, { type, content }, { silent: true })
+      const data = await post(`/teams/${this.data.teamId}/messages`, { type, content, durationMs: durationMs || 0 }, { silent: true })
       const saved = data && (data.id || data.messageId) ? this.normalizeMessage(Object.assign({}, temp, data, { localId: '' })) : Object.assign({}, temp, { pending: false, id: localId })
       this.replaceMessage(localId, saved)
     } catch (e) {
@@ -290,6 +313,130 @@ Page({
     const messages = this.data.messages.map((m) => String(m.id) === String(localId) ? next : m)
     this.setData({ messages })
     this.scrollToBottom()
+  },
+
+  setupVoiceRecorder() {
+    if (this.recorder) return
+    this.recorder = wx.getRecorderManager()
+    this.recorder.onStop((res) => this.handleVoiceStop(res))
+    this.recorder.onError(() => {
+      this.clearVoiceTimer()
+      this.setData({ voiceRecording: false, voiceCancel: false, voiceSeconds: 0 })
+      wx.showToast({ title: '录音失败，请检查麦克风权限', icon: 'none' })
+    })
+  },
+
+  toggleVoiceMode() {
+    if (this.data.voiceRecording) return
+    this.setData({ voiceMode: !this.data.voiceMode, inputValue: '' })
+  },
+
+  clearVoiceTimer() {
+    if (this.voiceTimer) {
+      clearInterval(this.voiceTimer)
+      this.voiceTimer = null
+    }
+  },
+
+  onVoiceStart(e) {
+    if (!this.data.voiceMode || this.data.uploading || this.data.voiceRecording) return
+    this.voiceStartY = (e.touches && e.touches[0] && e.touches[0].clientY) || 0
+    this.voiceCancelled = false
+    wx.authorize({
+      scope: 'scope.record',
+      success: () => this.startVoiceRecording(),
+      fail: () => wx.showToast({ title: '请允许使用麦克风后再说话', icon: 'none' })
+    })
+  },
+
+  startVoiceRecording() {
+    this.setupVoiceRecorder()
+    this.voiceStartedAt = Date.now()
+    this.voiceCancelled = false
+    this.setData({ voiceRecording: true, voiceCancel: false, voiceSeconds: 0 })
+    if (wx.vibrateShort) wx.vibrateShort({ type: 'light' })
+    try {
+      this.recorder.start({ duration: 60000, sampleRate: 16000, numberOfChannels: 1, encodeBitRate: 48000, format: 'mp3' })
+      this.voiceTimer = setInterval(() => {
+        if (this.data.voiceRecording) this.setData({ voiceSeconds: Math.floor((Date.now() - this.voiceStartedAt) / 1000) })
+      }, 300)
+    } catch (e) {
+      this.setData({ voiceRecording: false })
+      wx.showToast({ title: '录音启动失败', icon: 'none' })
+    }
+  },
+
+  onVoiceMove(e) {
+    if (!this.data.voiceRecording || !e.touches || !e.touches[0]) return
+    const cancel = this.voiceStartY - e.touches[0].clientY > 60
+    if (cancel !== this.data.voiceCancel) this.setData({ voiceCancel: cancel })
+  },
+
+  onVoiceEnd() {
+    if (!this.data.voiceRecording) return
+    this.clearVoiceTimer()
+    this.voiceCancelled = this.data.voiceCancel
+    try { this.recorder.stop() } catch (e) { this.setData({ voiceRecording: false }) }
+  },
+
+  onVoiceCancel() {
+    if (!this.data.voiceRecording) return
+    this.clearVoiceTimer()
+    this.voiceCancelled = true
+    this.setData({ voiceRecording: false, voiceCancel: false, voiceSeconds: 0 })
+    try { this.recorder.stop() } catch (e) {}
+  },
+
+  async handleVoiceStop(res) {
+    this.clearVoiceTimer()
+    const cancelled = this.voiceCancelled
+    this.voiceCancelled = false
+    this.setData({ voiceRecording: false, voiceCancel: false, voiceSeconds: 0 })
+    if (cancelled) return
+    const duration = Number((res && res.duration) || 0)
+    if (duration < 800) {
+      wx.showToast({ title: '说话时间太短', icon: 'none' })
+      return
+    }
+    this.setData({ uploading: true })
+    try {
+      const url = await uploadFile(res.tempFilePath, { formData: { kind: 'voice' } })
+      await this.sendMessage('voice', url, duration)
+    } catch (e) {
+      // uploadFile 已统一提示
+    } finally {
+      this.setData({ uploading: false })
+    }
+  },
+
+  toggleVoicePlay(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    const message = this.data.messages.find((m) => String(m.id) === String(id))
+    if (!message || !message.isVoice) return
+    if (this.data.playingVoiceId === id) {
+      if (this.voiceAudio) this.voiceAudio.stop()
+      this.voiceAudioId = null
+      this.setData({ playingVoiceId: null })
+      return
+    }
+    if (!this.voiceAudio) {
+      this.voiceAudio = wx.createInnerAudioContext()
+      this.voiceAudio.onEnded(() => {
+        this.voiceAudioId = null
+        this.setData({ playingVoiceId: null })
+      })
+      this.voiceAudio.onError(() => {
+        this.voiceAudioId = null
+        this.setData({ playingVoiceId: null })
+        wx.showToast({ title: '语音播放失败', icon: 'none' })
+      })
+    }
+    try { this.voiceAudio.stop() } catch (e) {}
+    this.voiceAudio.src = message.content
+    this.voiceAudio.play()
+    this.voiceAudioId = id
+    this.setData({ playingVoiceId: id })
   },
 
   chooseImage() {

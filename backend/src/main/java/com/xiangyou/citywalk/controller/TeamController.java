@@ -111,8 +111,12 @@ public class TeamController {
     @PostMapping("/{id}/messages")
     public ApiResponse<ChatMessage> send(@AuthenticationPrincipal LoginUser user, @PathVariable Long id,
                                          @RequestBody Map<String, Object> body) {
+        Integer durationMs = null;
+        if (body.get("durationMs") != null) {
+            try { durationMs = (int) Double.parseDouble(String.valueOf(body.get("durationMs"))); } catch (Exception ignored) {}
+        }
         return ApiResponse.ok(teamService.sendMessage(id, user.getId(),
-                str(body.get("type")), str(body.get("content"))));
+                str(body.get("type")), str(body.get("content")), durationMs));
     }
 
     private String str(Object value) {

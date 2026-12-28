@@ -83,13 +83,18 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         String type = body.get("type") == null ? "TEXT" : String.valueOf(body.get("type"));
         String content = body.get("content") == null ? "" : String.valueOf(body.get("content"));
         if (content.isBlank() || content.length() > 2000) return;
-        ChatMessage saved = teamService.sendMessage(teamId, userId, type, content);
+        Integer durationMs = null;
+        if (body.get("durationMs") != null) {
+            try { durationMs = (int) Double.parseDouble(String.valueOf(body.get("durationMs"))); } catch (Exception ignored) {}
+        }
+        ChatMessage saved = teamService.sendMessage(teamId, userId, type, content, durationMs);
         Map<String, Object> out = new HashMap<>();
         out.put("id", saved.getId());
         out.put("type", saved.getType());
         out.put("content", saved.getContent());
         out.put("senderId", saved.getSenderId());
         out.put("senderName", saved.getSenderName());
+        out.put("durationMs", saved.getDurationMs());
         out.put("createdAt", saved.getCreatedAt());
         broadcast(teamId, out);
     }

@@ -1,7 +1,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Picture, Promotion, Connection, CircleCheckFilled, WarningFilled } from '@element-plus/icons-vue'
+import { Picture, Promotion, Connection, CircleCheckFilled, WarningFilled, Microphone } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { teamsApi } from '@/api/teams'
 import { uploadApi } from '@/api/upload'
@@ -21,9 +21,19 @@ const loading = ref(true)
 const sending = ref(false)
 const messageBox = ref(null)
 const fileInput = ref(null)
+const voiceRecording = ref(false)
+const voiceSeconds = ref(0)
+const playingVoiceId = ref(null)
 let socket = null
 let reconnectTimer = null
 let shouldReconnect = true
+let mediaRecorder = null
+let mediaStream = null
+let recordChunks = []
+let recordTimer = null
+let recordStartedAt = 0
+let voiceAudio = null
+let voicePressed = false
 
 function normalizeMessages(data) {
   const list = Array.isArray(data) ? data : data?.records || data?.messages || []
@@ -33,6 +43,7 @@ function normalizeMessages(data) {
     content: message.content,
     senderId: message.senderId,
     senderName: message.senderName || '队友',
+    durationMs: Number(message.durationMs || 0),
     createdAt: message.createdAt || new Date().toISOString()
   }))
 }
@@ -90,6 +101,7 @@ function connect() {
           content: payload.content,
           senderId: payload.senderId,
           senderName: payload.senderName || '队友',
+          durationMs: Number(payload.durationMs || 0),
           createdAt: payload.createdAt || new Date().toISOString()
         })
       }
@@ -186,6 +198,79 @@ async function handleFile(event) {
   }
 }
 
+function voiceDuration(message) {
+  return `${Math.max(1, Math.round(Number(message.durationMs || 0) / 1000))}″`
+}
+
+async function startVoice() {
+  if (voiceRecording.value) return
+  voicePressed = true
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    ElMessage.warning('当前浏览器不支持语音录制')
+    return
+  }
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    if (!voicePressed) {
+      mediaStream.getTracks().forEach((track) => track.stop())
+      mediaStream = null
+      return
+    }
+    recordChunks = []
+    mediaRecorder = new MediaRecorder(mediaStream)
+    mediaRecorder.ondataavailable = (event) => { if (event.data?.size) recordChunks.push(event.data) }
+    mediaRecorder.onstop = async () => {
+      const durationMs = Date.now() - recordStartedAt
+      const type = mediaRecorder?.mimeType || 'audio/webm'
+      if (mediaStream) mediaStream.getTracks().forEach((track) => track.stop())
+      mediaStream = null
+      if (durationMs < 800) { ElMessage.warning('说话时间太短'); return }
+      sending.value = true
+      try {
+        const blob = new Blob(recordChunks, { type })
+        const file = new File([blob], 'voice.webm', { type })
+        const url = await uploadApi.upload(file)
+        const payload = { type: 'voice', content: url, durationMs }
+        if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload))
+        else { const message = await teamsApi.sendMessage(props.teamId, payload); messages.value.push(message); scrollToBottom() }
+      } catch (error) { ElMessage.error(error.message || '语音发送失败') }
+      finally { sending.value = false }
+    }
+    recordStartedAt = Date.now()
+    mediaRecorder.start()
+    voiceRecording.value = true
+    voiceSeconds.value = 0
+    recordTimer = setInterval(() => { voiceSeconds.value = Math.floor((Date.now() - recordStartedAt) / 1000) }, 300)
+  } catch (error) {
+    ElMessage.warning('无法使用麦克风，请检查浏览器权限')
+  }
+}
+
+function stopVoice() {
+  voicePressed = false
+  if (!voiceRecording.value || !mediaRecorder) return
+  voiceRecording.value = false
+  clearInterval(recordTimer)
+  recordTimer = null
+  try { mediaRecorder.stop() } catch {}
+}
+
+function playVoice(message) {
+  if (playingVoiceId.value === message.id) {
+    voiceAudio?.pause()
+    playingVoiceId.value = null
+    return
+  }
+  if (!voiceAudio) {
+    voiceAudio = new Audio()
+    voiceAudio.onended = () => { playingVoiceId.value = null }
+    voiceAudio.onerror = () => { playingVoiceId.value = null }
+  }
+  voiceAudio.src = message.content
+  voiceAudio.play()
+  playingVoiceId.value = message.id
+}
+
 function isMine(message) {
   return Number(message.senderId) === Number(auth.currentUser?.id)
 }
@@ -213,6 +298,8 @@ function disconnect() {
     socket.close()
     socket = null
   }
+  clearInterval(recordTimer)
+  voiceAudio?.pause()
 }
 
 onBeforeUnmount(disconnect)
@@ -266,6 +353,11 @@ defineExpose({ scrollToBottom })
             <div v-if="message.type === 'image'" class="chat-message__image">
               <SmartImage :src="message.content" alt="聊天图片" :seed="message.id" />
             </div>
+            <button v-else-if="message.type === 'voice'" class="chat-message__voice" :class="{ 'is-playing': playingVoiceId === message.id }" @click="playVoice(message)">
+              <span class="chat-message__voice-play">{{ playingVoiceId === message.id ? '❚❚' : '▶' }}</span>
+              <span class="chat-message__voice-wave">▂▃▅▆▇▆▅▃▂</span>
+              <span>{{ voiceDuration(message) }}</span>
+            </button>
             <div v-else class="chat-message__bubble">{{ message.content }}</div>
           </div>
           <SmartImage
@@ -284,6 +376,21 @@ defineExpose({ scrollToBottom })
       <input ref="fileInput" type="file" accept="image/*" hidden @change="handleFile" />
       <button class="chat-panel__tool" aria-label="发送图片" :disabled="sending" @click="chooseImage">
         <Picture />
+      </button>
+      <button
+        class="chat-panel__tool chat-panel__voice"
+        :class="{ 'is-recording': voiceRecording }"
+        aria-label="按住说话"
+        title="按住说话"
+        :disabled="sending"
+        @pointerdown.prevent="startVoice"
+        @pointerup="stopVoice"
+        @pointercancel="stopVoice"
+        @pointerleave="stopVoice"
+        @contextmenu.prevent
+      >
+        <Microphone />
+        <span v-if="voiceRecording">{{ voiceSeconds }}s</span>
       </button>
       <textarea
         v-model="text"
@@ -449,6 +556,49 @@ defineExpose({ scrollToBottom })
   width: min(240px, 180px);
   overflow: hidden;
   border-radius: 12px;
+}
+
+.chat-message__voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 150px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 4px 16px 16px;
+  background: #f1eee4;
+  color: var(--ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chat-message--mine .chat-message__voice {
+  border: 0;
+  border-radius: 16px 4px 16px 16px;
+  background: var(--forest);
+  color: #fffdf7;
+}
+
+.chat-message__voice-play { font-size: 11px; }
+.chat-message__voice-wave { letter-spacing: 1px; opacity: 0.7; }
+
+.chat-panel__voice {
+  position: relative;
+}
+
+.chat-panel__voice.is-recording {
+  border-color: var(--terracotta);
+  background: var(--terracotta-soft);
+  color: var(--terracotta);
+}
+
+.chat-panel__voice span {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  white-space: nowrap;
 }
 
 .chat-message--system {

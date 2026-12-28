@@ -18,5 +18,6 @@ public class ChatMessage {
     private String senderName;
     private String type;
     private String content;
+    private Integer durationMs;
     private LocalDateTime createdAt;
 }

@@ -389,6 +389,11 @@ public class TeamService {
 
     @Transactional
     public ChatMessage sendMessage(Long teamId, Long userId, String type, String content) {
+        return sendMessage(teamId, userId, type, content, null);
+    }
+
+    @Transactional
+    public ChatMessage sendMessage(Long teamId, Long userId, String type, String content, Integer durationMs) {
         requireMember(teamId, userId);
         if (content == null || content.isBlank()) throw new BizException("消息不能为空");
         AppUser user = userMapper.selectById(userId);
@@ -398,6 +403,7 @@ public class TeamService {
         msg.setSenderName(user == null ? "队员" : user.getNickname());
         msg.setType(type == null ? "TEXT" : type);
         msg.setContent(content.trim());
+        msg.setDurationMs(durationMs == null ? 0 : Math.max(0, Math.min(durationMs, 60000)));
         msg.setCreatedAt(LocalDateTime.now());
         chatMessageMapper.insert(msg);
         return msg;
