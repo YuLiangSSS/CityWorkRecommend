@@ -67,7 +67,7 @@ pnpm dev
 
 - 电脑端：默认测试域名 `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com/` 现在直接打开 Vue 网站（之前是 401 JSON）。`/admin` 管理后台、`/merchant` 商家端同域可用。
 - 商家端：`/merchant/login`，演示账号 `luckin / luckin123`（瑞幸咖啡（断桥店））——工作台、优惠券管理（跳转 AppID/路径/弹窗半径）、结算对账。
-- 内容审核：腾讯云 TMS TextModeration 已接入，未配密钥时 `contentModerationConfigured=false` 走本地 DFA；密钥说明见 [`docs/CONTENT_MODERATION.md`](docs/CONTENT_MODERATION.md)。
+- 内容审核：2026-12-28 已切换为腾讯云**数据万象**（Cloud Infinite）：文本内容同步审核 `text/auditing` + 图片批量审核 `image/auditing`，`contentModerationProvider=tencent_ci`、`contentModerationConfigured=true`（CAM 子账号 `citywalk-moderation` / QcloudCIFullAccess，桶 7265-...，ap-shanghai）。详见 [`docs/CONTENT_MODERATION.md`](docs/CONTENT_MODERATION.md)。
 - 附近券：小程序首页定位 1km 内出现瑞幸门店 → 右上角滑入非遮罩小卡片 → 领取进「我的券包」→ 券码弹窗「去瑞幸咖啡小程序使用 →」。
 - 验收：`docs/testing/第四轮-审核商家端与附近券-验收记录.md`（截图 23–35）。
 

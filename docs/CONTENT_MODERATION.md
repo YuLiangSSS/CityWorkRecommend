@@ -1,37 +1,72 @@
-# 内容安全审核接入说明（腾讯云 TMS）
+# 内容安全审核接入说明（腾讯云数据万象 Cloud Infinite）
 
-2026-12-27 接入。实现对 UGC 动态正文与评论的机器审核，作为本地 DFA 敏感词之外的**外部内容审核**。
+更新：2026-12-28　｜　线上版本：`springboot-ylwq-014`
 
-## 已经接入的内容
+## 已切换为「数据万象」内容审核
+
+2026-12-27 的初版接的是腾讯云内容安全 TMS `TextModeration`。因为你已在腾讯云开通**数据万象（Cloud Infinite，CI）**，
+并且数据万象的审核按文件类型拆成多个 API，现改为数据万象的内容审核 API，**文本 + 图片**都已接入：
+
+| UGC 类型 | 数据万象 API | Java SDK 方法 | 说明 |
+|---|---|---|---|
+| 文本 | 文本内容同步审核 `POST /text/auditing` | `COSClient.createAuditingTextJobs(TextAuditingRequest)` | `Input.Content` 传文本 Base64（≤10000 UTF-8 字），同步返回 `JobsDetail` |
+| 图片 | 图片批量审核（同步） `POST /image/auditing` | `COSClient.batchImageAuditing(BatchImageAuditingRequest)` | `Input` 列表：`Url`（公网图）或 `Content`（本地图，Base64）；最多 9 张 |
+| 视频/音频/直播/文档/网页 | `VideoAuditing` / `AudioAuditing` / `DocumentAuditing` / `WebpageAuditing` | — | 当前业务是图文动态，**未接**；如以后有视频需求再按同模式加 |
+
+### 判定映射（两套 API 相同）
+
+`Result`：`0` 审核正常 → `PASS`；`1` 判定违规 → `BLOCK`；`2` 疑似 → `REVIEW`；其他/报错 → `ERROR`。
+`PostService.create()` 在写 `post` 前：本地 DFA 敏感词 → 文本数据万象审核 → 图片数据万象审核；
+任一 `REVIEW/BLOCK/ERROR` 则 `post.status = PENDING`（转后台 `/admin/posts` 人工二次审核），`auditReason` 记「腾讯云数据万象内容审核 …」。
+评论 `PostService.comment()` 同样走文本审核（DFA + 数据万象）；图片审核只针对带图的动态主体。
+
+### 代码位置与配置
 
 - `backend/src/main/java/com/xiangyou/citywalk/service/ContentModerationService.java`
-  - 腾讯云内容安全 **TMS · TextModeration**（API Version `2020-12-29`），`tms.tencentcloudapi.com`。
-  - 请求签名：TC3-HMAC-SHA256（不依赖 SDK，无额外依赖）。
-  - 返回归一：`Pass` → `PASS`；`Review` → `REVIEW`；`Block` → `BLOCK`；调用异常 → `ERROR`（按待审处理，不会阻断发布）。
-- `PostService.create()`：先跑本地 `DfaFilter`，再调 `contentModerationService.checkText(content)`。任一命中或 `REVIEW/BLOCK/ERROR` → 动态 `status=PENDING`、`auditReason` 记录来源（如「腾讯云内容审核 REVIEW：Polity（80分）」），进入后台「内容审核」工单二次审核。
-- `PostService.comment()`：评论同样走 DFA + 腾讯云审核，命中转 `PENDING`。
-- `GET /api/meta/app` 公开返回 `contentModerationProvider=tencent`、`contentModerationConfigured=false|true`，方便前端/运维检查。
-- 未配置密钥时：`contentModerationService.checkText()` 返回 `NOT_CONFIGURED`，系统只走原有 DFA 敏感词，不报错、不影响演示。
+  - `checkText(String)`：`TextAuditingRequest` → `createAuditingTextJobs` → 解析 `AuditingJobsDetail.State/Result/Label/SubLabel/Score/RequestId`。
+  - `checkImages(List<String>)`：`BatchImageAuditingRequest` → `batchImageAuditing` → `BatchImageJobDetail.Result/Label/Score`，返回总 `status` + `items` 明细。
+  - 本地 `/uploads/...` 图片读盘转 Base64 传 `Content`；`http(s)` 图片传 `Url`（本地回退 `app.public-base-url` + 路径）。
+- `backend/pom.xml`：新增 `com.qcloud:cos_api:5.6.246`（数据万象与 COS 同 SDK，含 TextAuditingRequest / BatchImageAuditingRequest）。
+- `application.yml`（`app.content-moderation.*`）：
+  - `enabled: ${CONTENT_MODERATION_ENABLED:false}`
+  - `provider: ${CONTENT_MODERATION_PROVIDER:tencent_ci}`
+  - `tencent.secret-id: ${TENCENT_CONTENT_MODERATION_SECRET_ID:}`
+  - `tencent.secret-key: ${TENCENT_CONTENT_MODERATION_SECRET_KEY:}`
+  - `tencent.region: ${TENCENT_CONTENT_MODERATION_REGION:ap-guangzhou}`
+  - `tencent.bucket: ${TENCENT_CONTENT_MODERATION_BUCKET:}`
+  - `tencent.biz-type: ${TENCENT_CONTENT_MODERATION_BIZ_TYPE:}`（留空 = 默认审核策略）
+- `GET /api/meta/app` → `contentModerationProvider: tencent_ci`、`contentModerationConfigured: true`、`contentModerationCapabilities: ["text","image"]`（已配）。
+- 未配置（enabled false 或缺项）：`checkText`/`checkImages` 返回 `NOT_CONFIGURED`，只走本地 DFA，不报错、不影响演示。
 
-## 你需要提供给我的配置（放到微信云托管 → springboot-ylwq → 服务设置 → 环境变量）
+### 已经在云托管配好的环境变量（2026-12-28 12:02 保存 → 013；12:10 部署 014 启用）
 
-| 环境变量 | 说明 | 示例 |
-|---|---|---|
-| `CONTENT_MODERATION_ENABLED` | 是否启用，配好密钥后设 `true` | `true` |
-| `TENCENT_CONTENT_MODERATION_SECRET_ID` | 腾讯云 API 密钥 SecretId（建议子账号，仅授 `QcloudTMSFullAccess`） | `AKID...` |
-| `TENCENT_CONTENT_MODERATION_SECRET_KEY` | 腾讯云 API 密钥 SecretKey | `...` |
-| `TENCENT_CONTENT_MODERATION_REGION` | 可选，默认 `ap-guangzhou` | `ap-guangzhou` |
+| 变量 | 值（非密钥） |
+|---|---|
+| `CONTENT_MODERATION_ENABLED` | `true` |
+| `CONTENT_MODERATION_PROVIDER` | `tencent_ci` |
+| `TENCENT_CONTENT_MODERATION_REGION` | `ap-shanghai` |
+| `TENCENT_CONTENT_MODERATION_BUCKET` | `7265-residential-lizard-d6css8e5c4840-1564536454` |
+| `TENCENT_CONTENT_MODERATION_BIZ_TYPE` | 未设（空 = 默认策略） |
+| `TENCENT_CONTENT_MODERATION_SECRET_ID` / `TENCENT_CONTENT_MODERATION_SECRET_KEY` | 已填（新建的 CAM 子账号 `citywalk-moderation` 的密钥，仅授 `QcloudCIFullAccess`；值不在文档里） |
 
-密钥只需给我 SecretId / SecretKey，我在云托管服务设置里填写；设置后保存会生成新的 `server config change` 版本自动生效。不要在群/文档里粘贴明文密钥。
+> 原环境变量里的 `COS_BUCKET=7072-prod-d3gseqx3n422eb32b-1564536454` 是云开发云存储桶，未改动；
+> 内容审核用的是有数据万象自动审核配置的 `7265-residential-lizard-...` 桶（TENCENT_CONTENT_MODERATION_BUCKET 专指）。
 
-## 本地验证（未配密钥）
+### 数据万象控制台已做的配置（浏览器操作）
 
-- `GET /api/meta/app`：`contentModerationProvider: tencent, contentModerationConfigured: false`。
-- 发布正常文本：`moderationStatus: NOT_CONFIGURED`，`status: PUBLISHED`。
-- 发布含「赌博」文本：`status: PENDING`，`auditReason: 命中敏感词：赌博`。
-- 配置密钥后同接口会返回 `PASS/REVIEW/BLOCK` 与 `label/score/requestId`。
+在 COS 存储桶 `7265-residential-lizard-d6css8e5c4840-1564536454` → 内容审核 → 自动审核配置：
 
-## 说明
+- **图片审核**：审核范围整个存储桶，智能后缀，默认策略，审核场景：色情/暴恐/政治/广告；
+  每日审核上限 100 张（费用预估 0.60 元/天），2026-12-28 11:22 创建，已开启。
+- **文本审核**：整个存储桶，txt/html，默认策略，场景：色情/暴恐/政治/广告/违法/谩骂；
+  每日审核上限 100 条（费用预估 1.32 元/天），2026-12-28 11:27 创建，已开启。
+- 自动审核作用于「未来上传到该桶的新文件」；我们业务的文本/图片**即时审核走上面的同步 API**，不依赖文件上传，
+  自动审核配置只是控制台侧兜底。两个配置都设了 100/天的小上限，避免演示期间产生大额费用。
 
-- 选用腾讯云 TMS，与微信小程序同属腾讯云账号体系，文档和权限比较直接。
-- 未配置的演示环境仍保持「DFA 敏感词 → 人工审核」的既有闭环；你可以随时先给密钥做联调。
+### 验证（2026-12-28）
+
+- `GET /api/meta/app`：`contentModerationProvider: tencent_ci, contentModerationConfigured: true, contentModerationCapabilities: ["text","image"]`。
+- 直调 `ContentModerationService.checkText("今天天气很好，适合去西湖边散步")` → `status=PASS,label=Normal,api=ci.text.auditing`；
+  `checkImages(["https://.../assets/post-1.jpg"])` → `status=PASS,items[0].status=PASS,api=ci.image.auditing`。
+- 云上 `POST /api/posts`（文本 + 图）→ `moderationStatus=PASS, imageModerationStatus=PASS, status=PUBLISHED`（7.2s；文本单独 0.88s）。
+- 以上测试动态已从数据库删除，恢复到种子状态（public posts 6）。

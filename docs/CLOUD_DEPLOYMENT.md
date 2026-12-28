@@ -1,6 +1,15 @@
 # 微信云托管部署记录
 
-## 2026-12-27 20:18 现场反馈修复（最新）
+## 2026-12-28 12:10 数据万象内容审核（最新）
+
+- 线上版本：`springboot-ylwq-014`（2026-12-28 12:10:25，本地上传，1 个实例，服务正常，端口 8080）。
+- 版本链：`012` → `013`（12:02:31 server config change：服务设置 JSON 环境变量加入数据万象配置）→ `014`（12:10:25 手动上传新代码：ContentModerationService 改接腾讯云数据万象文本+图片审核 SDK）。
+- 新环境变量（微信云托管 服务设置→环境变量，JSON 保存）：`CONTENT_MODERATION_ENABLED=true`、`CONTENT_MODERATION_PROVIDER=tencent_ci`、`TENCENT_CONTENT_MODERATION_SECRET_ID/SECRET_KEY`（CAM 子账号 `citywalk-moderation`，QcloudCIFullAccess）、`TENCENT_CONTENT_MODERATION_REGION=ap-shanghai`、`TENCENT_CONTENT_MODERATION_BUCKET=7265-residential-lizard-d6css8e5c4840-1564536454`。原 `COS_BUCKET=7072-...` 云存储桶未动。详见 `docs/CONTENT_MODERATION.md`。
+- 数据万象控制台（同一个 bucket 7265...）：已开启图片自动审核配置（全桶/默认策略/每日100张/0.60元日）与文本自动审核配置（全桶/txt,html/默认策略/每日100条/1.32元日）——12-28 11:22 与 11:27。
+- 验证：`/api/meta/app` → `contentModerationProvider=tencent_ci, contentModerationConfigured=true, capabilities=[text,image]`；直调 service 文本 PASS、图片 PASS；云上 POST `/api/posts` 文本+图 → `moderationStatus=PASS, imageModerationStatus=PASS`，入库 PUBLISHED；3 条联调测试帖已在 DMS 删除（post 恢复 7 条含1 pending，public=6）。team 状态维持 1/4 RECRUITING、2 ONGOING、3 FINISHED。
+- 代码：`ContentModerationService` 重写，新增 `com.qcloud:cos_api:5.6.246`；`application.yml` 加 `bucket`/`biz-type`，默认 provider `tencent_ci`；`PostService.create()` 调 text+image 两路。
+
+## 2026-12-27 20:18 现场反馈修复（上一版）
 
 - 线上版本：`springboot-ylwq-012`（2026-12-27 20:18:15 发布，1 个实例，服务正常，端口 8080）。
 - 版本链：`springboot-ylwq-010`（18:26）→ `springboot-ylwq-011`（20:06，CORS 白名单补默认域名）→ `springboot-ylwq-012`（20:18，SecurityConfig 放行 `/covers/**` `/textures/**` `/favicon.ico`）。
@@ -30,7 +39,7 @@
 |---|---|
 | 环境 ID | `prod-d3gseqx3n422eb32b` |
 | 服务名称 | `springboot-ylwq` |
-| 当前线上版本 | `springboot-ylwq-012`（2026-12-27 20:18） |
+| 当前线上版本 | `springboot-ylwq-014`（2026-12-28 12:10） |
 | 容器端口 | `8080` |
 | 默认测试域名 | `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`（2026-12-27 显示浏览器操作有效期至 20:07，当前有效） |
 | 自定义域名（待备案） | `api.yulau.space` |
@@ -46,7 +55,7 @@
 - `REDIS_PORT=6379`
 - `PUBLIC_BASE_URL=https://api.yulau.space`
 - `APP_DEMO_MODE=true`
-- `CONTENT_MODERATION_ENABLED`（待密钥后设 `true`，默认 false）；`TENCENT_CONTENT_MODERATION_SECRET_ID` / `TENCENT_CONTENT_MODERATION_SECRET_KEY` / `TENCENT_CONTENT_MODERATION_REGION=ap-guangzhou`（待用户提供）
+- `CONTENT_MODERATION_ENABLED=true`、`CONTENT_MODERATION_PROVIDER=tencent_ci`、`TENCENT_CONTENT_MODERATION_SECRET_ID` / `TENCENT_CONTENT_MODERATION_SECRET_KEY`（已填，不记录值）、`TENCENT_CONTENT_MODERATION_REGION=ap-shanghai`、`TENCENT_CONTENT_MODERATION_BUCKET=7265-residential-lizard-d6css8e5c4840-1564536454`
 
 ## 数据库初始化
 
