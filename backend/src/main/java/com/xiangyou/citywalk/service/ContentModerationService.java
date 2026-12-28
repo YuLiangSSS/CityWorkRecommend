@@ -1,42 +1,50 @@
 package com.xiangyou.citywalk.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.qcloud.cos.COSClient;
+import com.qcloud.cos.ClientConfig;
+import com.qcloud.cos.auth.BasicCOSCredentials;
+import com.qcloud.cos.http.HttpProtocol;
+import com.qcloud.cos.model.ciModel.auditing.AuditingInputObject;
+import com.qcloud.cos.model.ciModel.auditing.AuditingJobsDetail;
+import com.qcloud.cos.model.ciModel.auditing.BatchImageAuditingInputObject;
+import com.qcloud.cos.model.ciModel.auditing.BatchImageAuditingRequest;
+import com.qcloud.cos.model.ciModel.auditing.BatchImageAuditingResponse;
+import com.qcloud.cos.model.ciModel.auditing.BatchImageJobDetail;
+import com.qcloud.cos.model.ciModel.auditing.Conf;
+import com.qcloud.cos.model.ciModel.auditing.TextAuditingRequest;
+import com.qcloud.cos.model.ciModel.auditing.TextAuditingResponse;
+import com.qcloud.cos.region.Region;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.time.Instant;
-import java.time.ZoneOffset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * 腾讯云内容安全（TMS · TextModeration）文本审核接入。
+ * 腾讯云数据万象（Cloud Infinite，CI）内容审核接入。
  *
- * 未配置密钥（CONTENT_MODERATION_ENABLED=false 或无 SecretId/SecretKey）时返回 NOT_CONFIGURED，
- * 由 PostService 继续走本地 DFA 敏感词兜底，不影响演示。配置后：Pass 放行，Review/Block 转人工审核。
+ * 数据万象的审核能力是按类型分开的 API：
+ *  - 文本内容同步审核：POST /text/auditing（SDK: createAuditingTextJobs，Content 传 Base64）
+ *  - 图片批量审核（同步）：POST /image/auditing（SDK: batchImageAuditing，Url / Content）
+ *
+ * 需要先开通数据万象并绑定 COS 存储桶，并提供一个有 QcloudCIFullAccess 权限的子账号 SecretId/SecretKey。
+ * 未配置密钥/桶（CONTENT_MODERATION_ENABLED=false 或 env 缺项）时返回 NOT_CONFIGURED，由 PostService
+ * 继续走本地 DFA 敏感词兜底，不影响演示。配置后：Result=0 放行；1 判定违规 -> BLOCK；2 疑似 -> REVIEW。
  */
 @Service
 public class ContentModerationService {
 
-    private final RestTemplate restTemplate;
-    private final ObjectMapper objectMapper;
-
     @Value("${app.content-moderation.enabled:false}")
     private boolean enabled;
 
-    @Value("${app.content-moderation.provider:tencent}")
+    @Value("${app.content-moderation.provider:tencent_ci}")
     private String provider;
 
     @Value("${app.content-moderation.tencent.secret-id:}")
@@ -48,31 +56,42 @@ public class ContentModerationService {
     @Value("${app.content-moderation.tencent.region:ap-guangzhou}")
     private String region;
 
-    @Value("${app.content-moderation.tencent.endpoint:tms.tencentcloudapi.com}")
-    private String endpoint;
+    @Value("${app.content-moderation.tencent.bucket:}")
+    private String bucket;
 
-    public ContentModerationService(RestTemplate restTemplate, ObjectMapper objectMapper) {
-        this.restTemplate = restTemplate;
-        this.objectMapper = objectMapper;
-    }
+    @Value("${app.content-moderation.tencent.biz-type:}")
+    private String bizType;
+
+    @Value("${app.upload-dir:./uploads}")
+    private String uploadDir;
+
+    @Value("${app.public-base-url:http://127.0.0.1:8080}")
+    private String publicBaseUrl;
 
     public boolean isConfigured() {
-        return enabled && secretId != null && !secretId.isBlank() && secretKey != null && !secretKey.isBlank();
+        return enabled && notBlank(secretId) && notBlank(secretKey) && notBlank(bucket);
     }
 
     public String providerLabel() {
-        if (provider == null || provider.isBlank()) return "tencent";
+        if (provider == null || provider.isBlank()) return "tencent_ci";
         return provider;
     }
 
+    private COSClient buildClient() {
+        BasicCOSCredentials credentials = new BasicCOSCredentials(secretId, secretKey);
+        ClientConfig config = new ClientConfig(new Region(region));
+        config.setHttpProtocol(HttpProtocol.https);
+        config.setConnectionTimeout(5000);
+        config.setSocketTimeout(15000);
+        return new COSClient(credentials, config);
+    }
+
     /**
+     * 文本内容同步审核（数据万象 TextAudit，POST /text/auditing）。
      * 返回 status: PASS / REVIEW / BLOCK / NOT_CONFIGURED / ERROR。
-     * 调用失败按 ERROR 处理，由调用方转人工审核，绝不阻断用户请求。
      */
     public Map<String, Object> checkText(String text) {
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("provider", providerLabel());
-        result.put("configured", isConfigured());
+        Map<String, Object> result = baseResult();
         if (text == null || text.isBlank()) {
             result.put("status", "PASS");
             return result;
@@ -81,87 +100,189 @@ public class ContentModerationService {
             result.put("status", "NOT_CONFIGURED");
             return result;
         }
-        if (!"tencent".equalsIgnoreCase(providerLabel())) {
-            result.put("status", "ERROR");
-            result.put("message", "暂不支持的内容审核服务商: " + providerLabel());
-            return result;
-        }
+        COSClient client = null;
         try {
-            String response = callTencentTextModeration(text);
-            JsonNode responseNode = objectMapper.readTree(response).path("Response");
-            if (responseNode.has("Error")) {
+            client = buildClient();
+            TextAuditingRequest request = new TextAuditingRequest();
+            request.setBucketName(bucket);
+            AuditingInputObject input = new AuditingInputObject();
+            input.setContent(Base64.getEncoder().encodeToString(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            input.setDataId("text-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16));
+            request.setInput(input);
+            if (notBlank(bizType)) {
+                Conf conf = new Conf();
+                conf.setBizType(bizType);
+                request.setConf(conf);
+            }
+            TextAuditingResponse response = client.createAuditingTextJobs(request);
+            AuditingJobsDetail detail = response == null ? null : response.getJobsDetail();
+            if (detail == null) {
                 result.put("status", "ERROR");
-                result.put("message", responseNode.path("Error").path("Message").asText("腾讯云内容审核调用失败"));
+                result.put("message", "数据万象文本审核无返回");
                 return result;
             }
-            String verdict = responseNode.path("Result").asText("Pass");
-            String label = responseNode.path("Label").asText("");
-            double score = responseNode.path("Score").asDouble(0);
-            if ("Block".equalsIgnoreCase(verdict)) {
-                result.put("status", "BLOCK");
-            } else if ("Review".equalsIgnoreCase(verdict)) {
-                result.put("status", "REVIEW");
-            } else {
-                result.put("status", "PASS");
+            if (detail.getState() != null && !"Success".equalsIgnoreCase(detail.getState())) {
+                result.put("status", "ERROR");
+                result.put("message", detail.getMessage() == null ? "数据万象文本审核失败：" + detail.getState() : detail.getMessage());
+                return result;
             }
-            result.put("label", label);
-            result.put("score", score);
-            result.put("requestId", responseNode.path("RequestId").asText(""));
+            String verdict = verdict(detail.getResult());
+            result.put("status", verdict);
+            result.put("label", detail.getLabel() == null ? "" : detail.getLabel());
+            result.put("subLabel", detail.getSubLabel() == null ? "" : detail.getSubLabel());
+            result.put("score", maxScore(detail));
+            result.put("requestId", response.getRequestId() == null ? "" : response.getRequestId());
+            result.put("api", "ci.text.auditing");
             return result;
         } catch (Exception e) {
             result.put("status", "ERROR");
-            result.put("message", e.getMessage() == null ? "腾讯云内容审核调用失败" : e.getMessage());
+            result.put("message", e.getMessage() == null ? "数据万象文本审核调用失败" : e.getMessage());
             return result;
+        } finally {
+            if (client != null) client.shutdown();
         }
     }
 
-    private String callTencentTextModeration(String text) throws Exception {
-        long timestamp = Instant.now().getEpochSecond();
-        String date = Instant.ofEpochSecond(timestamp).atZone(ZoneOffset.UTC).toLocalDate().toString();
-        String host = endpoint == null || endpoint.isBlank() ? "tms.tencentcloudapi.com" : endpoint;
-        String contentType = "application/json; charset=utf-8";
-        String payload = objectMapper.writeValueAsString(Map.of(
-                "Content", Base64.getEncoder().encodeToString(text.getBytes(StandardCharsets.UTF_8))));
-        String canonicalHeaders = "content-type:" + contentType + "\nhost:" + host + "\n";
-        String signedHeaders = "content-type;host";
-        String canonicalRequest = "POST\n/\n\n" + canonicalHeaders + "\n" + signedHeaders + "\n" + sha256Hex(payload);
-        String stringToSign = "TC3-HMAC-SHA256\n" + timestamp + "\n" + date + "/tms/tc3_request\n"
-                + sha256Hex(canonicalRequest);
-        byte[] secretDate = hmacSha256(("TC3" + secretKey).getBytes(StandardCharsets.UTF_8), date);
-        byte[] secretService = hmacSha256(secretDate, "tms");
-        byte[] secretSigning = hmacSha256(secretService, "tc3_request");
-        String signature = toHex(hmacSha256(secretSigning, stringToSign));
-        String authorization = "TC3-HMAC-SHA256 Credential=" + secretId + "/" + date + "/tms/tc3_request, SignedHeaders="
-                + signedHeaders + ", Signature=" + signature;
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.parseMediaType(contentType));
-        headers.set("Host", host);
-        headers.set("X-TC-Action", "TextModeration");
-        headers.set("X-TC-Version", "2020-12-29");
-        headers.set("X-TC-Timestamp", String.valueOf(timestamp));
-        if (region != null && !region.isBlank()) headers.set("X-TC-Region", region);
-        headers.set("Authorization", authorization);
-
-        ResponseEntity<String> resp = restTemplate.exchange("https://" + host, HttpMethod.POST,
-                new HttpEntity<>(payload, headers), String.class);
-        return resp.getBody() == null ? "{}" : resp.getBody();
+    /**
+     * 图片批量审核（数据万象 ImageAudit，POST /image/auditing，同步）。
+     * 支持 http(s) URL；本地 /uploads 文件自动读盘转 Base64 的 Content 提交。
+     * 返回 status: PASS / REVIEW / BLOCK / NOT_CONFIGURED / ERROR + items 明细。
+     */
+    public Map<String, Object> checkImages(List<String> images) {
+        Map<String, Object> result = baseResult();
+        List<Map<String, Object>> items = new ArrayList<>();
+        result.put("items", items);
+        if (images == null || images.isEmpty()) {
+            result.put("status", "PASS");
+            return result;
+        }
+        if (!isConfigured()) {
+            result.put("status", "NOT_CONFIGURED");
+            return result;
+        }
+        COSClient client = null;
+        try {
+            client = buildClient();
+            List<BatchImageAuditingInputObject> inputs = new ArrayList<>();
+            for (int i = 0; i < images.size(); i++) {
+                String src = images.get(i);
+                if (src == null || src.isBlank()) continue;
+                BatchImageAuditingInputObject input = new BatchImageAuditingInputObject();
+                input.setDataId("img-" + i);
+                String localBase64 = localImageBase64(src);
+                if (localBase64 != null) {
+                    input.setContent(localBase64);
+                } else {
+                    input.setUrl(absoluteUrl(src));
+                }
+                inputs.add(input);
+            }
+            if (inputs.isEmpty()) {
+                result.put("status", "PASS");
+                return result;
+            }
+            BatchImageAuditingRequest request = new BatchImageAuditingRequest();
+            request.setBucketName(bucket);
+            request.setInputList(inputs);
+            if (notBlank(bizType)) {
+                Conf conf = new Conf();
+                conf.setBizType(bizType);
+                request.setConf(conf);
+            }
+            BatchImageAuditingResponse response = client.batchImageAuditing(request);
+            List<BatchImageJobDetail> details = response == null ? null : response.getJobList();
+            if (details == null || details.isEmpty()) {
+                result.put("status", "ERROR");
+                result.put("message", "数据万象图片审核无返回");
+                return result;
+            }
+            boolean block = false, review = false, error = false;
+            for (BatchImageJobDetail d : details) {
+                String st = verdict(d.getResult());
+                if ("BLOCK".equals(st)) block = true;
+                else if ("REVIEW".equals(st)) review = true;
+                else if ("ERROR".equals(st)) error = true;
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("dataId", d.getDataId());
+                item.put("status", st);
+                item.put("label", d.getLabel() == null ? "" : d.getLabel());
+                item.put("subLabel", d.getSubLabel() == null ? "" : d.getSubLabel());
+                item.put("score", parseScore(d.getScore()));
+                items.add(item);
+            }
+            result.put("status", block ? "BLOCK" : review ? "REVIEW" : error ? "ERROR" : "PASS");
+            result.put("requestId", response.getRequestId() == null ? "" : response.getRequestId());
+            result.put("api", "ci.image.auditing");
+            return result;
+        } catch (Exception e) {
+            result.put("status", "ERROR");
+            result.put("message", e.getMessage() == null ? "数据万象图片审核调用失败" : e.getMessage());
+            return result;
+        } finally {
+            if (client != null) client.shutdown();
+        }
     }
 
-    private static byte[] hmacSha256(byte[] key, String message) throws Exception {
-        Mac mac = Mac.getInstance("HmacSHA256");
-        mac.init(new SecretKeySpec(key, "HmacSHA256"));
-        return mac.doFinal(message.getBytes(StandardCharsets.UTF_8));
+    private Map<String, Object> baseResult() {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("provider", providerLabel());
+        result.put("configured", isConfigured());
+        return result;
     }
 
-    private static String sha256Hex(String value) throws Exception {
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        return toHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
+    private String verdict(String result) {
+        if (result == null || result.isBlank()) return "ERROR";
+        switch (result.trim()) {
+            case "0": return "PASS";
+            case "1": return "BLOCK";
+            case "2": return "REVIEW";
+            default: return "ERROR";
+        }
     }
 
-    private static String toHex(byte[] value) {
-        StringBuilder out = new StringBuilder();
-        for (byte b : value) out.append(String.format("%02x", b));
-        return out.toString();
+    private double maxScore(AuditingJobsDetail d) {
+        double max = 0;
+        for (Object info : new Object[]{d.getPornInfo(), d.getTerroristInfo(), d.getPoliticsInfo(), d.getAdsInfo(), d.getAbuseInfo(), d.getIllegalInfo()}) {
+            if (info == null) continue;
+            try {
+                java.lang.reflect.Method m = info.getClass().getMethod("getScore");
+                Object v = m.invoke(info);
+                max = Math.max(max, parseScore(v == null ? null : String.valueOf(v)));
+            } catch (Exception ignored) { }
+        }
+        return max;
+    }
+
+    private double parseScore(String value) {
+        try { return Double.parseDouble(value == null ? "0" : value); } catch (Exception e) { return 0; }
+    }
+
+    private String localImageBase64(String src) {
+        try {
+            if (src.startsWith("data:image/")) {
+                int comma = src.indexOf(',');
+                if (comma > 0) return src.substring(comma + 1);
+            }
+            String rel = null;
+            if (src.startsWith("/uploads/")) rel = src.substring("/uploads/".length());
+            else if (src.startsWith("uploads/")) rel = src.substring("uploads/".length());
+            if (rel == null) return null;
+            Path file = Paths.get(uploadDir, rel).toAbsolutePath().normalize();
+            if (!Files.isRegularFile(file)) return null;
+            byte[] bytes = Files.readAllBytes(file);
+            return Base64.getEncoder().encodeToString(bytes);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String absoluteUrl(String src) {
+        if (src.startsWith("http://") || src.startsWith("https://")) return src;
+        String base = publicBaseUrl == null ? "" : publicBaseUrl.replaceAll("/+$", "");
+        return base + (src.startsWith("/") ? src : "/" + src);
+    }
+
+    private boolean notBlank(String value) {
+        return value != null && !value.isBlank();
     }
 }

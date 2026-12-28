@@ -38,7 +38,7 @@ public class MetaController {
     @Value("${app.wechat.subscribe.audit-template:}")
     private String auditTemplate;
 
-    @Value("${app.content-moderation.provider:tencent}")
+    @Value("${app.content-moderation.provider:tencent_ci}")
     private String contentModerationProvider;
 
     @Value("${app.content-moderation.enabled:false}")
@@ -49,6 +49,9 @@ public class MetaController {
 
     @Value("${app.content-moderation.tencent.secret-key:}")
     private String contentModerationSecretKey;
+
+    @Value("${app.content-moderation.tencent.bucket:}")
+    private String contentModerationBucket;
 
     @GetMapping("/interests")
     public ApiResponse<List<Map<String, Object>>> interests() {
@@ -89,7 +92,9 @@ public class MetaController {
         map.put("contentModerationProvider", contentModerationProvider);
         map.put("contentModerationConfigured", contentModerationEnabled
                 && contentModerationSecretId != null && !contentModerationSecretId.isBlank()
-                && contentModerationSecretKey != null && !contentModerationSecretKey.isBlank());
+                && contentModerationSecretKey != null && !contentModerationSecretKey.isBlank()
+                && contentModerationBucket != null && !contentModerationBucket.isBlank());
+        map.put("contentModerationCapabilities", List.of("text", "image"));
         map.put("apiVersion", "1.0.0");
         return ApiResponse.ok(map);
     }

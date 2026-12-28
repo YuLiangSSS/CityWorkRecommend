@@ -61,8 +61,13 @@ public class PostService {
         List<String> hits = dfaFilter.match(content);
         Map<String, Object> moderation = contentModerationService.checkText(content);
         String moderationStatus = String.valueOf(moderation.getOrDefault("status", "NOT_CONFIGURED"));
-        boolean moderationHold = "REVIEW".equals(moderationStatus) || "BLOCK".equals(moderationStatus)
+        boolean textModerationHold = "REVIEW".equals(moderationStatus) || "BLOCK".equals(moderationStatus)
                 || "ERROR".equals(moderationStatus);
+        Map<String, Object> imageModeration = contentModerationService.checkImages(images);
+        String imageModerationStatus = String.valueOf(imageModeration.getOrDefault("status", "NOT_CONFIGURED"));
+        boolean imageModerationHold = "REVIEW".equals(imageModerationStatus) || "BLOCK".equals(imageModerationStatus)
+                || "ERROR".equals(imageModerationStatus);
+        boolean moderationHold = textModerationHold || imageModerationHold;
         Post post = new Post();
         post.setUserId(userId);
         post.setRouteId(longVal(body.get("routeId")));
@@ -73,9 +78,11 @@ public class PostService {
         if (!hits.isEmpty()) {
             post.setAuditReason("命中敏感词：" + String.join("、", hits));
         } else if (moderationHold) {
-            post.setAuditReason("腾讯云内容审核 " + moderationStatus
+            String textReason = textModerationHold ? ("文本 " + moderationStatus
                     + (moderation.get("label") == null ? "" : "：" + moderation.get("label"))
-                    + (moderation.get("score") == null ? "" : "（" + moderation.get("score") + "分）"));
+                    + (moderation.get("score") == null ? "" : "（" + moderation.get("score") + "分）")) : "";
+            String imageReason = imageModerationHold ? ("图片 " + imageModerationStatus) : "";
+            post.setAuditReason("腾讯云数据万象内容审核 " + String.join("；", Arrays.asList(textReason, imageReason)));
         }
         post.setLikeCount(0);
         post.setCommentCount(0);
@@ -87,6 +94,8 @@ public class PostService {
         result.put("auditMessage", "PUBLISHED".equals(post.getStatus()) ? "发布成功" : "内容已转人工审核");
         result.put("moderationStatus", moderationStatus);
         result.put("moderation", moderation);
+        result.put("imageModerationStatus", imageModerationStatus);
+        result.put("imageModeration", imageModeration);
         return result;
     }
 

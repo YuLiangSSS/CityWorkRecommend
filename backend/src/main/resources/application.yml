@@ -60,12 +60,13 @@ app:
   demo-mode: true
   content-moderation:
     enabled: ${CONTENT_MODERATION_ENABLED:false}
-    provider: ${CONTENT_MODERATION_PROVIDER:tencent}
+    provider: ${CONTENT_MODERATION_PROVIDER:tencent_ci}
     tencent:
       secret-id: ${TENCENT_CONTENT_MODERATION_SECRET_ID:}
       secret-key: ${TENCENT_CONTENT_MODERATION_SECRET_KEY:}
       region: ${TENCENT_CONTENT_MODERATION_REGION:ap-guangzhou}
-      endpoint: ${TENCENT_CONTENT_MODERATION_ENDPOINT:tms.tencentcloudapi.com}
+      bucket: ${TENCENT_CONTENT_MODERATION_BUCKET:}
+      biz-type: ${TENCENT_CONTENT_MODERATION_BIZ_TYPE:}
   wechat:
     appid: ${WECHAT_APPID:wxf8b6762727ba7160}
     secret: ${WECHAT_SECRET:}
