@@ -76,3 +76,9 @@
 - 举报受理后 `ReportService.create()` 立即对目标内容重跑本模块的 `checkText` + `checkImages`，并以 DFA 兜底。
 - 自动审核 `BLOCK` → 自动处置并办结（`report.status=AUTO_RESOLVED`），不进后台人工队列；其余结果（PASS/REVIEW/ERROR/NOT_CONFIGURED）→ `PENDING` 进入管理端「举报工单」人工复核。
 - 详情见 `docs/testing/第十一轮-用户举报拉黑与自动复核记录.md`。
+
+## 内容审核自动通过（2026-12-28 第十五轮）
+
+- `PostService.create()`：自动内容审核 `PASS` → 直接 `POST.status=PUBLISHED`（已通过，`auditReason=自动内容审核通过`），管理员无需逐条点通过；`BLOCK` → 直接 `REJECTED`（`auditReason=自动内容审核未通过：…`）；`REVIEW`/`ERROR` → `PENDING` 转「待人工复核」。
+- 管理端「内容审核」默认看「已通过」页签，原「待审核」改名「待人工复核」，只在自动审核未判定时进入。
+- 详见 `docs/testing/第十五轮-内容审核自动通过记录.md`。

@@ -13,14 +13,14 @@ const posts = ref([])
 const total = ref(0)
 const page = ref(1)
 const size = ref(10)
-const activeStatus = ref('PENDING')
+const activeStatus = ref('PUBLISHED')
 const keyword = ref('')
 const viewOpen = ref(false)
 const selectedPost = ref(null)
 
 const statusTabs = [
   { value: '', label: '全部' },
-  { value: 'PENDING', label: '待审核' },
+  { value: 'PENDING', label: '待人工复核' },
   { value: 'PUBLISHED', label: '已通过' },
   { value: 'REJECTED', label: '已驳回' },
   { value: 'OFFLINE', label: '已下架' }
@@ -103,14 +103,14 @@ onMounted(loadPosts)
 
 <template>
   <div class="admin-review">
-    <AdminPageHeader eyebrow="Content moderation" title="内容审核" description="让真实的城市记录被看见，也让社区保持友善与秩序。">
+    <AdminPageHeader eyebrow="Content moderation" title="内容审核" description="自动内容审核通过即直接进入「已通过」；管理员只需复核自动审核未判定（疑似/异常）的例外内容。">
       <button class="admin-review-refresh" @click="loadPosts"><RefreshRight /> 刷新队列</button>
     </AdminPageHeader>
 
     <section class="review-summary">
       <div><span class="review-summary__dot is-wait"></span><div><strong>{{ total }}</strong><small>当前列表工单</small></div></div>
-      <div><span class="review-summary__dot is-live"></span><div><strong>DFA 初筛</strong><small>敏感词自动命中转待审</small></div></div>
-      <div><span class="review-summary__dot is-done"></span><div><strong>24h</strong><small>平均处理时长</small></div></div>
+      <div><span class="review-summary__dot is-live"></span><div><strong>自动通过</strong><small>自动内容审核通过 → 直接进已通过</small></div></div>
+      <div><span class="review-summary__dot is-done"></span><div><strong>仅例外</strong><small>自动审核未判定才需人工复核</small></div></div>
       <p>审核动作会记录操作人、时间与原因，可在「权限与审计」中追溯。</p>
     </section>
 
@@ -138,6 +138,7 @@ onMounted(loadPosts)
               <div class="post-cell__content">
                 <p>{{ row.content }}</p>
                 <span>#{{ row.topic || '无话题' }} · {{ formatDate(row.createdAt, true) }}</span>
+                <span v-if="row.auditReason" class="post-cell__audit">{{ row.auditReason }}</span>
               </div>
             </div>
           </template>
@@ -398,6 +399,12 @@ onMounted(loadPosts)
 .post-cell__content span {
   color: #677168;
   font-size: 12px;
+}
+
+.post-cell__content .post-cell__audit {
+  display: block;
+  margin-top: 2px;
+  color: #8f682c;
 }
 
 .review-user {

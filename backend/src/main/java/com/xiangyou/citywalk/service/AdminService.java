@@ -655,6 +655,7 @@ public class AdminService {
         m.put("topic", post.getTopic());
         m.put("status", post.getStatus());
         m.put("auditReason", post.getAuditReason());
+        m.put("autoReviewed", post.getAuditReason() != null && post.getAuditReason().contains("自动内容审核"));
         m.put("likeCount", post.getLikeCount());
         m.put("commentCount", post.getCommentCount());
         m.put("createdAt", post.getCreatedAt());

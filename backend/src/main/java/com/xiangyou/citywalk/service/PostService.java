@@ -66,12 +66,13 @@ public class PostService {
         List<String> hits = dfaFilter.match(content);
         Map<String, Object> moderation = contentModerationService.checkText(content);
         String moderationStatus = String.valueOf(moderation.getOrDefault("status", "NOT_CONFIGURED"));
-        boolean textModerationHold = "REVIEW".equals(moderationStatus) || "BLOCK".equals(moderationStatus)
-                || "ERROR".equals(moderationStatus);
         Map<String, Object> imageModeration = contentModerationService.checkImages(images);
         String imageModerationStatus = String.valueOf(imageModeration.getOrDefault("status", "NOT_CONFIGURED"));
-        boolean imageModerationHold = "REVIEW".equals(imageModerationStatus) || "BLOCK".equals(imageModerationStatus)
-                || "ERROR".equals(imageModerationStatus);
+        boolean textModerationBlock = "BLOCK".equals(moderationStatus) || !hits.isEmpty();
+        boolean imageModerationBlock = "BLOCK".equals(imageModerationStatus);
+        boolean autoRejected = textModerationBlock || imageModerationBlock;
+        boolean textModerationHold = "REVIEW".equals(moderationStatus) || "ERROR".equals(moderationStatus);
+        boolean imageModerationHold = "REVIEW".equals(imageModerationStatus) || "ERROR".equals(imageModerationStatus);
         boolean moderationHold = textModerationHold || imageModerationHold;
         Post post = new Post();
         post.setUserId(userId);
@@ -79,15 +80,20 @@ public class PostService {
         post.setContent(content.trim());
         post.setImages(writeImages(images.stream().limit(9).collect(Collectors.toList())));
         post.setTopic(normalizeTopic(str(body.get("topic"))));
-        post.setStatus(hits.isEmpty() && !moderationHold ? "PUBLISHED" : "PENDING");
-        if (!hits.isEmpty()) {
-            post.setAuditReason("命中敏感词：" + String.join("、", hits));
+        if (autoRejected) {
+            post.setStatus("REJECTED");
+            post.setAuditReason("自动内容审核未通过：" + (hits.isEmpty() ? moderationStatus : "命中敏感词：" + String.join("、", hits)));
         } else if (moderationHold) {
+            post.setStatus("PENDING");
             String textReason = textModerationHold ? ("文本 " + moderationStatus
                     + (moderation.get("label") == null ? "" : "：" + moderation.get("label"))
                     + (moderation.get("score") == null ? "" : "（" + moderation.get("score") + "分）")) : "";
             String imageReason = imageModerationHold ? ("图片 " + imageModerationStatus) : "";
             post.setAuditReason("腾讯云数据万象内容审核 " + String.join("；", Arrays.asList(textReason, imageReason)));
+        } else {
+            // 自动内容审核 pass：直接成为「已通过」，管理员无需逐条点通过。
+            post.setStatus("PUBLISHED");
+            post.setAuditReason("自动内容审核通过");
         }
         post.setLikeCount(0);
         post.setCommentCount(0);
@@ -96,7 +102,7 @@ public class PostService {
         postMapper.insert(post);
         Map<String, Object> result = view(post, userId, true);
         result.put("auditStatus", post.getStatus());
-        result.put("auditMessage", "PUBLISHED".equals(post.getStatus()) ? "发布成功" : "内容已转人工审核");
+        result.put("auditMessage", "PUBLISHED".equals(post.getStatus()) ? "发布成功（自动内容审核通过）" : ("REJECTED".equals(post.getStatus()) ? "自动内容审核未通过" : "内容已转人工审核"));
         result.put("moderationStatus", moderationStatus);
         result.put("moderation", moderation);
         result.put("imageModerationStatus", imageModerationStatus);
