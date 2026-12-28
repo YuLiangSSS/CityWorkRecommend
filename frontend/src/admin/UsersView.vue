@@ -239,7 +239,7 @@ onMounted(loadUsers)
   border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -295,7 +295,7 @@ onMounted(loadUsers)
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-filter-card :deep(.el-select) {
@@ -305,7 +305,7 @@ onMounted(loadUsers)
 .admin-filter-card :deep(.el-select__wrapper) {
   min-height: 41px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-table-card {
@@ -332,19 +332,19 @@ onMounted(loadUsers)
 
 .admin-table-head small {
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .admin-table-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .admin-table-card :deep(.el-table th.el-table__cell) {
   padding: 12px 0;
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -371,12 +371,12 @@ onMounted(loadUsers)
 
 .user-cell strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .user-cell span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .role-chip {
@@ -384,7 +384,7 @@ onMounted(loadUsers)
   border-radius: 6px;
   background: #eef2ee;
   color: #5f7d6a;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -416,7 +416,7 @@ onMounted(loadUsers)
   border-radius: 119px;
   background: #edf4ed;
   color: #5b876a;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .status-chip.is-banned {
@@ -442,7 +442,7 @@ onMounted(loadUsers)
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -484,17 +484,17 @@ onMounted(loadUsers)
 
 .credit-dialog__user strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .credit-dialog__user span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .credit-dialog .field-label {
   margin-top: 16px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .credit-dialog__after {
@@ -503,7 +503,7 @@ onMounted(loadUsers)
   border-radius: 10px;
   background: #f1f5ef;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .credit-dialog__after strong {
@@ -536,7 +536,7 @@ onMounted(loadUsers)
 
 .user-drawer__head span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .user-drawer__grid {
@@ -556,13 +556,13 @@ onMounted(loadUsers)
 
 .user-drawer__grid span {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .user-drawer__grid strong {
   margin-top: 2px;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .user-drawer__note {
@@ -571,7 +571,7 @@ onMounted(loadUsers)
   border-radius: 10px;
   background: #f5f1e7;
   color: #a39a8d;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -588,7 +588,7 @@ onMounted(loadUsers)
     width: auto;
   }
   .admin-table-card :deep(.el-table) {
-    font-size: 13px;
+    font-size: 15px;
   }
 }
 </style>

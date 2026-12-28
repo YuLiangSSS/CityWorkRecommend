@@ -151,7 +151,7 @@ onMounted(loadPosts)
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="互动" width="90">
+        <el-table-column label="互动" width="120">
           <template #default="{ row }">
             <span class="review-engagement">{{ row.likeCount }} 赞 · {{ row.commentCount }} 评</span>
           </template>
@@ -217,7 +217,7 @@ onMounted(loadPosts)
   border-radius: 10px;
   background: #fffdf7;
   color: var(--forest);
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -274,13 +274,13 @@ onMounted(loadPosts)
 
 .review-summary small {
   color: rgba(247, 243, 232, 0.7);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .review-summary > p {
   margin-left: auto;
   color: rgba(247, 243, 232, 0.55);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .review-card {
@@ -310,7 +310,7 @@ onMounted(loadPosts)
   border-radius: 7px;
   background: transparent;
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -342,18 +342,18 @@ onMounted(loadPosts)
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .review-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .review-card :deep(.el-table th.el-table__cell) {
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .post-cell {
@@ -380,7 +380,7 @@ onMounted(loadPosts)
   place-items: center;
   background: #f2eee4;
   color: #b9b1a5;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .post-cell__content {
@@ -391,14 +391,14 @@ onMounted(loadPosts)
   display: -webkit-box;
   overflow: hidden;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 15px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .post-cell__content span {
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .post-cell__content .post-cell__audit {
@@ -416,16 +416,16 @@ onMounted(loadPosts)
 .review-user__avatar {
   width: 28px;
   height: 28px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .review-user span {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .review-engagement {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .audit-status {
@@ -433,7 +433,7 @@ onMounted(loadPosts)
   border-radius: 119px;
   background: #f2eee4;
   color: #6b7469;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -466,7 +466,7 @@ onMounted(loadPosts)
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -511,12 +511,12 @@ onMounted(loadPosts)
 
 .review-drawer__author strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .review-drawer__author span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .review-drawer__content {
@@ -546,7 +546,7 @@ onMounted(loadPosts)
   padding-top: 14px;
   border-top: 1px dashed #e5dfd1;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .review-drawer__buttons {
@@ -562,7 +562,7 @@ onMounted(loadPosts)
   border: 0;
   border-radius: 10px;
   color: white;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 

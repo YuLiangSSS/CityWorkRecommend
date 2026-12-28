@@ -420,7 +420,7 @@ onMounted(() => {
   border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -462,7 +462,7 @@ onMounted(() => {
 
 .route-stats span {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .route-stats strong {
@@ -475,7 +475,7 @@ onMounted(() => {
 
 .route-stats small {
   color: #7a7365;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .route-stats__tip {
@@ -484,7 +484,7 @@ onMounted(() => {
   gap: 6px;
   margin-left: auto;
   color: #8c9c90;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .route-stats__tip svg {
@@ -531,7 +531,7 @@ onMounted(() => {
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .route-filter :deep(.el-select) {
@@ -541,18 +541,18 @@ onMounted(() => {
 .route-filter :deep(.el-select__wrapper) {
   min-height: 41px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table th.el-table__cell) {
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .route-cell {
@@ -583,7 +583,7 @@ onMounted(() => {
 .route-cell strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -591,7 +591,7 @@ onMounted(() => {
 .route-cell span {
   overflow: hidden;
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -601,7 +601,7 @@ onMounted(() => {
   border-radius: 119px;
   background: #eaf3ec;
   color: #527a5f;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .publish-status.is-offline {
@@ -622,7 +622,7 @@ onMounted(() => {
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -651,7 +651,7 @@ onMounted(() => {
   display: block;
   margin-bottom: 14px;
   color: #8f682c;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -668,7 +668,7 @@ onMounted(() => {
 
 .route-form__grid .field-label {
   margin-bottom: 5px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .route-form__grid :deep(.el-input__wrapper),
@@ -676,7 +676,7 @@ onMounted(() => {
 .route-form__grid :deep(.el-textarea__inner),
 .route-form__grid :deep(.el-input-number) {
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .cover-options {
@@ -720,7 +720,7 @@ onMounted(() => {
   border-radius: 6px;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -762,7 +762,7 @@ onMounted(() => {
 
 .spot-editor__fields :deep(.el-input__wrapper) {
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .spot-editor__remove {
@@ -790,7 +790,7 @@ onMounted(() => {
 .route-form__hint {
   margin-top: 8px;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 @media (max-width: 900px) {

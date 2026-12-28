@@ -208,7 +208,7 @@ function useAccount(account) {
 
 .admin-login-brand small {
   color: rgba(247, 243, 232, 0.55);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.18em;
 }
 
@@ -263,7 +263,7 @@ function useAccount(account) {
 
 .admin-login-metrics span {
   color: rgba(247, 243, 232, 0.55);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-login-visual__panel {
@@ -285,7 +285,7 @@ function useAccount(account) {
 
 .mini-chart span {
   color: rgba(247, 243, 232, 0.55);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 
@@ -318,12 +318,12 @@ function useAccount(account) {
 }
 
 .mini-spark strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .mini-spark span {
   color: rgba(247, 243, 232, 0.5);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .mini-spark i {
@@ -343,7 +343,7 @@ function useAccount(account) {
   display: flex;
   justify-content: space-between;
   color: rgba(247, 243, 232, 0.55);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.18em;
 }
 
@@ -366,7 +366,7 @@ function useAccount(account) {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -386,7 +386,7 @@ function useAccount(account) {
 
 .admin-login-merchant-link {
   color: var(--terracotta);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .admin-login-form__head {
@@ -395,7 +395,7 @@ function useAccount(account) {
 
 .admin-login-form__label {
   color: #8f682c;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.2em;
 }
@@ -423,7 +423,7 @@ function useAccount(account) {
   margin-top: 15px;
   margin-bottom: 6px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .admin-input {
@@ -464,14 +464,14 @@ function useAccount(account) {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
 .admin-login-options {
   margin-top: 10px;
   color: #6f7a70;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-login-submit {
@@ -514,7 +514,7 @@ function useAccount(account) {
   align-items: center;
   gap: 10px;
   color: #6f7a70;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .demo-accounts__head i {
@@ -546,7 +546,7 @@ function useAccount(account) {
   border-radius: 4px;
   background: #e8eee8;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-align: center;
@@ -561,24 +561,24 @@ function useAccount(account) {
 
 .demo-accounts > button strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .demo-accounts > button small {
   color: #6f7a70;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .demo-accounts__fill {
   color: #7c857b;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .admin-login-copyright {
   margin-top: 26px;
   color: #8a8173;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 

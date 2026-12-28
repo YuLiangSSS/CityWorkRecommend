@@ -255,7 +255,7 @@ async function logout() {
 
 .admin-brand small {
   color: rgba(247, 243, 232, 0.55);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 
@@ -282,7 +282,7 @@ async function logout() {
   border: 1px solid rgba(201, 167, 93, 0.22);
   border-radius: 7px;
   color: #c8a971;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.12em;
   white-space: nowrap;
 }
@@ -306,7 +306,7 @@ async function logout() {
   display: block;
   padding: 0 12px 8px;
   color: rgba(247, 243, 232, 0.62);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.15em;
   white-space: nowrap;
 }
@@ -366,7 +366,7 @@ async function logout() {
   align-items: center;
   gap: 5px;
   color: rgba(247, 243, 232, 0.5);
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -381,7 +381,7 @@ async function logout() {
 .admin-sidebar__version {
   margin-top: 17px;
   color: rgba(247, 243, 232, 0.52);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.1em;
   white-space: nowrap;
 }
@@ -465,7 +465,7 @@ async function logout() {
   align-items: center;
   gap: 8px;
   color: #5f6b63;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .admin-breadcrumb i {
@@ -480,13 +480,13 @@ async function logout() {
 
 .admin-topbar__date {
   color: #6f7a70;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-role {
   padding: 4px 10px;
   border-radius: 99px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: 0.03em;
 }
@@ -533,12 +533,12 @@ async function logout() {
 
 .admin-user strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .admin-user small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .admin-topbar__logout {
@@ -574,7 +574,7 @@ async function logout() {
   justify-content: space-between;
   padding: 0 32px 22px;
   color: #77806f;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.04em;
 }
 

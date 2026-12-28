@@ -156,7 +156,7 @@ onMounted(loadData)
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="优惠内容" width="210">
+        <el-table-column label="优惠内容" width="260">
           <template #default="{ row }"><span class="discount-text">{{ row.discount }}</span></template>
         </el-table-column>
         <el-table-column label="使用门槛" width="105">
@@ -168,7 +168,7 @@ onMounted(loadData)
         <el-table-column label="核销率" width="95">
           <template #default="{ row }">{{ row.claimed ? Math.round((row.used / row.claimed) * 100) : 0 }}%</template>
         </el-table-column>
-        <el-table-column prop="expireAt" label="有效期至" width="175" />
+        <el-table-column prop="expireAt" label="有效期至" width="200" />
         <el-table-column label="状态" width="90">
           <template #default="{ row }"><span class="coupon-status" :class="{ 'is-ended': row.status !== 'ACTIVE' }">{{ row.status === 'ACTIVE' ? '生效中' : '已结束' }}</span></template>
         </el-table-column>
@@ -217,7 +217,7 @@ onMounted(loadData)
   border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -292,14 +292,14 @@ onMounted(loadData)
 
 .coupon-summary small {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .coupon-summary > p {
   max-width: 456px;
   margin-left: auto;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -325,18 +325,18 @@ onMounted(loadData)
 .coupon-toolbar :deep(.el-select__wrapper) {
   min-height: 41px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table th.el-table__cell) {
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .coupon-cell {
@@ -366,12 +366,12 @@ onMounted(loadData)
 
 .coupon-cell strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .coupon-cell span {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .discount-text {
@@ -386,7 +386,7 @@ onMounted(loadData)
   border-radius: 119px;
   background: #eaf3ec;
   color: #527a5f;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .coupon-status.is-ended {
@@ -407,7 +407,7 @@ onMounted(loadData)
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -438,14 +438,14 @@ onMounted(loadData)
 
 .coupon-form__grid .field-label {
   margin-bottom: 5px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .coupon-form__grid :deep(.el-input__wrapper),
 .coupon-form__grid :deep(.el-select__wrapper),
 .coupon-form__grid :deep(.el-input-number) {
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .coupon-form__note {
@@ -457,7 +457,7 @@ onMounted(loadData)
   border-radius: 8px;
   background: #faf6eb;
   color: #9b793d;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .coupon-form__note svg {

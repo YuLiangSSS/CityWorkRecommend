@@ -30,7 +30,7 @@ defineProps({
 
 .admin-page-header__eyebrow {
   color: #8f682c;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.17em;
   text-transform: uppercase;

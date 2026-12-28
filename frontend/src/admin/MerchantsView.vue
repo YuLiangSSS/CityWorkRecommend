@@ -143,7 +143,7 @@ onMounted(loadMerchants)
           </template>
         </el-table-column>
         <el-table-column prop="address" label="地址" min-width="210" show-overflow-tooltip />
-        <el-table-column label="联系人" width="110">
+      <el-table-column label="联系人" width="150">
           <template #default="{ row }">{{ row.contact }}<br /><small class="merchant-phone">{{ row.phone }}</small></template>
         </el-table-column>
         <el-table-column label="坐标" width="140">
@@ -202,7 +202,7 @@ onMounted(loadMerchants)
   border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -283,14 +283,14 @@ onMounted(loadMerchants)
 
 .merchant-summary small {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .merchant-summary > p {
   max-width: 456px;
   margin-left: auto;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -332,18 +332,18 @@ onMounted(loadMerchants)
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table th.el-table__cell) {
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .merchant-cell {
@@ -372,23 +372,23 @@ onMounted(loadMerchants)
 
 .merchant-cell strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .merchant-cell span {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .merchant-phone {
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .merchant-coord {
   color: #5f6b63;
   font-family: monospace;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .merchant-status {
@@ -396,7 +396,7 @@ onMounted(loadMerchants)
   border-radius: 119px;
   background: #eaf3ec;
   color: #527a5f;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .merchant-status.is-paused {
@@ -417,7 +417,7 @@ onMounted(loadMerchants)
   gap: 2px;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -448,19 +448,19 @@ onMounted(loadMerchants)
 
 .merchant-form__grid .field-label {
   margin-bottom: 5px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .merchant-form__grid :deep(.el-input__wrapper),
 .merchant-form__grid :deep(.el-select__wrapper) {
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .merchant-form__note {
   margin-top: 16px;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 

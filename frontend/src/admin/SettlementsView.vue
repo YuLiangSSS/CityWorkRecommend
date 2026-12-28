@@ -141,7 +141,7 @@ onMounted(loadData)
         <el-table-column label="状态" width="90">
           <template #default="{ row }"><span class="settle-status" :class="{ 'is-settled': row.status === 'SETTLED' }">{{ row.status === 'SETTLED' ? '已结算' : '待结算' }}</span></template>
         </el-table-column>
-        <el-table-column label="生成时间" width="130">
+        <el-table-column label="生成时间" width="160">
           <template #default="{ row }">{{ formatDate(row.createdAt, true) }}</template>
         </el-table-column>
         <el-table-column label="操作" width="105" fixed="right">
@@ -187,7 +187,7 @@ onMounted(loadData)
   border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -260,14 +260,14 @@ onMounted(loadData)
 
 .settle-stat small {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .settle-stats > p {
   max-width: 520px;
   margin-left: auto;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -293,18 +293,18 @@ onMounted(loadData)
 .settle-toolbar :deep(.el-select__wrapper) {
   min-height: 41px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table th.el-table__cell) {
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .payable {
@@ -319,7 +319,7 @@ onMounted(loadData)
   border-radius: 119px;
   background: #f7eedb;
   color: #a27c36;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .settle-status.is-settled {
@@ -332,13 +332,13 @@ onMounted(loadData)
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .pay-done {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .settle-pagination {
@@ -351,7 +351,7 @@ onMounted(loadData)
 .settle-form .field-label {
   margin-top: 16px;
   margin-bottom: 6px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .settle-date-range {
@@ -367,7 +367,7 @@ onMounted(loadData)
 
 .settle-date-range > span {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .settle-form__note {
@@ -376,7 +376,7 @@ onMounted(loadData)
   border-radius: 8px;
   background: #faf6eb;
   color: #9b793d;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 

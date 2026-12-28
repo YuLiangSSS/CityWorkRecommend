@@ -23,14 +23,14 @@ const sum = computed(() => Object.values(weights).reduce((total, value) => total
 const previewOption = computed(() => ({
   tooltip: { trigger: 'axis' },
   grid: { left: 30, right: 15, top: 20, bottom: 25 },
-  xAxis: { type: 'category', data: weightItems.map((item) => item.short), axisTick: { show: false }, axisLine: { lineStyle: { color: '#e5dfd1' } }, axisLabel: { color: '#7d877f', fontSize: 12 } },
-  yAxis: { type: 'value', max: 100, splitLine: { lineStyle: { color: '#f3efe6' } }, axisLabel: { color: '#7d877f', fontSize: 12 } },
+  xAxis: { type: 'category', data: weightItems.map((item) => item.short), axisTick: { show: false }, axisLine: { lineStyle: { color: '#e5dfd1' } }, axisLabel: { color: '#7d877f', fontSize: 14 } },
+  yAxis: { type: 'value', max: 100, splitLine: { lineStyle: { color: '#f3efe6' } }, axisLabel: { color: '#7d877f', fontSize: 14 } },
   series: [
     {
       type: 'bar',
       barWidth: 26,
       data: weightItems.map((item) => ({ value: weights[item.key], itemStyle: { color: item.color, borderRadius: [5, 5, 0, 0] } })),
-      label: { show: true, position: 'top', color: '#7d877f', fontSize: 12, formatter: '{c}%' }
+      label: { show: true, position: 'top', color: '#7d877f', fontSize: 14, formatter: '{c}%' }
     }
   ]
 }))
@@ -177,7 +177,7 @@ onMounted(loadConfigs)
   border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -214,17 +214,17 @@ onMounted(loadConfigs)
 }
 
 .algo-note strong {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .algo-note span {
   color: rgba(247, 243, 232, 0.7);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .algo-note em {
   color: #9bc2a7;
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
 }
 
@@ -260,7 +260,7 @@ onMounted(loadConfigs)
 
 .algo-panel__eyebrow {
   color: #8f682c;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -287,7 +287,7 @@ onMounted(loadConfigs)
   border-radius: 5px;
   background: transparent;
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -324,7 +324,7 @@ onMounted(loadConfigs)
 
 .weight-item__head strong {
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -338,7 +338,7 @@ onMounted(loadConfigs)
 .weight-item > p {
   margin: 6px 0 0 16px;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -368,13 +368,13 @@ onMounted(loadConfigs)
   align-items: center;
   justify-content: space-between;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .algo-advanced__head small {
   color: #857d6e;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.13em;
 }
 
@@ -386,7 +386,7 @@ onMounted(loadConfigs)
 }
 
 .algo-advanced .field-label {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .algo-aside {
@@ -413,7 +413,7 @@ onMounted(loadConfigs)
   border-radius: 8px;
   background: #faf7ef;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -426,7 +426,7 @@ onMounted(loadConfigs)
   align-items: center;
   gap: 6px;
   color: var(--forest);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -438,7 +438,7 @@ onMounted(loadConfigs)
 .algo-info > p {
   margin-top: 10px;
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
 }
 
@@ -457,12 +457,12 @@ onMounted(loadConfigs)
 .algo-info__list span {
   color: #677168;
   font-family: monospace;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .algo-info__list strong {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -482,7 +482,7 @@ onMounted(loadConfigs)
 
 .algo-warn p {
   color: #957842;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
 }
 

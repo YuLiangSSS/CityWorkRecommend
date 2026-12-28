@@ -161,7 +161,7 @@ onMounted(loadLogs)
   border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -207,19 +207,19 @@ onMounted(loadLogs)
 }
 
 .role-intro strong {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .role-intro p {
   margin-top: 2px;
   color: rgba(247, 243, 232, 0.7);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
 .role-intro > span {
   color: rgba(247, 243, 232, 0.52);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 
@@ -275,14 +275,14 @@ onMounted(loadLogs)
 
 .role-card__count {
   color: #7a7365;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .role-card__label {
   display: block;
   margin-top: 16px;
   color: var(--role-color);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -299,7 +299,7 @@ onMounted(loadLogs)
   min-height: 58px;
   margin-top: 5px;
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
 }
 
@@ -318,7 +318,7 @@ onMounted(loadLogs)
   border-radius: 5px;
   background: #f7f4eb;
   color: #7c877f;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .role-card__permissions svg {
@@ -360,7 +360,7 @@ onMounted(loadLogs)
 .matrix-card__head span,
 .audit-head span {
   color: var(--forest-deep);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -368,7 +368,7 @@ onMounted(loadLogs)
 .audit-head small {
   margin-top: 2px;
   color: #857d6e;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.1em;
 }
 
@@ -382,7 +382,7 @@ onMounted(loadLogs)
   align-items: center;
   gap: 4px;
   color: #5f6b63 !important;
-  font-size: 12px !important;
+  font-size: 14px !important;
   font-weight: 400 !important;
 }
 
@@ -404,13 +404,13 @@ onMounted(loadLogs)
 .permission-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .permission-table th {
   padding: 12px 20px;
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   text-align: center;
   background: #faf8f1;
@@ -461,7 +461,7 @@ onMounted(loadLogs)
   align-items: center;
   gap: 5px;
   color: var(--terracotta);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -499,13 +499,13 @@ onMounted(loadLogs)
 
 .role-note__item strong {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .role-note__item p {
   margin-top: 2px;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -517,19 +517,19 @@ onMounted(loadLogs)
   border-radius: 8px;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 .audit-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .audit-card :deep(.el-table th.el-table__cell) {
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .audit-operator {
@@ -547,7 +547,7 @@ onMounted(loadLogs)
   background: var(--forest-soft);
   color: var(--forest);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .audit-operator div {
@@ -557,12 +557,12 @@ onMounted(loadLogs)
 
 .audit-operator strong {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .audit-operator small {
   color: #677168;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .audit-pagination {

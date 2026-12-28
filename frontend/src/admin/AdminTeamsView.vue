@@ -114,7 +114,7 @@ onMounted(loadTeams)
         <el-table-column label="人数" width="75">
           <template #default="{ row }">{{ row.currentMembers }}/{{ row.maxMembers }}</template>
         </el-table-column>
-        <el-table-column label="集合时间" width="135">
+        <el-table-column label="集合时间" width="160">
           <template #default="{ row }">{{ formatDate(row.startTime, true) }}</template>
         </el-table-column>
         <el-table-column label="状态" width="90">
@@ -179,7 +179,7 @@ onMounted(loadTeams)
   border-radius: 10px;
   background: #fffdf7;
   color: var(--forest);
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -243,14 +243,14 @@ onMounted(loadTeams)
 
 .team-summary small {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .team-summary > p {
   max-width: 504px;
   margin-left: auto;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -292,7 +292,7 @@ onMounted(loadTeams)
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .team-filter :deep(.el-select) {
@@ -302,7 +302,7 @@ onMounted(loadTeams)
 .team-filter :deep(.el-select__wrapper) {
   min-height: 41px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .team-btn {
@@ -312,7 +312,7 @@ onMounted(loadTeams)
   border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -336,12 +336,12 @@ onMounted(loadTeams)
 .admin-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .admin-card :deep(.el-table th.el-table__cell) {
   color: #5a685e;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .team-cell {
@@ -372,7 +372,7 @@ onMounted(loadTeams)
 .team-cell strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -380,7 +380,7 @@ onMounted(loadTeams)
 .team-cell span {
   overflow: hidden;
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -390,7 +390,7 @@ onMounted(loadTeams)
   border-radius: 119px;
   background: #eaf3ec;
   color: #527a5f;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .team-status.is-finished {
@@ -411,7 +411,7 @@ onMounted(loadTeams)
 .risk-level {
   padding: 2px 8px;
   border-radius: 119px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .risk-level.is-normal {
@@ -437,7 +437,7 @@ onMounted(loadTeams)
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -474,17 +474,17 @@ onMounted(loadTeams)
 
 .intervene-dialog__team strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .intervene-dialog__team small {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .intervene-dialog .field-label {
   margin-top: 16px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .intervene-dialog__warning {
@@ -493,7 +493,7 @@ onMounted(loadTeams)
   border-radius: 7px;
   background: #f8e3dd;
   color: #9a5640;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 

@@ -58,7 +58,7 @@ const trendOption = computed(() => ({
     trigger: 'axis',
     backgroundColor: 'rgba(255,253,247,.97)',
     borderColor: '#e5dfd1',
-    textStyle: { color: '#21322b', fontSize: 13 }
+    textStyle: { color: '#21322b', fontSize: 15 }
   },
   legend: {
     top: 0,
@@ -66,7 +66,7 @@ const trendOption = computed(() => ({
     itemWidth: 10,
     itemHeight: 10,
     icon: 'circle',
-    textStyle: { color: '#7d877f', fontSize: 12 }
+    textStyle: { color: '#7d877f', fontSize: 14 }
   },
   grid: { left: 46, right: 20, top: 42, bottom: 32 },
   xAxis: {
@@ -75,18 +75,18 @@ const trendOption = computed(() => ({
     data: trend.value.map((item) => item.date),
     axisLine: { lineStyle: { color: '#e5dfd1' } },
     axisTick: { show: false },
-    axisLabel: { color: '#7d877f', fontSize: 12, interval: days.value === 30 ? 4 : 0 }
+    axisLabel: { color: '#7d877f', fontSize: 14, interval: days.value === 30 ? 4 : 0 }
   },
   yAxis: [
     {
       type: 'value',
       splitLine: { lineStyle: { color: '#f0ece2' } },
-      axisLabel: { color: '#7d877f', fontSize: 12 }
+      axisLabel: { color: '#7d877f', fontSize: 14 }
     },
     {
       type: 'value',
       splitLine: { show: false },
-      axisLabel: { color: '#7d877f', fontSize: 12 }
+      axisLabel: { color: '#7d877f', fontSize: 14 }
     }
   ],
   series: [
@@ -141,7 +141,7 @@ const heatmapMax = computed(() => Math.max(2, ...heatmap.value.map((item) => Num
 const heatmapOption = computed(() => ({
   tooltip: {
     formatter: (params) =>
-      `<strong>${params.data.name}</strong><br/><span style="color:#7d877f;font-size:10px">${params.data.route || ''}</span><br/>${params.data.count > 0 ? `打卡热度：${params.data.count} 次` : '尚未打卡'}`
+      `<strong>${params.data.name}</strong><br/><span style="color:#7d877f;font-size: 12px">${params.data.route || ''}</span><br/>${params.data.count > 0 ? `打卡热度：${params.data.count} 次` : '尚未打卡'}`
   },
   grid: { left: 22, right: 22, top: 24, bottom: 20 },
   xAxis: {
@@ -171,7 +171,7 @@ const heatmapOption = computed(() => ({
     calculable: false,
     itemWidth: 6,
     itemHeight: 55,
-    textStyle: { color: '#7d877f', fontSize: 10 },
+    textStyle: { color: '#7d877f', fontSize: 12 },
     inRange: { color: ['#dce9df', '#7fa58f', '#E66A3C'] }
   },
   series: [
@@ -205,7 +205,7 @@ const heatmapOption = computed(() => ({
         show: true,
         formatter: '{b}',
         color: '#8b968e',
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: 600
       }
     }
@@ -233,7 +233,7 @@ const funnelOption = computed(() => ({
         position: 'inside',
         formatter: '{b}',
         color: '#fff',
-        fontSize: 12
+        fontSize: 14
       },
       itemStyle: { borderWidth: 0, borderRadius: 4 },
       color: ['#1F4E3D', '#4C7564', '#789987', '#C0A36A', '#E66A3C'],
@@ -248,14 +248,14 @@ const recommendOption = computed(() => ({
   xAxis: {
     type: 'value',
     splitLine: { lineStyle: { color: '#f1ede4' } },
-    axisLabel: { color: '#7d877f', fontSize: 12 }
+    axisLabel: { color: '#7d877f', fontSize: 14 }
   },
   yAxis: {
     type: 'category',
     data: recommend.value.map((item) => item.name),
     axisLine: { show: false },
     axisTick: { show: false },
-    axisLabel: { color: '#7d877f', fontSize: 12 }
+    axisLabel: { color: '#7d877f', fontSize: 14 }
   },
   series: [
     {
@@ -269,7 +269,7 @@ const recommendOption = computed(() => ({
         show: true,
         position: 'right',
         color: '#7d877f',
-        fontSize: 11,
+        fontSize: 13,
         formatter: (params) => `${recommend.value[params.dataIndex]?.conversion || 0}%`
       }
     }
@@ -400,7 +400,7 @@ onMounted(loadDashboard)
   border-radius: 10px;
   background: #fffdf7;
   color: var(--forest);
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -429,13 +429,13 @@ onMounted(loadDashboard)
 }
 
 .summary-grid :deep(.stat-card__label) {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .summary-grid :deep(.stat-card__delta),
 .summary-grid :deep(.stat-card__caption),
 .summary-grid :deep(.stat-card__value small) {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .summary-grid :deep(.stat-card__icon) {
@@ -486,7 +486,7 @@ onMounted(loadDashboard)
 
 .panel__eyebrow {
   color: #8f682c;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -502,7 +502,7 @@ onMounted(loadDashboard)
 
 .panel__hint {
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -524,7 +524,7 @@ onMounted(loadDashboard)
   border-radius: 6px;
   background: transparent;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -539,7 +539,7 @@ onMounted(loadDashboard)
   justify-content: space-between;
   margin-top: 6px;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .recommend-foot span {
@@ -571,7 +571,7 @@ onMounted(loadDashboard)
 
 .rate-item__head span {
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .rate-item__head strong {
@@ -599,7 +599,7 @@ onMounted(loadDashboard)
   display: block;
   margin-top: 5px;
   color: #677168;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .rate-meta {
@@ -621,7 +621,7 @@ onMounted(loadDashboard)
 
 .rate-meta span {
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .rate-meta strong {
@@ -633,7 +633,7 @@ onMounted(loadDashboard)
 
 .rate-meta small {
   color: #677168;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .rate-meta small.is-warn {
@@ -680,18 +680,18 @@ onMounted(loadDashboard)
 
 .ops-list strong {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .ops-list small {
   margin-top: 1px;
   color: #5f6b63;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .ops-list em {
   color: #8a998e;
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
 }
 
@@ -716,13 +716,13 @@ onMounted(loadDashboard)
 
 .ops-callout strong {
   color: var(--forest);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .ops-callout p {
   margin-top: 2px;
   color: #89968b;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -759,7 +759,7 @@ onMounted(loadDashboard)
     font-size: 27px;
   }
   .summary-grid :deep(.stat-card__label) {
-    font-size: 13px;
+    font-size: 15px;
   }
   .summary-grid :deep(.stat-card__icon) {
     width: 32px;
