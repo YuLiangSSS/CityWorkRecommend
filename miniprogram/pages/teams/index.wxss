@@ -202,7 +202,7 @@
 }
 
 .teams-page .fab {
-  bottom: calc(140rpx + env(safe-area-inset-bottom));
+  bottom: calc(env(safe-area-inset-bottom) - 44rpx);
 }
 
 .list-head {
