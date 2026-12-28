@@ -29,6 +29,7 @@ public class UserService {
     private final AuthService authService;
     private final CreditService creditService;
     private final SmsService smsService;
+    private final UserBlockService userBlockService;
 
     private static final Pattern PHONE = Pattern.compile("^1[3-9]\\d{9}$");
     private static final Pattern ID_CARD = Pattern.compile("^\\d{17}[\\dXx]$");
@@ -123,6 +124,10 @@ public class UserService {
     }
 
     public Map<String, Object> otherProfile(Long id) {
+        return otherProfile(id, null);
+    }
+
+    public Map<String, Object> otherProfile(Long id, Long viewerId) {
         AppUser user = require(id);
         Map<String, Object> view = new HashMap<>();
         view.put("id", user.getId());
@@ -136,6 +141,7 @@ public class UserService {
         view.put("bio", user.getBio());
         view.put("interests", interests(id));
         view.put("stats", stats(id));
+        view.put("blocked", viewerId != null && userBlockService.isBlocked(viewerId, id));
         return view;
     }
 

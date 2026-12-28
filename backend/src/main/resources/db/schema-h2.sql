@@ -177,9 +177,22 @@ CREATE TABLE IF NOT EXISTS report (
     detail VARCHAR(800),
     status VARCHAR(20) DEFAULT 'PENDING',
     result VARCHAR(500),
+    auto_status VARCHAR(20),
+    auto_result VARCHAR(500),
+    auto_at DATETIME,
+    action VARCHAR(40),
+    action_result VARCHAR(500),
     handled_by BIGINT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     handled_at DATETIME
+);
+
+CREATE TABLE IF NOT EXISTS user_block (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    blocker_id BIGINT NOT NULL,
+    blocked_id BIGINT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_user_block UNIQUE (blocker_id, blocked_id)
 );
 
 CREATE TABLE IF NOT EXISTS notification (
@@ -312,3 +325,11 @@ CREATE INDEX IF NOT EXISTS idx_team_route ON team(route_id);
 CREATE INDEX IF NOT EXISTS idx_checkin_user ON checkin(user_id);
 CREATE INDEX IF NOT EXISTS idx_post_status ON post(status);
 CREATE INDEX IF NOT EXISTS idx_notice_user ON notification(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_block_blocker ON user_block(blocker_id);
+
+-- 2026-12-28 举报流程升级：已有 H2 数据文件补列（新库在上面 CREATE TABLE 已包含）
+ALTER TABLE report ADD COLUMN IF NOT EXISTS auto_status VARCHAR(20);
+ALTER TABLE report ADD COLUMN IF NOT EXISTS auto_result VARCHAR(500);
+ALTER TABLE report ADD COLUMN IF NOT EXISTS auto_at DATETIME;
+ALTER TABLE report ADD COLUMN IF NOT EXISTS action VARCHAR(40);
+ALTER TABLE report ADD COLUMN IF NOT EXISTS action_result VARCHAR(500);

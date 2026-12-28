@@ -28,6 +28,7 @@ public class PostService {
     private final DfaFilter dfaFilter;
     private final ContentModerationService contentModerationService;
     private final NotificationService notificationService;
+    private final UserBlockService userBlockService;
     private final SysConfigMapper configMapper;
     private final ObjectMapper objectMapper;
 
@@ -38,6 +39,10 @@ public class PostService {
         if (topic != null && !topic.isBlank()) q.eq(Post::getTopic, normalizeTopic(topic));
         if (routeId != null) q.eq(Post::getRouteId, routeId);
         if (userId != null) q.eq(Post::getUserId, userId);
+        if (viewerId != null) {
+            List<Long> blockedIds = userBlockService.blockedIds(viewerId);
+            if (!blockedIds.isEmpty()) q.notIn(Post::getUserId, blockedIds);
+        }
         Page<Post> p = postMapper.selectPage(new Page<>(page, size), q);
         return PageResult.of(p.getRecords().stream().map(post -> view(post, viewerId, true)).collect(Collectors.toList()),
                 p.getTotal(), page, size);
@@ -104,14 +109,18 @@ public class PostService {
         if (post == null || (!"PUBLISHED".equals(post.getStatus()) && !post.getUserId().equals(viewerId))) {
             throw new BizException(404, "动态不存在");
         }
+        if (viewerId != null && userBlockService.isBlocked(viewerId, post.getUserId())) {
+            throw new BizException(404, "动态不存在");
+        }
         Map<String, Object> view = view(post, viewerId, true);
-        view.put("comments", comments(id, 1, 20).getRecords());
+        view.put("comments", comments(id, viewerId, 1, 20).getRecords());
         return view;
     }
 
     @Transactional
     public Map<String, Object> like(Long userId, Long postId) {
         Post post = requirePublished(postId);
+        if (userBlockService.isBlocked(userId, post.getUserId())) throw new BizException(403, "你已拉黑该作者，无法互动");
         PostLike existing = likeMapper.selectOne(new LambdaQueryWrapper<PostLike>()
                 .eq(PostLike::getPostId, postId).eq(PostLike::getUserId, userId));
         boolean liked;
@@ -136,9 +145,20 @@ public class PostService {
     }
 
     public PageResult<Map<String, Object>> comments(Long postId, int page, int size) {
+        return comments(postId, null, page, size);
+    }
+
+    public PageResult<Map<String, Object>> comments(Long postId, Long viewerId, int page, int size) {
+        LambdaQueryWrapper<PostComment> commentQuery = new LambdaQueryWrapper<PostComment>()
+                .eq(PostComment::getPostId, postId)
+                .eq(PostComment::getStatus, "PUBLISHED")
+                .orderByAsc(PostComment::getCreatedAt);
+        if (viewerId != null) {
+            List<Long> blockedIds = userBlockService.blockedIds(viewerId);
+            if (!blockedIds.isEmpty()) commentQuery.notIn(PostComment::getUserId, blockedIds);
+        }
         Page<PostComment> p = commentMapper.selectPage(new Page<>(page, size),
-                new LambdaQueryWrapper<PostComment>().eq(PostComment::getPostId, postId)
-                        .eq(PostComment::getStatus, "PUBLISHED").orderByAsc(PostComment::getCreatedAt));
+                commentQuery);
         List<Map<String, Object>> records = p.getRecords().stream().map(c -> {
             AppUser u = userMapper.selectById(c.getUserId());
             Map<String, Object> m = new LinkedHashMap<>();
@@ -155,6 +175,7 @@ public class PostService {
     @Transactional
     public Map<String, Object> comment(Long userId, Long postId, String content, Long parentId) {
         Post post = requirePublished(postId);
+        if (userBlockService.isBlocked(userId, post.getUserId())) throw new BizException(403, "你已拉黑该作者，无法评论");
         if (content == null || content.trim().length() < 1) throw new BizException("评论不能为空");
         boolean sensitive = dfaFilter.containsSensitive(content);
         Map<String, Object> moderation = contentModerationService.checkText(content);
@@ -183,6 +204,7 @@ public class PostService {
     @Transactional
     public Map<String, Object> repost(Long userId, Long postId, String comment) {
         Post original = requirePublished(postId);
+        if (userBlockService.isBlocked(userId, original.getUserId())) throw new BizException(403, "你已拉黑该作者，无法转发");
         AppUser originalAuthor = userMapper.selectById(original.getUserId());
         Post repost = new Post();
         repost.setUserId(userId);

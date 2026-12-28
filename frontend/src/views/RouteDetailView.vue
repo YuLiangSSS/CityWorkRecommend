@@ -13,7 +13,8 @@ import {
   ArrowRight,
   Check,
   Calendar,
-  ChatLineRound
+  ChatLineRound,
+  Warning
 } from '@element-plus/icons-vue'
 import SmartImage from '@/components/SmartImage.vue'
 import RouteMap from '@/components/RouteMap.vue'
@@ -41,6 +42,10 @@ const relatedTeams = ref([])
 const posterOpen = ref(false)
 const poster = ref({})
 const favoriteLoading = ref(false)
+const reportOpen = ref(false)
+const reportReason = ref('')
+const reportDetail = ref('')
+const reportReasons = ['虚假信息', '广告营销', '内容违规', '侵犯隐私', '其他']
 
 const routeId = computed(() => route.params.id)
 const navigationUrl = computed(() => {
@@ -138,6 +143,31 @@ async function handleLike(post) {
   const result = await communityApi.like(post.id)
   post.liked = result.liked
   post.likeCount = result.likeCount ?? post.likeCount + (result.liked ? 1 : -1)
+}
+
+async function submitReport() {
+  if (!auth.isLoggedIn) {
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (!reportReason.value) {
+    ElMessage.warning('请选择举报原因')
+    return
+  }
+  try {
+    await communityApi.report({
+      targetType: 'ROUTE',
+      targetId: detail.value.id,
+      reason: reportReason.value,
+      detail: reportDetail.value
+    })
+    reportOpen.value = false
+    reportReason.value = ''
+    reportDetail.value = ''
+    ElMessage.success('举报已提交，平台将先进行自动审核')
+  } catch (err) {
+    ElMessage.error(err.message || '举报提交失败')
+  }
 }
 
 onMounted(loadDetail)
@@ -311,6 +341,7 @@ watch(() => route.params.id, loadDetail)
               <Location /> 一键导航
             </a>
             <button class="action-card__share" @click="openPoster"><Share /> 生成分享海报</button>
+            <button class="action-card__report" @click="reportOpen = true"><Warning /> 举报这条路线</button>
             <div class="action-card__meta">
               <span><Star />{{ formatNumber(detail.favoriteCount) }} 收藏</span>
               <span><ChatLineRound />{{ relatedPosts.length }} 条动态</span>
@@ -349,6 +380,20 @@ watch(() => route.params.id, loadDetail)
 
       <SharePosterDialog v-model="posterOpen" :route="detail" :poster="poster" />
     </template>
+
+    <el-dialog v-model="reportOpen" title="举报这条路线" width="440px">
+      <div class="route-report-dialog">
+        <p>如果这条路线的内容让你觉得不真实或不适，请告诉我们。</p>
+        <div class="route-report-reasons">
+          <button v-for="reason in reportReasons" :key="reason" :class="{ 'is-active': reportReason === reason }" @click="reportReason = reason">{{ reason }}</button>
+        </div>
+        <el-input v-model="reportDetail" type="textarea" :rows="3" maxlength="200" show-word-limit placeholder="补充说明（可选）" />
+      </div>
+      <template #footer>
+        <button class="btn btn--ghost btn--sm" @click="reportOpen = false">取消</button>
+        <button class="btn btn--accent btn--sm" @click="submitReport">提交举报</button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -862,6 +907,56 @@ watch(() => route.params.id, loadDetail)
 
 .action-card__share svg {
   width: 12px;
+}
+
+.action-card__report {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.action-card__report:hover {
+  color: var(--terracotta);
+}
+
+.action-card__report svg {
+  width: 12px;
+}
+
+.route-report-dialog > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.route-report-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 13px 0;
+}
+
+.route-report-reasons button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.route-report-reasons button.is-active {
+  border-color: var(--terracotta);
+  background: var(--terracotta-soft);
+  color: var(--terracotta);
 }
 
 .action-card__meta {

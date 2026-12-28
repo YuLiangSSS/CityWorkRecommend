@@ -29,6 +29,7 @@ public class AdminService {
     private final TeamMemberMapper memberMapper;
     private final CheckinMapper checkinMapper;
     private final PostMapper postMapper;
+    private final PostCommentMapper commentMapper;
     private final ReportMapper reportMapper;
     private final MerchantMapper merchantMapper;
     private final CouponTemplateMapper couponMapper;
@@ -171,7 +172,7 @@ public class AdminService {
     @Transactional
     public void setUserStatus(Long adminId, Long userId, String status) {
         AppUser user = requireUser(userId);
-        if (!List.of("ACTIVE", "BANNED").contains(status)) throw new BizException("状态值不正确");
+        if (!List.of("ACTIVE", "BANNED", "FROZEN", "MUTED").contains(status)) throw new BizException("状态值不正确");
         user.setStatus(status);
         user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
@@ -300,12 +301,24 @@ public class AdminService {
 
     @Transactional
     public void handleReport(Long adminId, Long reportId, String result, Integer creditDelta, String status) {
+        handleReport(adminId, reportId, result, creditDelta, status, null);
+    }
+
+    @Transactional
+    public void handleReport(Long adminId, Long reportId, String result, Integer creditDelta, String status, String action) {
         Report report = reportMapper.selectById(reportId);
         if (report == null) throw new BizException(404, "举报工单不存在");
+        if ("AUTO_RESOLVED".equals(report.getStatus())) {
+            throw new BizException("该举报已由自动审核办结，无需人工复核");
+        }
+        String nextStatus = status == null ? "RESOLVED" : ("HANDLED".equals(status) ? "RESOLVED" : status);
+        if (!List.of("RESOLVED", "CLOSED").contains(nextStatus)) throw new BizException("举报状态不正确");
         report.setResult(result);
-        report.setStatus(status == null ? "RESOLVED" : status);
+        report.setStatus(nextStatus);
         report.setHandledBy(adminId);
         report.setHandledAt(LocalDateTime.now());
+        report.setAction(resolveReportAction(action, result));
+        report.setActionResult(applyReportAction(adminId, report));
         reportMapper.updateById(report);
         Long targetUserId = targetUser(report);
         if (creditDelta != null && creditDelta != 0 && targetUserId != null) {
@@ -313,7 +326,80 @@ public class AdminService {
         }
         notificationService.send(report.getReporterId(), "REPORT", "举报处理结果",
                 "你的举报已处理：" + (result == null ? "感谢反馈" : result));
-        audit(adminId, "REPORT_HANDLE", "REPORT", reportId, result);
+        audit(adminId, "REPORT_HANDLE", "REPORT", reportId, result + "；处置：" + report.getActionResult());
+    }
+
+    private String resolveReportAction(String action, String result) {
+        if (action != null && !action.isBlank()) {
+            String value = action.trim().toUpperCase();
+            if ("FREEZE_USER".equals(value)) return "USER_FROZEN";
+            if ("BAN_USER".equals(value)) return "USER_BANNED";
+            if ("TAKEDOWN".equals(value) || "OFFLINE_CONTENT".equals(value)) return "CONTENT_OFFLINE";
+            return value;
+        }
+        if (result == null) return "NONE";
+        if (result.contains("封禁")) return "USER_BANNED";
+        if (result.contains("冻结")) return "USER_FROZEN";
+        if (result.contains("下架") || result.contains("删除")) return "CONTENT_OFFLINE";
+        if (result.contains("警告")) return "WARNING";
+        return "NONE";
+    }
+
+    private String applyReportAction(Long adminId, Report report) {
+        String action = report.getAction();
+        Long targetUserId = targetUser(report);
+        if ("CONTENT_OFFLINE".equals(action)) {
+            if ("POST".equals(report.getTargetType())) {
+                Post post = postMapper.selectById(report.getTargetId());
+                if (post != null) {
+                    post.setStatus("OFFLINE");
+                    post.setAuditReason("举报人工复核：内容违规，已下架");
+                    postMapper.updateById(post);
+                }
+                return "已下架动态 #" + report.getTargetId();
+            }
+            if ("ROUTE".equals(report.getTargetType())) {
+                Route route = routeMapper.selectById(report.getTargetId());
+                if (route != null) {
+                    route.setStatus("OFFLINE");
+                    route.setUpdatedAt(LocalDateTime.now());
+                    routeMapper.updateById(route);
+                }
+                return "已下架路线 #" + report.getTargetId();
+            }
+            if ("TEAM".equals(report.getTargetType())) {
+                interveneTeam(adminId, report.getTargetId(), "DISSOLVE", "举报复核：违规队伍");
+                return "已解散队伍 #" + report.getTargetId();
+            }
+            if ("COMMENT".equals(report.getTargetType())) {
+                PostComment comment = commentMapper.selectById(report.getTargetId());
+                if (comment != null) {
+                    comment.setStatus("REJECTED");
+                    commentMapper.updateById(comment);
+                }
+                return "已下架评论 #" + report.getTargetId();
+            }
+            throw new BizException("该举报对象不支持内容下架");
+        }
+        if ("USER_FROZEN".equals(action) || "USER_BANNED".equals(action)) {
+            if (targetUserId == null) throw new BizException("找不到被举报用户");
+            AppUser user = userMapper.selectById(targetUserId);
+            if (user == null) throw new BizException(404, "用户不存在");
+            user.setStatus("USER_BANNED".equals(action) ? "BANNED" : "FROZEN");
+            user.setUpdatedAt(LocalDateTime.now());
+            userMapper.updateById(user);
+            notificationService.send(targetUserId, "AUDIT", "账号处置通知",
+                    "USER_BANNED".equals(action) ? "你的账号因举报复核确认违规已被封禁。" : "你的账号因举报复核确认违规已被冻结。");
+            audit(adminId, "REPORT_" + action, "USER", targetUserId, "举报 #" + report.getId());
+            return "USER_BANNED".equals(action) ? "已封禁账号 #" + targetUserId : "已冻结账号 #" + targetUserId;
+        }
+        if ("WARNING".equals(action)) {
+            if (targetUserId != null) {
+                notificationService.send(targetUserId, "AUDIT", "平台警告", "你因被举报收到平台警告，请遵守社区规范。");
+            }
+            return "已警告相关用户";
+        }
+        return "无需处置";
     }
 
     public List<Map<String, Object>> teams(String status) {
@@ -586,10 +672,60 @@ public class AdminService {
         m.put("detail", report.getDetail());
         m.put("status", report.getStatus());
         m.put("result", report.getResult());
+        m.put("autoStatus", report.getAutoStatus());
+        m.put("autoResult", report.getAutoResult());
+        m.put("autoAt", report.getAutoAt());
+        m.put("action", report.getAction());
+        m.put("actionResult", report.getActionResult());
+        m.put("targetName", reportTargetName(report));
+        m.put("targetStatus", reportTargetStatus(report));
         m.put("createdAt", report.getCreatedAt());
         m.put("handledAt", report.getHandledAt());
         m.put("reporter", reporter == null ? null : Map.of("id", reporter.getId(), "nickname", reporter.getNickname()));
         return m;
+    }
+
+    private String reportTargetName(Report report) {
+        if ("POST".equals(report.getTargetType())) {
+            Post p = postMapper.selectById(report.getTargetId());
+            if (p != null && p.getContent() != null) {
+                String text = p.getContent().replace("\n", " ").trim();
+                return "「" + (text.length() > 24 ? text.substring(0, 24) + "…" : text) + "」";
+            }
+        }
+        if ("ROUTE".equals(report.getTargetType())) {
+            Route r = routeMapper.selectById(report.getTargetId());
+            if (r != null) return r.getTitle();
+        }
+        if ("USER".equals(report.getTargetType())) {
+            AppUser u = userMapper.selectById(report.getTargetId());
+            if (u != null) return u.getNickname();
+        }
+        if ("TEAM".equals(report.getTargetType())) {
+            Team t = teamMapper.selectById(report.getTargetId());
+            if (t != null) return t.getTitle();
+        }
+        if ("COMMENT".equals(report.getTargetType())) {
+            PostComment c = commentMapper.selectById(report.getTargetId());
+            if (c != null && c.getContent() != null) return "评论：" + c.getContent();
+        }
+        return report.getTargetType() + " #" + report.getTargetId();
+    }
+
+    private String reportTargetStatus(Report report) {
+        if ("POST".equals(report.getTargetType())) {
+            Post p = postMapper.selectById(report.getTargetId());
+            return p == null ? "DELETED" : p.getStatus();
+        }
+        if ("ROUTE".equals(report.getTargetType())) {
+            Route r = routeMapper.selectById(report.getTargetId());
+            return r == null ? "DELETED" : r.getStatus();
+        }
+        if ("USER".equals(report.getTargetType())) {
+            AppUser u = userMapper.selectById(report.getTargetId());
+            return u == null ? "DELETED" : u.getStatus();
+        }
+        return null;
     }
 
     private Long targetUser(Report report) {
@@ -601,6 +737,14 @@ public class AdminService {
         if ("TEAM".equals(report.getTargetType())) {
             Team t = teamMapper.selectById(report.getTargetId());
             return t == null ? null : t.getLeaderId();
+        }
+        if ("ROUTE".equals(report.getTargetType())) {
+            Route r = routeMapper.selectById(report.getTargetId());
+            return r == null ? null : r.getCreatorId();
+        }
+        if ("COMMENT".equals(report.getTargetType())) {
+            PostComment c = commentMapper.selectById(report.getTargetId());
+            return c == null ? null : c.getUserId();
         }
         return null;
     }

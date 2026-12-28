@@ -70,3 +70,9 @@
   `checkImages(["https://.../assets/post-1.jpg"])` → `status=PASS,items[0].status=PASS,api=ci.image.auditing`。
 - 云上 `POST /api/posts`（文本 + 图）→ `moderationStatus=PASS, imageModerationStatus=PASS, status=PUBLISHED`（7.2s；文本单独 0.88s）。
 - 以上测试动态已从数据库删除，恢复到种子状态（public posts 6）。
+
+## 举报复审（2026-12-28）
+
+- 举报受理后 `ReportService.create()` 立即对目标内容重跑本模块的 `checkText` + `checkImages`，并以 DFA 兜底。
+- 自动审核 `BLOCK` → 自动处置并办结（`report.status=AUTO_RESOLVED`），不进后台人工队列；其余结果（PASS/REVIEW/ERROR/NOT_CONFIGURED）→ `PENDING` 进入管理端「举报工单」人工复核。
+- 详情见 `docs/testing/第十一轮-用户举报拉黑与自动复核记录.md`。

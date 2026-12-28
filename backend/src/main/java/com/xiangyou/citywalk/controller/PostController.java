@@ -45,10 +45,11 @@ public class PostController {
     }
 
     @GetMapping("/posts/{id}/comments")
-    public ApiResponse<PageResult<Map<String, Object>>> comments(@PathVariable Long id,
+    public ApiResponse<PageResult<Map<String, Object>>> comments(@AuthenticationPrincipal LoginUser user,
+                                                                 @PathVariable Long id,
                                                                  @RequestParam(defaultValue = "1") int page,
                                                                  @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.ok(postService.comments(id, page, size));
+        return ApiResponse.ok(postService.comments(id, user == null ? null : user.getId(), page, size));
     }
 
     @PostMapping("/posts/{id}/comments")

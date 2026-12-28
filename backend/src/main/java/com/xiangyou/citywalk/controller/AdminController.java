@@ -133,7 +133,8 @@ public class AdminController {
                                           @RequestBody Map<String, Object> body) {
         Integer delta = body.get("creditDelta") == null ? 0 : Integer.parseInt(String.valueOf(body.get("creditDelta")));
         adminService.handleReport(admin.getId(), id, body.get("result") == null ? null : String.valueOf(body.get("result")),
-                delta, body.get("status") == null ? "RESOLVED" : String.valueOf(body.get("status")));
+                delta, body.get("status") == null ? "RESOLVED" : String.valueOf(body.get("status")),
+                body.get("action") == null ? null : String.valueOf(body.get("action")));
         return ApiResponse.ok();
     }
 

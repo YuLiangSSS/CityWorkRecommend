@@ -120,6 +120,7 @@ onMounted(loadUsers)
       <el-select v-model="filters.status" placeholder="账号状态" clearable @change="search">
         <el-option label="正常" value="ACTIVE" />
         <el-option label="已禁言" value="MUTED" />
+        <el-option label="已冻结" value="FROZEN" />
         <el-option label="已封禁" value="BANNED" />
       </el-select>
       <button class="admin-btn" @click="search">查询</button>

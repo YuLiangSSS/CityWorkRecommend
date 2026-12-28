@@ -177,9 +177,23 @@ CREATE TABLE IF NOT EXISTS report (
     detail VARCHAR(800),
     status VARCHAR(20) DEFAULT 'PENDING',
     result VARCHAR(500),
+    auto_status VARCHAR(20),
+    auto_result VARCHAR(500),
+    auto_at DATETIME,
+    action VARCHAR(40),
+    action_result VARCHAR(500),
     handled_by BIGINT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     handled_at DATETIME
+);
+
+CREATE TABLE IF NOT EXISTS user_block (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    blocker_id BIGINT NOT NULL,
+    blocked_id BIGINT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_user_block UNIQUE (blocker_id, blocked_id),
+    KEY idx_user_block_blocker (blocker_id)
 );
 
 CREATE TABLE IF NOT EXISTS notification (

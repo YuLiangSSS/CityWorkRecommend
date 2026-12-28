@@ -59,7 +59,7 @@ export function statusText(value, type = 'team') {
       FINISHED: '已结束',
       DISSOLVED: '已解散'
     },
-    user: { ACTIVE: '正常', BANNED: '已封禁', MUTED: '已禁言' },
+    user: { ACTIVE: '正常', BANNED: '已封禁', FROZEN: '已冻结', MUTED: '已禁言' },
     audit: { PENDING: '待审核', PUBLISHED: '已通过', REJECTED: '已驳回', OFFLINE: '已下架' },
     coupon: { UNUSED: '待使用', USED: '已使用', EXPIRED: '已过期' },
     settlement: { PENDING: '待结算', SETTLED: '已结算' }
@@ -71,6 +71,7 @@ export function statusTone(value) {
   if (['ACTIVE', 'PUBLISHED', 'RECRUITING', 'UNUSED', 'SETTLED'].includes(value)) return 'success'
   if (['ONGOING', 'PENDING', 'FULL'].includes(value)) return 'warning'
   if (['BANNED', 'REJECTED', 'DISSOLVED', 'OFFLINE', 'EXPIRED'].includes(value)) return 'danger'
+  if (value === 'FROZEN') return 'warning'
   return 'info'
 }
 

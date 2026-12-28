@@ -20,6 +20,11 @@ public class Report {
     private String detail;
     private String status;
     private String result;
+    private String autoStatus;
+    private String autoResult;
+    private LocalDateTime autoAt;
+    private String action;
+    private String actionResult;
     private Long handledBy;
     private LocalDateTime createdAt;
     private LocalDateTime handledAt;

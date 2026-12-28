@@ -7,6 +7,7 @@ import com.xiangyou.citywalk.security.LoginUser;
 import com.xiangyou.citywalk.service.CreditService;
 import com.xiangyou.citywalk.service.SmsService;
 import com.xiangyou.citywalk.service.UserService;
+import com.xiangyou.citywalk.service.UserBlockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +23,7 @@ public class UserController {
     private final UserService userService;
     private final CreditService creditService;
     private final SmsService smsService;
+    private final UserBlockService userBlockService;
 
     @GetMapping("/me")
     public ApiResponse<Map<String, Object>> me(@AuthenticationPrincipal LoginUser user) {
@@ -87,8 +89,28 @@ public class UserController {
     }
 
     @GetMapping("/{id}/profile")
-    public ApiResponse<Map<String, Object>> profile(@PathVariable Long id) {
-        return ApiResponse.ok(userService.otherProfile(id));
+    public ApiResponse<Map<String, Object>> profile(@AuthenticationPrincipal LoginUser viewer, @PathVariable Long id) {
+        return ApiResponse.ok(userService.otherProfile(id, viewer == null ? null : viewer.getId()));
+    }
+
+    @GetMapping("/me/blocks")
+    public ApiResponse<List<Map<String, Object>>> blocks(@AuthenticationPrincipal LoginUser user) {
+        return ApiResponse.ok(userBlockService.list(user.getId()));
+    }
+
+    @PostMapping("/{id}/block")
+    public ApiResponse<Map<String, Object>> block(@AuthenticationPrincipal LoginUser user, @PathVariable Long id) {
+        return ApiResponse.ok(userBlockService.block(user.getId(), id));
+    }
+
+    @DeleteMapping("/{id}/block")
+    public ApiResponse<Map<String, Object>> unblock(@AuthenticationPrincipal LoginUser user, @PathVariable Long id) {
+        return ApiResponse.ok(userBlockService.unblock(user.getId(), id));
+    }
+
+    @GetMapping("/{id}/block-status")
+    public ApiResponse<Map<String, Object>> blockStatus(@AuthenticationPrincipal LoginUser user, @PathVariable Long id) {
+        return ApiResponse.ok(Map.of("blocked", userBlockService.isBlocked(user.getId(), id)));
     }
 
     @PostMapping("/me/delete")

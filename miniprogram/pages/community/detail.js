@@ -1,4 +1,4 @@
-const { get, post } = require('../../utils/request')
+const { get, post, del } = require('../../utils/request')
 const { normalizePost, normalizeComment, pageData } = require('../../utils/adapters')
 const fmt = require('../../utils/format')
 const demo = require('../../utils/demo')
@@ -23,6 +23,8 @@ Page({
     showRepost: false,
     repostComment: '',
     showReport: false,
+    reportTargetType: 'POST',
+    blockedAuthor: false,
     reportReasons: REPORT_REASONS,
     reportReason: '',
     reportDetail: '',
@@ -80,6 +82,16 @@ Page({
       offline,
       errorMessage: offline ? '本地服务未连接，当前展示动态样张' : ''
     })
+    this.loadBlockState()
+  },
+
+  async loadBlockState(authorId) {
+    const id = authorId || (this.data.post && this.data.post.author && this.data.post.author.id)
+    if (!id || !auth.isLoggedIn()) return
+    try {
+      const data = await get(`/users/${id}/block-status`, {}, { silent: true })
+      this.setData({ blockedAuthor: !!(data && data.blocked) })
+    } catch (e) {}
   },
 
   async loadComments(reset) {
@@ -242,7 +254,12 @@ Page({
   },
 
   openReport() {
-    this.setData({ showReport: true, reportReason: '', reportDetail: '' })
+    this.setData({ showReport: true, reportTargetType: 'POST', reportReason: '', reportDetail: '' })
+  },
+
+  openUserReport() {
+    if (!this.data.post || !this.data.post.author) return
+    this.setData({ showReport: true, reportTargetType: 'USER', reportReason: '', reportDetail: '' })
   },
 
   closeReport() {
@@ -266,13 +283,51 @@ Page({
     this.setData({ actionBusy: true })
     try {
       await post('/reports', {
-        targetType: 'POST',
-        targetId: this.data.id,
+        targetType: this.data.reportTargetType || 'POST',
+        targetId: this.data.reportTargetType === 'USER' ? this.data.post.author.id : this.data.id,
         reason: this.data.reportReason,
         detail: this.data.reportDetail.trim()
       }, { loading: '提交举报' })
       this.setData({ showReport: false })
-      wx.showToast({ title: '举报已提交，运营会尽快处理', icon: 'none' })
+      wx.showToast({ title: '举报已提交，平台将先进行自动审核', icon: 'none' })
+    } catch (e) {
+      if (e.code === 401) return
+    } finally {
+      this.setData({ actionBusy: false })
+    }
+  },
+
+  async toggleBlockAuthor() {
+    const authorId = this.data.post && this.data.post.author && this.data.post.author.id
+    if (!authorId || this.data.actionBusy) return
+    if (this.data.blockedAuthor) {
+      this.setData({ actionBusy: true })
+      try {
+        await del(`/users/${authorId}/block`)
+        this.setData({ blockedAuthor: false })
+        wx.showToast({ title: '已取消拉黑该作者', icon: 'none' })
+      } catch (e) {
+        if (e.code === 401) return
+      } finally {
+        this.setData({ actionBusy: false })
+      }
+      return
+    }
+    const confirmed = await new Promise((resolve) => {
+      wx.showModal({
+        title: '拉黑作者',
+        content: '拉黑后，你将不再看到该作者的动态和评论，也无法与其互动。',
+        confirmText: '确认拉黑',
+        success: (res) => resolve(!!res.confirm),
+        fail: () => resolve(false)
+      })
+    })
+    if (!confirmed) return
+    this.setData({ actionBusy: true })
+    try {
+      await post(`/users/${authorId}/block`, {})
+      this.setData({ blockedAuthor: true })
+      wx.showToast({ title: '已拉黑该作者', icon: 'none' })
     } catch (e) {
       if (e.code === 401) return
     } finally {

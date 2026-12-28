@@ -1,29 +1,69 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Warning, Check, RefreshRight, View } from '@element-plus/icons-vue'
 import AdminPageHeader from '@/components/AdminPageHeader.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { adminApi } from '@/api/admin'
-import { formatDate, statusText } from '@/utils/format'
+import { formatDate } from '@/utils/format'
 
 const loading = ref(true)
 const reports = ref([])
 const total = ref(0)
 const page = ref(1)
 const size = ref(10)
-const status = ref('PENDING')
+const activeStatus = ref('PENDING')
 const handleOpen = ref(false)
 const selectedReport = ref(null)
 const submitLoading = ref(false)
-const form = reactive({ result: '警告并删除违规内容', creditDelta: -5, status: 'HANDLED' })
+const form = reactive({ result: '', action: 'CONTENT_OFFLINE', creditDelta: -5, status: 'RESOLVED' })
+const statCounts = reactive({ pending: 0, auto: 0 })
 
-const resultOptions = ['警告并删除违规内容', '仅警告用户', '封禁用户账号', '驳回举报，内容无违规', '转人工进一步核实']
+const statusTabs = [
+  { value: 'PENDING', label: '待人工复核' },
+  { value: 'AUTO_RESOLVED', label: '自动审核办结' },
+  { value: 'RESOLVED', label: '人工复核办结' },
+  { value: 'CLOSED', label: '已驳回' },
+  { value: '', label: '全部' }
+]
+
+const typeMap = { POST: '动态', USER: '用户', ROUTE: '路线', TEAM: '队伍', COMMENT: '评论' }
+const statusMap = { PENDING: '待复核', AUTO_RESOLVED: '自动办结', RESOLVED: '人工办结', CLOSED: '已驳回', HANDLED: '已办结' }
+const autoMap = { BLOCK: '自动审核：违规拦截', REVIEW: '自动审核：疑似违规', PASS: '自动审核：未见明显异常', ERROR: '自动审核：接口异常', NOT_CONFIGURED: '自动审核：未配置（转人工）' }
+
+const actionOptions = computed(() => {
+  const type = selectedReport.value?.targetType
+  const none = { value: 'NONE', label: '无需处置（驳回举报）' }
+  const warn = { value: 'WARNING', label: '仅警告相关用户' }
+  if (type === 'USER') {
+    return [
+      { value: 'USER_FROZEN', label: '冻结账号（限制登录）' },
+      { value: 'USER_BANNED', label: '封禁账号' },
+      warn,
+      none
+    ]
+  }
+  if (type === 'TEAM') {
+    return [{ value: 'TEAM_DISSOLVED', label: '解散违规队伍' }, warn, none]
+  }
+  if (type === 'COMMENT') {
+    return [{ value: 'COMMENT_OFFLINE', label: '下架违规评论' }, warn, none]
+  }
+  return [{ value: 'CONTENT_OFFLINE', label: '下架对应内容' }, warn, none]
+})
+
+function reportStatusText(value) { return statusMap[value] || value || '—' }
+function reportStatusClass(value) {
+  if (value === 'PENDING') return 'is-pending'
+  if (value === 'AUTO_RESOLVED') return 'is-auto'
+  return 'is-handled'
+}
+function autoStatusText(value) { return autoMap[value] || value || '—' }
 
 async function loadReports() {
   loading.value = true
   try {
-    const data = await adminApi.getReports({ status: status.value || undefined, page: page.value, size: size.value })
+    const data = await adminApi.getReports({ status: activeStatus.value || undefined, page: page.value, size: size.value })
     reports.value = data.records || []
     total.value = data.total || 0
   } catch (error) {
@@ -33,11 +73,29 @@ async function loadReports() {
   }
 }
 
+async function loadStats() {
+  try {
+    const [pending, auto] = await Promise.all([
+      adminApi.getReports({ status: 'PENDING', page: 1, size: 1 }),
+      adminApi.getReports({ status: 'AUTO_RESOLVED', page: 1, size: 1 })
+    ])
+    statCounts.pending = pending.total || 0
+    statCounts.auto = auto.total || 0
+  } catch (error) {}
+}
+
+function switchStatus(value) {
+  activeStatus.value = value
+  page.value = 1
+  loadReports()
+}
+
 function openHandle(report) {
   selectedReport.value = report
-  form.result = '警告并删除违规内容'
+  form.result = '经复核，举报属实，内容违规'
+  form.action = report.targetType === 'USER' ? 'USER_FROZEN' : report.targetType === 'TEAM' ? 'TEAM_DISSOLVED' : report.targetType === 'COMMENT' ? 'COMMENT_OFFLINE' : 'CONTENT_OFFLINE'
   form.creditDelta = -5
-  form.status = 'HANDLED'
+  form.status = 'RESOLVED'
   handleOpen.value = true
 }
 
@@ -47,7 +105,7 @@ async function submitHandle() {
     await adminApi.handleReport(selectedReport.value.id, { ...form })
     selectedReport.value.status = form.status
     handleOpen.value = false
-    ElMessage.success('举报工单已处理')
+    ElMessage.success('举报复核已办结')
     loadReports()
   } catch (error) {
     ElMessage.error(error.message || '处理失败')
@@ -56,38 +114,37 @@ async function submitHandle() {
   }
 }
 
-const typeMap = { POST: '动态', USER: '用户', TEAM: '队伍' }
-
-onMounted(loadReports)
+onMounted(() => {
+  loadReports()
+  loadStats()
+})
 </script>
 
 <template>
   <div class="admin-reports">
-    <AdminPageHeader eyebrow="Report tickets" title="举报工单" description="来自社区成员的真实反馈。及时处理，让每一次举报都有回应。">
+    <AdminPageHeader eyebrow="Report tickets" title="举报工单" description="举报先经自动审核：明确违规自动办结，其余进入人工复核并作出处置。">
       <button class="reports-refresh" @click="loadReports"><RefreshRight /> 刷新</button>
     </AdminPageHeader>
 
     <div class="report-stats">
-      <div class="report-stat"><span class="report-stat__icon is-orange"><Warning /></span><div><strong>{{ total }}</strong><small>当前待处理工单</small></div></div>
-      <div class="report-stat"><span class="report-stat__icon is-green"><Check /></span><div><strong>92%</strong><small>近 30 天处理率</small></div></div>
-      <div class="report-stat"><span class="report-stat__icon is-gold"><RefreshRight /></span><div><strong>6.2h</strong><small>平均响应时间</small></div></div>
-      <p>举报人的身份会被严格保密。请基于事实判断，并在处理结果中说明依据。</p>
+      <div class="report-stat"><span class="report-stat__icon is-orange"><Warning /></span><div><strong>{{ total }}</strong><small>当前列表工单</small></div></div>
+      <div class="report-stat"><span class="report-stat__icon is-green"><Check /></span><div><strong>{{ statCounts.auto }}</strong><small>自动审核已办结</small></div></div>
+      <div class="report-stat"><span class="report-stat__icon is-gold"><RefreshRight /></span><div><strong>{{ statCounts.pending }}</strong><small>待人工复核</small></div></div>
+      <p>自动审核判定违规的内容已直接处置；只有待人工复核的工单才需要在这里复核。复核完成后可下架内容、冻结或封禁账号。</p>
     </div>
 
     <div class="reports-toolbar">
       <div class="report-tabs">
-        <button :class="{ 'is-active': status === 'PENDING' }" @click="status = 'PENDING'; page = 1; loadReports()">待处理</button>
-        <button :class="{ 'is-active': status === 'HANDLED' }" @click="status = 'HANDLED'; page = 1; loadReports()">已处理</button>
-        <button :class="{ 'is-active': status === '' }" @click="status = ''; page = 1; loadReports()">全部</button>
+        <button v-for="tab in statusTabs" :key="tab.value" :class="{ 'is-active': activeStatus === tab.value }" @click="switchStatus(tab.value)">{{ tab.label }}</button>
       </div>
       <span>共 {{ total }} 条工单</span>
     </div>
 
     <div v-loading="loading" class="report-list">
-      <article v-for="report in reports" :key="report.id" class="report-card" :class="{ 'is-handled': report.status === 'HANDLED' }">
+      <article v-for="report in reports" :key="report.id" class="report-card" :class="{ 'is-handled': report.status !== 'PENDING' }">
         <div class="report-card__left">
           <span class="report-card__type">{{ typeMap[report.targetType] || report.targetType }}</span>
-          <span class="report-card__status" :class="{ 'is-handled': report.status === 'HANDLED' }">{{ report.status === 'HANDLED' ? '已处理' : '待处理' }}</span>
+          <span class="report-card__status" :class="reportStatusClass(report.status)">{{ reportStatusText(report.status) }}</span>
         </div>
         <div class="report-card__content">
           <div class="report-card__head">
@@ -99,12 +156,17 @@ onMounted(loadReports)
             <span>举报人：{{ report.reporter }}</span>
             <span>{{ formatDate(report.createdAt, true) }}</span>
           </div>
-          <p>{{ report.detail }}</p>
-          <div v-if="report.handleResult" class="report-card__result"><Check />处理结果：{{ report.handleResult }}</div>
+          <p>{{ report.detail || report.reason }}</p>
+          <div v-if="report.autoStatus" class="report-card__auto">
+            <span class="report-card__auto-tag" :class="'is-' + String(report.autoStatus).toLowerCase()">{{ autoStatusText(report.autoStatus) }}</span>
+            <span class="report-card__auto-text">{{ report.autoResult || '—' }}</span>
+          </div>
+          <div v-if="report.actionResult" class="report-card__result"><Check />自动处置：{{ report.actionResult }}</div>
+          <div v-if="report.handleResult && report.status !== 'PENDING'" class="report-card__result"><Check />处理结论：{{ report.handleResult }}</div>
         </div>
         <div class="report-card__actions">
-          <button v-if="report.status !== 'HANDLED'" class="report-action" @click="openHandle(report)"><View /> 处理工单</button>
-          <button v-else class="report-action is-done" disabled><Check /> 已处理</button>
+          <button v-if="report.status === 'PENDING'" class="report-action" @click="openHandle(report)"><View /> 复核处理</button>
+          <button v-else class="report-action is-done" disabled><Check /> {{ reportStatusText(report.status) }}</button>
         </div>
       </article>
       <EmptyState v-if="!reports.length && !loading" title="这里很干净" description="没有符合条件的举报工单。" compact />
@@ -114,15 +176,18 @@ onMounted(loadReports)
       <el-pagination background layout="prev, pager, next" :total="total" :page-size="size" :current-page="page" @current-change="(value) => { page = value; loadReports() }" />
     </div>
 
-    <el-dialog v-model="handleOpen" title="处理举报工单" width="470px">
+    <el-dialog v-model="handleOpen" title="复核举报工单" width="520px">
       <div v-if="selectedReport" class="handle-dialog">
         <div class="handle-dialog__report">
           <span class="report-card__type">{{ typeMap[selectedReport.targetType] }}</span>
-          <div><strong>{{ selectedReport.targetName }}</strong><small>{{ selectedReport.reason }} · {{ selectedReport.reporter }} 举报</small></div>
+          <div><strong>{{ selectedReport.targetName }}</strong><small>{{ selectedReport.reason }} · {{ selectedReport.reporter }} 举报 · 自动审核 {{ autoStatusText(selectedReport.autoStatus) }}</small></div>
         </div>
-        <label class="field-label">处理结果</label>
-        <el-select v-model="form.result" style="width: 100%">
-          <el-option v-for="option in resultOptions" :key="option" :label="option" :value="option" />
+        <div v-if="selectedReport.autoResult" class="handle-dialog__auto">自动审核详情：{{ selectedReport.autoResult }}</div>
+        <label class="field-label">复核结论</label>
+        <el-input v-model="form.result" type="textarea" :rows="2" maxlength="200" placeholder="填写复核结论，将同步给举报人与被处置用户" />
+        <label class="field-label">处置措施</label>
+        <el-select v-model="form.action" style="width: 100%">
+          <el-option v-for="option in actionOptions" :key="option.value" :label="option.label" :value="option.value" />
         </el-select>
         <label class="field-label">信用分扣减</label>
         <div class="handle-dialog__credit">
@@ -131,14 +196,14 @@ onMounted(loadReports)
         </div>
         <label class="field-label">工单状态</label>
         <el-radio-group v-model="form.status">
-          <el-radio label="HANDLED">已处理</el-radio>
-          <el-radio label="CLOSED">已关闭</el-radio>
+          <el-radio label="RESOLVED">复核办结</el-radio>
+          <el-radio label="CLOSED">驳回并关闭</el-radio>
         </el-radio-group>
-        <p class="handle-dialog__note">处理记录会同步到举报人与被举报人站内信，并写入审计日志。</p>
+        <p class="handle-dialog__note">确认后该举报完整结束。选择「下架对应内容」将下架帖子/路线；选择「冻结账号 / 封禁账号」将限制目标账号登录。处理结果同步举报人、被处置用户并写入审计日志。</p>
       </div>
       <template #footer>
         <button class="handle-btn handle-btn--ghost" @click="handleOpen = false">取消</button>
-        <button class="handle-btn" :disabled="submitLoading" @click="submitHandle">{{ submitLoading ? '处理中…' : '确认处理' }}</button>
+        <button class="handle-btn" :disabled="submitLoading" @click="submitHandle">{{ submitLoading ? '处理中…' : '确认复核' }}</button>
       </template>
     </el-dialog>
   </div>
@@ -325,6 +390,46 @@ onMounted(loadReports)
   color: #5a8569;
 }
 
+.report-card__status.is-auto {
+  background: #e7eef5;
+  color: #3e6176;
+}
+
+.report-card__auto {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  color: #5f6b63;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.report-card__auto-tag {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #f2eee4;
+  color: #6b7469;
+  font-weight: 600;
+}
+
+.report-card__auto-tag.is-block {
+  background: #f8e3dd;
+  color: #b04d36;
+}
+
+.report-card__auto-tag.is-review,
+.report-card__auto-tag.is-error {
+  background: #f7eedb;
+  color: #94712f;
+}
+
+.report-card__auto-tag.is-pass {
+  background: #eaf3ec;
+  color: #527a5f;
+}
+
 .report-card__content {
   min-width: 0;
   flex: 1;
@@ -450,6 +555,16 @@ onMounted(loadReports)
 .handle-dialog__report small {
   color: var(--muted);
   font-size: 12px;
+}
+
+.handle-dialog__auto {
+  margin-bottom: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f7f4eb;
+  color: #5f6b63;
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .handle-dialog .field-label {

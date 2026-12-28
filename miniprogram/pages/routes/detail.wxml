@@ -1,4 +1,4 @@
-<page-meta page-style="{{ showPoster ? 'overflow: hidden;' : '' }}"></page-meta>
+<page-meta page-style="{{ (showPoster || showReport) ? 'overflow: hidden;' : '' }}"></page-meta>
 <view class="detail-page page">
   <block wx:if="{{loading}}">
     <view class="detail-cover skeleton"></view>
@@ -146,6 +146,7 @@
         <text class="foot-line"></text>
         <text class="foot-brand">XIANGYOU CITYWALK</text>
         <text class="foot-note">路线内容为本地演示数据</text>
+        <text class="foot-report" bindtap="openReport">举报这条路线</text>
       </view>
     </view>
 
@@ -194,6 +195,27 @@
         <button class="btn btn-light" open-type="share">分享给朋友</button>
         <button class="btn btn-primary" bindtap="savePoster" loading="{{posterSaving}}" disabled="{{posterFallback}}">保存到相册</button>
       </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showReport}}" class="mask" bindtap="closeReport" catchtouchmove="noop">
+    <view class="report-sheet" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">举报这条路线</text>
+        <view class="modal-close" bindtap="closeReport">×</view>
+      </view>
+      <view class="report-tip">选择原因，平台会先进行自动审核；未能判定的将转人工复核。</view>
+      <view class="report-reasons">
+        <view
+          wx:for="{{reportReasons}}"
+          wx:key="*this"
+          class="report-reason {{reportReason === item ? 'selected' : ''}}"
+          data-reason="{{item}}"
+          bindtap="selectReportReason"
+        >{{item}}</view>
+      </view>
+      <textarea class="textarea report-textarea" value="{{reportDetail}}" maxlength="200" bindinput="onReportDetail" placeholder="补充说明（选填）" placeholder-class="placeholder"></textarea>
+      <button class="btn btn-danger btn-block" style="margin-top: 20rpx;" bindtap="submitReport" loading="{{reportBusy}}" disabled="{{reportBusy}}">提交举报</button>
     </view>
   </view>
 </view>

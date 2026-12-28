@@ -37,15 +37,19 @@ function normalizeAdminPost(post) {
 }
 
 function normalizeAdminReport(report) {
-  const targetLabel = { POST: '动态', USER: '用户', TEAM: '队伍' }[report.targetType] || '内容'
-  const status = report.status === 'RESOLVED' || report.status === 'HANDLED' ? 'HANDLED' : report.status
+  const targetLabel = { POST: '动态', USER: '用户', TEAM: '队伍', ROUTE: '路线', COMMENT: '评论' }[report.targetType] || '内容'
+  const status = report.status === 'HANDLED' ? 'RESOLVED' : (report.status || 'PENDING')
   return {
     ...report,
     targetName: report.targetName || `${targetLabel} #${report.targetId}`,
     reporter: report.reporter?.nickname || report.reporter || '匿名用户',
     status,
     backendStatus: report.status,
-    handleResult: report.handleResult || report.result || ''
+    handleResult: report.handleResult || report.result || '',
+    autoStatus: report.autoStatus || '',
+    autoResult: report.autoResult || '',
+    action: report.action || '',
+    actionResult: report.actionResult || ''
   }
 }
 
@@ -312,12 +316,12 @@ export const adminApi = {
     return withFallback(
       async () => {
         const backendStatus = params.status === 'HANDLED' ? 'RESOLVED' : params.status
-        const data = asPage(await request.get('/admin/reports', { ...params, status: backendStatus }))
+        const data = asPage(await request.get('/admin/reports', { params: { ...params, status: backendStatus } }))
         return { ...data, records: (data.records || []).map(normalizeAdminReport) }
       },
       () => {
         let list = adminState().reports.slice()
-        if (params.status) list = list.filter((report) => report.status === params.status)
+        if (params.status) list = list.filter((report) => report.status === params.status || (params.status === 'RESOLVED' && report.status === 'HANDLED'))
         return paginate(list, params.page, params.size)
       }
     )

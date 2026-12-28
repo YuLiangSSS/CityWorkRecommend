@@ -196,5 +196,36 @@ export const usersApi = {
         return { ...clone(state.user), id: Number(id) }
       }
     )
+  },
+
+  async blockUser(id) {
+    return withFallback(
+      () => request.post(`/users/${id}/block`),
+      () => ({ blocked: true, userId: Number(id) })
+    )
+  },
+
+  async unblockUser(id) {
+    return withFallback(
+      () => request.delete(`/users/${id}/block`),
+      () => ({ blocked: false, userId: Number(id) })
+    )
+  },
+
+  async getBlockStatus(id) {
+    return withFallback(
+      async () => {
+        const data = await request.get(`/users/${id}/block-status`)
+        return Boolean(data?.blocked)
+      },
+      () => false
+    )
+  },
+
+  async getBlockedUsers() {
+    return withFallback(
+      () => request.get('/users/me/blocks'),
+      () => []
+    )
   }
 }

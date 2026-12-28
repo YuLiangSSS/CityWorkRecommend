@@ -1,4 +1,4 @@
-const { get, post } = require('../../utils/request')
+const { get, post, del } = require('../../utils/request')
 const { normalizeCredit, normalizeStats, normalizeUser, pageData, pick } = require('../../utils/adapters')
 const fmt = require('../../utils/format')
 const demo = require('../../utils/demo')
@@ -13,6 +13,7 @@ Page({
     favoriteCount: 0,
     couponCount: 0,
     unreadCount: 0,
+    blockedCount: 0,
     membership: { active: false, planName: '未开通', expireText: '' },
     loading: true,
     offline: false,
@@ -58,7 +59,8 @@ Page({
       get('/routes/favorites', { page: 1, size: 1 }, { silent: true }),
       get('/users/me/coupons', { status: 'UNUSED' }, { silent: true }),
       get('/notifications/unread-count', {}, { silent: true }),
-      get('/users/me/membership', {}, { silent: true })
+      get('/users/me/membership', {}, { silent: true }),
+      get('/users/me/blocks', {}, { silent: true })
     ]
     const results = await Promise.all(tasks.map((task) => task.then((data) => ({ ok: true, data })).catch((error) => ({ ok: false, error }))))
     const userData = results[0].ok ? results[0].data : null
@@ -107,6 +109,8 @@ Page({
     }
     if (!results[0].ok || !results[1].ok || !results[2].ok) offline = true
     if (!membership) membership = { active: false, planName: '未开通', expireText: '' }
+    const blocksData = results[8].ok ? results[8].data : []
+    const blockedCount = Array.isArray(blocksData) ? blocksData.length : Number((blocksData && blocksData.total) || 0)
     if (!user.interests || !user.interests.length) user.interests = interests
     user.interestNames = interests
     const percent = Math.max(0, Math.min(100, Math.round((credit.score - 80) / 40 * 100)))
@@ -118,6 +122,7 @@ Page({
       favoriteCount,
       couponCount,
       unreadCount,
+      blockedCount,
       membership,
       offline,
       loading: false,
@@ -172,6 +177,36 @@ Page({
 
   openSettings() {
     this.setData({ showSettings: true })
+  },
+
+  async openBlockedList() {
+    try {
+      const data = await get('/users/me/blocks', {}, { silent: true })
+      const list = Array.isArray(data) ? data : (data && data.records) || []
+      if (!list.length) {
+        wx.showToast({ title: '黑名单是空的', icon: 'none' })
+        return
+      }
+      wx.showActionSheet({
+        itemList: list.map((item) => item.nickname || `用户 ${item.id}`),
+        success: (res) => {
+          const user = list[res.tapIndex]
+          if (!user) return
+          wx.showModal({
+            title: '解除拉黑',
+            content: `确定将「${user.nickname}」移出黑名单？`,
+            success: async (confirm) => {
+              if (!confirm.confirm) return
+              try {
+                await del(`/users/${user.id}/block`)
+                this.setData({ blockedCount: Math.max(0, this.data.blockedCount - 1) })
+                wx.showToast({ title: '已解除拉黑', icon: 'none' })
+              } catch (e) {}
+            }
+          })
+        }
+      })
+    } catch (e) {}
   },
 
   closeSettings() {

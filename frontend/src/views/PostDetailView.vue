@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   ArrowLeft,
   ChatDotRound,
@@ -10,13 +10,15 @@ import {
   Promotion,
   Star,
   Upload,
-  Warning
+  Warning,
+  CircleClose
 } from '@element-plus/icons-vue'
 import SmartImage from '@/components/SmartImage.vue'
 import PostCard from '@/components/PostCard.vue'
 import PageLoader from '@/components/PageLoader.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { communityApi } from '@/api/community'
+import { usersApi } from '@/api/users'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate, formatNumber, relativeTime } from '@/utils/format'
 
@@ -34,9 +36,11 @@ const commentLoading = ref(false)
 const repostOpen = ref(false)
 const repostComment = ref('')
 const reportOpen = ref(false)
+const reportTargetType = ref('POST')
 const reportReason = ref('')
 const reportDetail = ref('')
 const actionLoading = ref(false)
+const blockedAuthor = ref(false)
 
 const reportReasons = ['广告营销', '不实信息', '言语骚扰', '侵犯隐私', '违法违规', '其他']
 
@@ -52,6 +56,9 @@ async function loadPost() {
       communityApi.list({ page: 1, size: 4 })
     ])
     post.value = postData
+    if (auth.isLoggedIn && postData.userId && Number(postData.userId) !== Number(auth.currentUser?.id)) {
+      blockedAuthor.value = await usersApi.getBlockStatus(postData.userId).catch(() => false)
+    }
     comments.value = commentData.records || commentData || []
     related.value = (relatedData.records || []).filter((item) => Number(item.id) !== Number(post.value.id)).slice(0, 3)
   } catch (err) {
@@ -124,17 +131,47 @@ async function submitReport() {
   }
   try {
     await communityApi.report({
-      targetType: 'POST',
-      targetId: post.value.id,
+      targetType: reportTargetType.value,
+      targetId: reportTargetType.value === 'USER' ? post.value.userId : post.value.id,
       reason: reportReason.value,
       detail: reportDetail.value
     })
     reportOpen.value = false
     reportReason.value = ''
     reportDetail.value = ''
-    ElMessage.success('举报已提交，我们会在 24 小时内处理')
+    ElMessage.success('举报已提交，平台将先进行自动审核')
   } catch (err) {
     ElMessage.error(err.message || '举报提交失败')
+  }
+}
+
+function openReport(targetType = 'POST') {
+  reportTargetType.value = targetType
+  reportReason.value = ''
+  reportDetail.value = ''
+  reportOpen.value = true
+}
+
+async function toggleBlockAuthor() {
+  if (!requireLogin()) return
+  if (!post.value?.userId) return
+  try {
+    if (blockedAuthor.value) {
+      await usersApi.unblockUser(post.value.userId)
+      blockedAuthor.value = false
+      ElMessage.success('已取消拉黑该作者')
+    } else {
+      await ElMessageBox.confirm('拉黑后，你将不再看到该作者的动态和评论，也无法与其互动。确定拉黑吗？', '拉黑作者', {
+        confirmButtonText: '确认拉黑',
+        cancelButtonText: '取消',
+        type: 'warning'
+      })
+      await usersApi.blockUser(post.value.userId)
+      blockedAuthor.value = true
+      ElMessage.success('已拉黑该作者')
+    }
+  } catch (err) {
+    if (err !== 'cancel' && err !== 'close') ElMessage.error(err.message || '操作失败')
   }
 }
 
@@ -174,7 +211,9 @@ onMounted(loadPost)
                 <button class="post-article__more"><MoreFilled /></button>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item @click="reportOpen = true"><Warning /> 举报</el-dropdown-item>
+                    <el-dropdown-item @click="openReport('POST')"><Warning /> 举报这篇动态</el-dropdown-item>
+                    <el-dropdown-item @click="openReport('USER')"><Warning /> 举报作者</el-dropdown-item>
+                    <el-dropdown-item divided @click="toggleBlockAuthor"><CircleClose /> {{ blockedAuthor ? '取消拉黑作者' : '拉黑作者' }}</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
@@ -207,7 +246,7 @@ onMounted(loadPost)
               </button>
               <a href="#comments"><ChatDotRound /><span>{{ formatNumber(post.commentCount) }}</span></a>
               <button @click="repostOpen = true"><Upload /><span>{{ formatNumber(post.repostCount) }}</span></button>
-              <button class="post-article__report" @click="reportOpen = true"><Warning /> 举报</button>
+              <button class="post-article__report" @click="openReport('POST')"><Warning /> 举报</button>
             </footer>
           </article>
 
@@ -258,6 +297,10 @@ onMounted(loadPost)
               <span><strong>{{ post.level || 'Lv.3' }}</strong>等级</span>
             </div>
             <button class="btn btn--soft btn--sm btn--block">关注 TA</button>
+            <div class="author-card__safety">
+              <button @click="openReport('USER')">举报该用户</button>
+              <button @click="toggleBlockAuthor">{{ blockedAuthor ? '取消拉黑' : '拉黑该用户' }}</button>
+            </div>
           </div>
 
           <div v-if="related.length" class="related-posts">
@@ -287,7 +330,7 @@ onMounted(loadPost)
       </template>
     </el-dialog>
 
-    <el-dialog v-model="reportOpen" title="举报这条动态" width="440px">
+    <el-dialog v-model="reportOpen" :title="reportTargetType === 'USER' ? '举报这位用户' : '举报这条动态'" width="440px">
       <div class="report-dialog">
         <p class="report-dialog__intro">如果这条内容让社区变得不那么友善，请告诉我们发生了什么。</p>
         <div class="report-reasons">
@@ -769,6 +812,26 @@ onMounted(loadPost)
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 500;
+}
+
+.author-card__safety {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.author-card__safety button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.author-card__safety button:hover {
+  color: var(--terracotta);
 }
 
 .related-posts {

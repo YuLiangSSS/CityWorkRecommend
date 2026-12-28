@@ -4,6 +4,8 @@ const fmt = require('../../utils/format')
 const demo = require('../../utils/demo')
 const auth = require('../../utils/auth')
 
+const REPORT_REASONS = ['色情低俗', '辱骂攻击', '虚假信息', '广告营销', '侵犯隐私', '其他']
+
 Page({
   data: {
     id: '',
@@ -25,7 +27,12 @@ Page({
     showPoster: false,
     posterFallback: false,
     posterSaving: false,
-    posterData: {}
+    posterData: {},
+    showReport: false,
+    reportReasons: REPORT_REASONS,
+    reportReason: '',
+    reportDetail: '',
+    reportBusy: false
   },
 
   onLoad(options) {
@@ -431,6 +438,45 @@ Page({
         this.setData({ posterSaving: false, posterFallback: true })
       }
     })
+  },
+
+  openReport() {
+    this.setData({ showReport: true, reportReason: '', reportDetail: '' })
+  },
+
+  closeReport() {
+    this.setData({ showReport: false })
+  },
+
+  selectReportReason(e) {
+    this.setData({ reportReason: e.currentTarget.dataset.reason })
+  },
+
+  onReportDetail(e) {
+    this.setData({ reportDetail: e.detail.value })
+  },
+
+  async submitReport() {
+    if (!this.data.reportReason) {
+      wx.showToast({ title: '请选择举报原因', icon: 'none' })
+      return
+    }
+    if (this.data.reportBusy) return
+    this.setData({ reportBusy: true })
+    try {
+      await post('/reports', {
+        targetType: 'ROUTE',
+        targetId: this.data.id,
+        reason: this.data.reportReason,
+        detail: this.data.reportDetail.trim()
+      }, { loading: '提交举报' })
+      this.setData({ showReport: false })
+      wx.showToast({ title: '举报已提交，平台将先进行自动审核', icon: 'none' })
+    } catch (e) {
+      if (e.code === 401) return
+    } finally {
+      this.setData({ reportBusy: false })
+    }
   },
 
   retry() {
