@@ -1,0 +1,104 @@
+<view class="my-teams-page page">
+  <view class="teams-hero my-teams-hero">
+    <view class="hero-arch"></view>
+    <view class="hero-label">MY TEAMS / 2026</view>
+    <view class="teams-title display">我的队伍，<br/><text>一起走过。</text></view>
+    <view class="teams-desc">你创建过、参加过的每一支队伍，都在这里。</view>
+    <view class="my-hero-stats">
+      <view class="my-hero-stat"><text class="my-hero-num display">{{total}}</text><text class="my-hero-label">全部队伍</text></view>
+      <view class="my-hero-stat"><text class="my-hero-num display">{{createdCount}}</text><text class="my-hero-label">我创建的</text></view>
+      <view class="my-hero-stat"><text class="my-hero-num display">{{joinedCount}}</text><text class="my-hero-label">我参加的</text></view>
+    </view>
+  </view>
+
+  <view class="my-filter-panel">
+    <view class="my-tabs">
+      <view
+        wx:for="{{filters}}"
+        wx:key="value"
+        class="my-tab {{filter === item.value ? 'active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="selectFilter"
+      >{{item.label}}</view>
+    </view>
+    <text class="my-lobby-link" bindtap="goLobby">去组队大厅 →</text>
+  </view>
+
+  <view class="page-body my-teams-body">
+    <view wx:if="{{offline}}" class="offline-banner">
+      <text>本地服务未连接，暂时无法读取我的队伍。</text>
+      <text class="retry" bindtap="retry">重试</text>
+    </view>
+
+    <block wx:if="{{loading}}">
+      <view wx:for="{{[1,2,3]}}" wx:key="*this" class="team-skeleton">
+        <view class="skeleton" style="width: 100rpx; height: 130rpx;"></view>
+        <view class="skeleton-copy">
+          <view class="skeleton sk-line short"></view>
+          <view class="skeleton sk-line mid"></view>
+          <view class="skeleton sk-line"></view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{teams.length}}">
+      <view class="list-head my-list-head">
+        <view>
+          <text class="list-eyebrow">MY OWN JOURNEYS</text>
+          <text class="list-title">{{filterTitle}}</text>
+        </view>
+        <text class="list-count">{{teams.length}} 支队伍</text>
+      </view>
+
+      <view wx:for="{{teams}}" wx:key="id" class="team-card" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="date-block">
+          <text class="date-month">{{item.month}}</text>
+          <text class="date-day">{{item.day}}</text>
+          <text class="date-week">{{item.week}} {{item.time}}</text>
+        </view>
+        <view class="team-card-main">
+          <view class="team-card-top">
+            <view class="team-badges">
+              <view class="status-badge {{item.statusTone}}">{{item.statusText}}</view>
+              <view class="relation-badge {{item.isLeader ? 'is-created' : 'is-joined'}}">{{item.isLeader ? '我创建的' : '我参加的'}}</view>
+            </view>
+            <text wx:if="{{item.isLeader}}" class="leader-mark">我是队长</text>
+          </view>
+          <view class="team-title display">{{item.title}}</view>
+          <view class="team-route">
+            <text class="route-pin">◉</text>
+            <text class="line-1">{{item.routeTitle}}</text>
+          </view>
+          <view class="team-bottom">
+            <view class="member-stack">
+              <image wx:for="{{item.avatars}}" wx:for-item="avatar" wx:key="id" class="member-avatar" src="{{avatar.url}}" mode="aspectFill"></image>
+              <text class="member-count">{{item.currentMembers}}/{{item.maxMembers}} 人</text>
+            </view>
+            <view class="credit-line">
+              <text class="credit-label">队长信用</text>
+              <text class="credit-score">{{item.leaderCredit}}</text>
+            </view>
+          </view>
+          <view class="capacity-track"><view class="capacity-fill" style="width: {{item.filledPercent}}%;"></view></view>
+          <view class="team-foot">
+            <text>{{item.meetingPoint}}</text>
+            <text class="team-open">查看详情 →</text>
+          </view>
+        </view>
+      </view>
+      <view class="load-more">— 你的队伍都在这里 —</view>
+    </block>
+
+    <view wx:else class="empty">
+      <view class="empty-art">队</view>
+      <view class="empty-title">{{filter === 'all' ? '还没有属于你的队伍' : (filter === 'created' ? '你还没有创建过队伍' : '你还没有参加过队伍')}}</view>
+      <view class="empty-text">去组队大厅看看，或者自己发起一支队伍。</view>
+      <button class="btn btn-primary btn-sm" bindtap="goCreate">发起新队伍</button>
+    </view>
+  </view>
+
+  <view class="my-bottom-actions">
+    <button class="btn btn-ghost btn-sm" bindtap="goLobby">去组队大厅</button>
+    <button class="btn btn-terra btn-sm" bindtap="goCreate">发起新队伍</button>
+  </view>
+</view>

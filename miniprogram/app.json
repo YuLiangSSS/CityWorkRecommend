@@ -6,6 +6,7 @@
     "pages/routes/list",
     "pages/routes/detail",
     "pages/teams/index",
+    "pages/teams/mine",
     "pages/teams/create",
     "pages/teams/detail",
     "pages/teams/chat",

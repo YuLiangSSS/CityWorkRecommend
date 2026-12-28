@@ -48,13 +48,27 @@ public class TeamService {
 
     public PageResult<Map<String, Object>> mine(Long userId, int page, int size) {
         List<TeamMember> memberships = memberMapper.selectList(new LambdaQueryWrapper<TeamMember>()
-                .eq(TeamMember::getUserId, userId).in(TeamMember::getStatus, "APPROVED", "PENDING"));
-        if (memberships.isEmpty()) return PageResult.of(List.of(), 0, page, size);
-        List<Long> ids = memberships.stream().map(TeamMember::getTeamId).collect(Collectors.toList());
+                .eq(TeamMember::getUserId, userId));
+        List<Long> ids = new ArrayList<>(memberships.stream()
+                .filter(m -> !"REJECTED".equals(m.getStatus()))
+                .map(TeamMember::getTeamId).collect(Collectors.toList()));
+        // 自己创建过的队伍也要算「我的队伍」：即使历史数据里少了 LEADER 成员行，也按 leaderId 兜底。
+        for (Team led : teamMapper.selectList(new LambdaQueryWrapper<Team>().eq(Team::getLeaderId, userId))) {
+            if (!ids.contains(led.getId())) ids.add(led.getId());
+        }
+        if (ids.isEmpty()) return PageResult.of(List.of(), 0, page, size);
         Page<Team> p = teamMapper.selectPage(new Page<>(page, size), new LambdaQueryWrapper<Team>()
                 .in(Team::getId, ids).orderByDesc(Team::getStartTime));
-        return PageResult.of(p.getRecords().stream().map(this::card).collect(Collectors.toList()),
-                p.getTotal(), page, size);
+        final Long uid = userId;
+        List<Map<String, Object>> records = p.getRecords().stream().map(team -> {
+            Map<String, Object> m = card(team);
+            TeamMember me = memberships.stream().filter(x -> Objects.equals(x.getTeamId(), team.getId())).findFirst().orElse(null);
+            m.put("isLeader", Objects.equals(team.getLeaderId(), uid));
+            m.put("myStatus", me == null ? null : me.getStatus());
+            m.put("myRole", Objects.equals(team.getLeaderId(), uid) ? "LEADER" : "MEMBER");
+            return m;
+        }).collect(Collectors.toList());
+        return PageResult.of(records, p.getTotal(), page, size);
     }
 
     @Transactional
