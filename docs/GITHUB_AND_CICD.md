@@ -58,3 +58,8 @@ git push origin master
 
 - 在微信云托管「服务设置 → 环境变量」新增 `TENCENT_MAP_KEY`（本地 application-local.yml 的腾讯位置服务 Key）并保存，触发 `server config change` 自动发布 **springboot-ylwq-018**（22:02:29，1 实例服务正常）。
 - 验证：`GET /api/meta/app` → `mapConfigured=true`、`mapKey` 已下发；管理端腾讯地图选点可用。截图 `docs/testing/screens/80-cloudrun-018-mapkey.png`。
+
+## 2026-12-29 03:36 更新：管理后台字号修复上线 → 019
+
+- 推送 `2b82b1a fix(admin): enlarge admin typography and sync built static assets` 到 master，自动发布 **springboot-ylwq-019**（2026-12-29 03:36:33，1 实例服务正常）。
+- 同次将 `frontend/dist` 全量同步到 `backend/src/main/resources/static`（新 index `index-BsrSXjQq.js`），新增 `pnpm run build:static`。验证：线上 `/admin/dashboard` 返回新 index；`/api/meta/app` mapConfigured=true。
