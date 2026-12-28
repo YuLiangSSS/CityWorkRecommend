@@ -381,7 +381,7 @@ async function logout() {
 .admin-sidebar__version {
   margin-top: 17px;
   color: rgba(247, 243, 232, 0.52);
-  font-size: 13px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   white-space: nowrap;
 }

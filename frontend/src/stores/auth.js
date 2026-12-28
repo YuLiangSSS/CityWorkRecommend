@@ -155,6 +155,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function logout() {
     await authApi.logout()
     clearSession()
+    clearAdminSession()
   }
 
   function logoutAdmin() {

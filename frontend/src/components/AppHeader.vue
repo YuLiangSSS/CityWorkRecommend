@@ -11,6 +11,7 @@ import {
   User,
   SwitchButton,
   Setting,
+  Shop,
   Menu
 } from '@element-plus/icons-vue'
 import SmartImage from './SmartImage.vue'
@@ -197,6 +198,7 @@ onBeforeUnmount(() => {
                 <el-dropdown-item command="/footprints" :icon="Compass">我的足迹</el-dropdown-item>
                 <el-dropdown-item command="/coupons" :icon="Tickets">我的券包</el-dropdown-item>
                 <el-dropdown-item v-if="auth.isAdmin" command="/admin/dashboard" :icon="Setting" divided>管理后台</el-dropdown-item>
+                <el-dropdown-item v-if="auth.isMerchant" command="/merchant/dashboard" :icon="Shop" divided>商家工作台</el-dropdown-item>
                 <el-dropdown-item command="logout" :icon="SwitchButton" divided>退出登录</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -224,6 +226,7 @@ onBeforeUnmount(() => {
           <RouterLink v-for="nav in navs" :key="nav.path" :to="nav.path">{{ nav.label }}<span>→</span></RouterLink>
           <RouterLink to="/profile">我的主页<span>→</span></RouterLink>
           <RouterLink v-if="auth.isAdmin" to="/admin/dashboard">管理后台<span>→</span></RouterLink>
+          <RouterLink v-if="auth.isMerchant" to="/merchant/dashboard">商家工作台<span>→</span></RouterLink>
         </nav>
         <button v-if="auth.isLoggedIn" class="btn btn--ghost btn--block" @click="handleCommand('logout')">退出登录</button>
         <button v-else class="btn btn--block" @click="goLogin">登录 / 加入</button>
