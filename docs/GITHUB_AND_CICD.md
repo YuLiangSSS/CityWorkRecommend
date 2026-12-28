@@ -48,3 +48,13 @@ git push origin master
 - 生产发布前应去掉验证用的空提交吗？不需要：空提交不改文件、无副作用；它只是让流水线跑通的一次性触发。
 - 流水线构建上下文是仓库的 `backend` 目录：其中必须有 `Dockerfile`、`pom.xml`、`settings.xml`、`src/`（都有）。
 - 若只改文档仍会触发一次 rebuild（push 到 master 的整条流水线都会跑）——虽无代码变化，属正常行为；不想要可改「推送触发」的指定分支/关闭。
+
+## 2026-12-28 21:41 更新：第二轮自动部署验证
+
+- 推送 `5ecd486..f455bb8` 到 `origin/master` 后，微信云托管流水线自动构建并发布 **springboot-ylwq-017**（2026-12-28 21:41:37，1 实例，服务正常）。
+- 版本备注：`docs: bring defense PPT up to date for round 16 (30 pages)`；截图 `docs/testing/screens/79-cloudrun-017.png`。
+
+## 2026-12-28 22:02 更新：TENCENT_MAP_KEY 环境变量 → 018
+
+- 在微信云托管「服务设置 → 环境变量」新增 `TENCENT_MAP_KEY`（本地 application-local.yml 的腾讯位置服务 Key）并保存，触发 `server config change` 自动发布 **springboot-ylwq-018**（22:02:29，1 实例服务正常）。
+- 验证：`GET /api/meta/app` → `mapConfigured=true`、`mapKey` 已下发；管理端腾讯地图选点可用。截图 `docs/testing/screens/80-cloudrun-018-mapkey.png`。
