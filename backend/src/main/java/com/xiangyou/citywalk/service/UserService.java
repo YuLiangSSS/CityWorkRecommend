@@ -136,11 +136,14 @@ public class UserService {
         view.put("verified", user.getVerified());
         view.put("creditScore", user.getCreditScore());
         view.put("creditLevel", creditService.level(user.getCreditScore()));
+        view.put("level", "Lv." + Math.max(1, Math.min(9, (user.getCreditScore() == null ? 100 : user.getCreditScore()) / 18 + 1)));
         view.put("vipLevel", user.getVipLevel());
         view.put("city", user.getCity());
         view.put("bio", user.getBio());
         view.put("interests", interests(id));
         view.put("stats", stats(id));
+        view.put("createdAt", user.getCreatedAt());
+        view.put("isSelf", viewerId != null && Objects.equals(viewerId, id));
         view.put("blocked", viewerId != null && userBlockService.isBlocked(viewerId, id));
         return view;
     }

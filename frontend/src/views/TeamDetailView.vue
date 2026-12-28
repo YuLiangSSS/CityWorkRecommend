@@ -56,6 +56,10 @@ const tabs = computed(() => [
   { key: 'reviews', label: `队伍评价 ${team.value?.reviews?.length || 0}` }
 ])
 
+function goUser(id) {
+  if (id) router.push(`/users/${id}`)
+}
+
 async function loadTeam() {
   loading.value = true
   error.value = ''
@@ -232,7 +236,7 @@ onMounted(loadTeam)
                 <span><UserFilled />{{ team.currentMembers }}/{{ team.maxMembers }} 人</span>
               </div>
             </div>
-            <div class="team-hero__leader">
+            <div class="team-hero__leader" @click="goUser(team.leaderId)">
               <SmartImage :src="team.leaderAvatar" :alt="team.leaderName" :seed="team.leaderName" type="avatar" class="team-hero__avatar" />
               <div>
                 <span>发起人</span>
@@ -292,7 +296,7 @@ onMounted(loadTeam)
                 <button class="text-link" @click="activeTab = 'members'">查看全部 →</button>
               </div>
               <div class="member-row">
-                <div v-for="member in team.members" :key="member.id" class="member-mini">
+                <div v-for="member in team.members" :key="member.id" class="member-mini" @click="goUser(member.userId)">
                   <SmartImage :src="member.avatar" :alt="member.nickname" :seed="member.nickname" type="avatar" class="member-mini__avatar" />
                   <strong>{{ member.nickname }}</strong>
                   <span>{{ member.role === 'LEADER' ? '队长' : '队员' }}</span>
@@ -308,7 +312,7 @@ onMounted(loadTeam)
             <div class="members-grid">
               <article v-for="member in team.members" :key="member.id" class="member-card paper-card">
                 <SmartImage :src="member.avatar" :alt="member.nickname" :seed="member.nickname" type="avatar" class="member-card__avatar" />
-                <div class="member-card__info">
+                <div class="member-card__info" @click="goUser(member.userId)">
                   <div><strong>{{ member.nickname }}</strong><span>{{ member.role === 'LEADER' ? '队长' : '队员' }}</span></div>
                   <small>信用分 {{ member.credit }} · 加入于 {{ formatDate(member.joinedAt) }}</small>
                 </div>
@@ -400,7 +404,7 @@ onMounted(loadTeam)
           </div>
           <div class="leader-card paper-card">
             <span class="eyebrow">Your host</span>
-            <div class="leader-card__profile">
+          <div class="leader-card__profile" @click="goUser(team.leaderId)">
               <SmartImage :src="team.leaderAvatar" :alt="team.leaderName" :seed="team.leaderName" type="avatar" class="leader-card__avatar" />
               <div><strong>{{ team.leaderName }}</strong><span>“{{ team.routeTitle }}，一起慢慢走。”</span></div>
             </div>

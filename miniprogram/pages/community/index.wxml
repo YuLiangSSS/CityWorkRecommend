@@ -60,7 +60,7 @@
       <view wx:for="{{posts}}" wx:key="id" class="post-card" data-id="{{item.id}}" bindtap="openDetail">
         <view class="post-head">
           <image class="avatar" src="{{item.authorAvatar}}" mode="aspectFill"></image>
-          <view class="post-author">
+          <view class="post-author" data-user-id="{{item.authorId}}" catchtap="goUser">
             <view class="author-line">
               <text class="author-name">{{item.authorName}}</text>
               <text wx:if="{{item.authorCity}}" class="author-city">{{item.authorCity}}</text>

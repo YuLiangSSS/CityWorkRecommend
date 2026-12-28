@@ -171,6 +171,7 @@ Page({
       timeText: fmt.formatRelative(post.createdAt),
       firstImage: (post.images && post.images[0]) || '',
       authorName: post.author && post.author.nickname,
+      authorId: post.author && post.author.id,
       authorAvatar: (post.author && post.author.avatar) || fmt.avatarFallback(),
       excerpt: post.content && post.content.length > 64 ? `${post.content.slice(0, 64)}…` : post.content
     })
@@ -254,6 +255,11 @@ Page({
   goPost(e) {
     const id = e.currentTarget.dataset.id
     wx.navigateTo({ url: `/pages/community/detail?id=${id}` })
+  },
+
+  goUser(e) {
+    const id = e.currentTarget.dataset.userId
+    if (id) wx.navigateTo({ url: `/pages/user/profile?id=${id}` })
   },
 
   goCommunity() {

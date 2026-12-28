@@ -85,6 +85,12 @@ const routes = [
         meta: { title: '我的主页 · 巷游 CityWalk', requiresAuth: true }
       },
       {
+        path: 'users/:id',
+        name: 'user-profile',
+        component: () => import('@/views/UserProfileView.vue'),
+        meta: { title: '漫步者主页 · 巷游 CityWalk' }
+      },
+      {
         path: 'coupons',
         name: 'coupons',
         component: () => import('@/views/CouponsView.vue'),

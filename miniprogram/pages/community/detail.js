@@ -223,6 +223,11 @@ Page({
     if (routeId) wx.navigateTo({ url: `/pages/routes/detail?id=${routeId}` })
   },
 
+  goUser(e) {
+    const userId = e.currentTarget.dataset.userId || (e.currentTarget.dataset.userid)
+    if (userId) wx.navigateTo({ url: `/pages/user/profile?id=${userId}` })
+  },
+
   openRepost() {
     this.setData({ showRepost: true, repostComment: '' })
   },

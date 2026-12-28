@@ -17,6 +17,7 @@
     "pages/community/detail",
     "pages/profile/profile",
     "pages/profile/edit",
+    "pages/user/profile",
     "pages/coupons/coupons",
     "pages/membership/membership",
     "pages/notifications/notifications"

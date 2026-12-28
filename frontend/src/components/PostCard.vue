@@ -16,10 +16,10 @@ defineEmits(['like', 'repost'])
     <header class="post-card__head">
       <SmartImage :src="post.avatar" :alt="post.nickname" :seed="post.nickname" type="avatar" class="post-card__avatar" />
       <div class="post-card__user">
-        <div class="post-card__name-row">
+        <RouterLink :to="post.userId ? `/users/${post.userId}` : '/community'" class="post-card__name-row">
           <strong>{{ post.nickname }}</strong>
           <span class="post-card__level">{{ post.level || 'Lv.3' }}</span>
-        </div>
+        </RouterLink>
         <span class="post-card__time">{{ relativeTime(post.createdAt) }} · 来自城市现场</span>
       </div>
       <button class="post-card__more" aria-label="更多"><MoreFilled /></button>
@@ -106,6 +106,10 @@ defineEmits(['like', 'repost'])
   display: flex;
   align-items: center;
   gap: 7px;
+}
+
+.post-card__name-row:hover strong {
+  color: var(--terracotta);
 }
 
 .post-card__name-row strong {

@@ -83,7 +83,7 @@
           </view>
         </view>
         <view class="leader-note">
-          <view class="leader-head">
+          <view class="leader-head" data-user-id="{{team.leaderId}}" bindtap="goUser">
             <image class="avatar" src="{{team.leaderAvatar}}" mode="aspectFill"></image>
             <view class="leader-info">
               <view class="leader-name">{{team.leaderName}} <text class="leader-tag">队长</text></view>
@@ -106,7 +106,7 @@
         <view class="member-grid">
           <view wx:for="{{team.members}}" wx:key="id" class="member-card">
             <image class="member-face" src="{{item.avatar}}" mode="aspectFill"></image>
-            <text class="member-name">{{item.nickname}}</text>
+            <text class="member-name" data-user-id="{{item.id}}" bindtap="goUser">{{item.nickname}}</text>
             <text class="member-role {{item.roleText === '队长' ? 'leader' : ''}}">{{item.roleText}}</text>
             <text class="member-score">信用 {{item.creditScore}}</text>
             <view wx:if="{{item.showReviewEntry}}" class="review-link" data-id="{{item.id}}" bindtap="openReview">评价 TA</view>

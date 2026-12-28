@@ -74,6 +74,10 @@ function requireLogin() {
   return false
 }
 
+function goUser(id) {
+  if (id) router.push(`/users/${id}`)
+}
+
 async function toggleLike() {
   if (!requireLogin()) return
   actionLoading.value = true
@@ -202,8 +206,8 @@ onMounted(loadPost)
         <main class="post-detail-main">
           <article class="post-article paper-card">
             <header class="post-article__head">
-              <SmartImage :src="post.avatar" :alt="post.nickname" :seed="post.nickname" type="avatar" class="post-article__avatar" />
-              <div class="post-article__user">
+              <SmartImage :src="post.avatar" :alt="post.nickname" :seed="post.nickname" type="avatar" class="post-article__avatar" @click="goUser(post.userId)" />
+              <div class="post-article__user" @click="goUser(post.userId)">
                 <div><strong>{{ post.nickname }}</strong><span>{{ post.level || 'Lv.3' }}</span></div>
                 <small>{{ formatDate(post.createdAt, true) }} · 来自城市现场</small>
               </div>
@@ -269,10 +273,10 @@ onMounted(loadPost)
 
             <div v-if="comments.length" class="comment-list">
               <article v-for="comment in comments" :key="comment.id" class="comment-item">
-                <SmartImage :src="comment.avatar" :alt="comment.nickname" :seed="comment.nickname" type="avatar" class="comment-item__avatar" />
+                <SmartImage :src="comment.avatar" :alt="comment.nickname" :seed="comment.nickname" type="avatar" class="comment-item__avatar" @click="goUser(comment.userId)" />
                 <div class="comment-item__body">
                   <div class="comment-item__meta">
-                    <strong>{{ comment.nickname }}</strong>
+                    <strong @click="goUser(comment.userId)">{{ comment.nickname }}</strong>
                     <span>{{ relativeTime(comment.createdAt) }}</span>
                   </div>
                   <p>{{ comment.content }}</p>
@@ -290,7 +294,7 @@ onMounted(loadPost)
           <div class="author-card paper-card">
             <span class="eyebrow">About the author</span>
             <SmartImage :src="post.avatar" :alt="post.nickname" :seed="post.nickname" type="avatar" class="author-card__avatar" />
-            <h3>{{ post.nickname }}</h3>
+            <h3 @click="goUser(post.userId)">{{ post.nickname }}</h3>
             <p>在城市里收集一些不值得赶路的瞬间。</p>
             <div class="author-card__stats">
               <span><strong>{{ formatNumber(post.likeCount + 300) }}</strong>获赞</span>
@@ -971,5 +975,13 @@ onMounted(loadPost)
   .post-aside {
     display: none;
   }
+}
+
+.post-article__avatar,
+.post-article__user,
+.comment-item__avatar,
+.comment-item__meta strong,
+.author-card h3 {
+  cursor: pointer;
 }
 </style>

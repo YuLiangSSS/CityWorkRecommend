@@ -180,7 +180,7 @@
         <view wx:for="{{posts}}" wx:key="id" class="note-card" data-id="{{item.id}}" bindtap="goPost">
           <view class="note-head">
             <image class="avatar avatar-sm" src="{{item.authorAvatar}}" mode="aspectFill"></image>
-            <view class="note-author">
+            <view class="note-author" data-user-id="{{item.authorId}}" catchtap="goUser">
               <text class="name">{{item.authorName}}</text>
               <text class="time">{{item.timeText}}</text>
             </view>

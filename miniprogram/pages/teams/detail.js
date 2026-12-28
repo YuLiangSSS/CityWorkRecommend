@@ -326,6 +326,11 @@ Page({
     if (routeId) wx.navigateTo({ url: `/pages/routes/detail?id=${routeId}` })
   },
 
+  goUser(e) {
+    const userId = e.currentTarget.dataset.userId
+    if (userId) wx.navigateTo({ url: `/pages/user/profile?id=${userId}` })
+  },
+
   openMeeting() {
     const team = this.data.team
     if (!team || !team.meetingLat || !team.meetingLng) {

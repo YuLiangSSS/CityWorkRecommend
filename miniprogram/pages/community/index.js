@@ -106,6 +106,7 @@ Page({
     return Object.assign({}, post, {
       timeText: fmt.formatRelative(post.createdAt),
       authorName: post.author.nickname,
+      authorId: post.author.id,
       authorAvatar: post.author.avatar || fmt.avatarFallback(),
       authorCity: post.author.city,
       images: (post.images || []).slice(0, 3),
@@ -119,6 +120,11 @@ Page({
   openDetail(e) {
     const id = e.currentTarget.dataset.id
     wx.navigateTo({ url: `/pages/community/detail?id=${id}` })
+  },
+
+  goUser(e) {
+    const id = e.currentTarget.dataset.userId
+    if (id) wx.navigateTo({ url: `/pages/user/profile?id=${id}` })
   },
 
   previewImages(e) {
