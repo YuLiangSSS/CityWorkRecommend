@@ -1,6 +1,13 @@
 # 微信云托管部署记录
 
-## 2026-12-28 12:10 数据万象内容审核（最新）
+## 2026-12-28 13:46 GitHub 流水线自动部署（最新）
+
+- 仓库：<https://github.com/YuLiangSSS/CityWorkRecommend>（master），本地 origin 已绑定；`git ls-remote origin` = `ac3a673… refs/heads/master`。
+- 微信云托管 服务设置 → 流水线：代码源 GitHub / 代码仓库 YuLiangSSS/CityWorkRecommend / 分支 master / 目标目录 backend / 端口 8080 / Dockerfile 名 Dockerfile / 已勾选「推送到 master 时触发流水线」；企业微信群通知未开启。GitHub OAuth（cloudbaserun）已授权（用户 GitHub Mobile 确认）。
+- 验证：13:46:09 推空提交 `ac3a673 ci: verify GitHub-triggered CloudRun pipeline` 到 origin/master → 部署发布出现「流水线部署中...」→ 自动生成 **springboot-ylwq-015** → 服务正常，1 实例，发布方式显示 `YuLiangSSS/CityWorkRecommend`，发布时间 13:46:09。`/api/meta/app` 正常（contentModerationConfigured=true）。
+- 以后 `git push origin master` 即自动构建部署，不再本地上传 zip。详见 `docs/GITHUB_AND_CICD.md`。
+
+## 2026-12-28 12:10 数据万象内容审核（上一版）
 
 - 线上版本：`springboot-ylwq-014`（2026-12-28 12:10:25，本地上传，1 个实例，服务正常，端口 8080）。
 - 版本链：`012` → `013`（12:02:31 server config change：服务设置 JSON 环境变量加入数据万象配置）→ `014`（12:10:25 手动上传新代码：ContentModerationService 改接腾讯云数据万象文本+图片审核 SDK）。
@@ -39,7 +46,7 @@
 |---|---|
 | 环境 ID | `prod-d3gseqx3n422eb32b` |
 | 服务名称 | `springboot-ylwq` |
-| 当前线上版本 | `springboot-ylwq-014`（2026-12-28 12:10） |
+| 当前线上版本 | `springboot-ylwq-015`（2026-12-28 13:46，GitHub 流水线） |
 | 容器端口 | `8080` |
 | 默认测试域名 | `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com`（2026-12-27 显示浏览器操作有效期至 20:07，当前有效） |
 | 自定义域名（待备案） | `api.yulau.space` |

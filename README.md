@@ -63,6 +63,12 @@ pnpm dev
 小程序端默认走 `wx.cloud.callContainer`（无需服务器域名）；自定义域名 `api.yulau.space` 的 DNS 已配置，
 待域名 ICP 备案完成后在控制台重新绑定。详见 [`docs/CLOUD_DEPLOYMENT.md`](docs/CLOUD_DEPLOYMENT.md)。
 
+### GitHub 与自动部署（2026-12-28）
+
+- GitHub 仓库：<https://github.com/YuLiangSSS/CityWorkRecommend>（master）。
+- 微信云托管 服务设置 → 流水线已绑定：代码源 GitHub / 代码仓库 YuLiangSSS/CityWorkRecommend / 分支 master / 目标目录 backend / 端口 8080 / Dockerfile / 推送到 master 时触发。
+- 以后 `git push origin master` 会自动构建部署；已用 `ac3a673` 实测生成 `springboot-ylwq-015`（服务正常，1实例，发布方式显示 GitHub 仓库）。详见 [`docs/GITHUB_AND_CICD.md`](docs/GITHUB_AND_CICD.md)。
+
 ### 2026-12-27 第四轮：电脑端网站 · 商家端 · 内容审核 · 附近券
 
 - 电脑端：默认测试域名 `https://springboot-ylwq-368139-12-1564536454.sh.run.tcloudbase.com/` 现在直接打开 Vue 网站（之前是 401 JSON）。`/admin` 管理后台、`/merchant` 商家端同域可用。
