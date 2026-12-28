@@ -196,21 +196,21 @@ onMounted(loadMerchants)
 
 <style scoped>
 .merchant-btn {
-  height: 34px;
-  padding: 0 13px;
+  height: 41px;
+  padding: 0 16px;
   border: 1px solid var(--forest);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 9px;
+  font-size: 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .merchant-btn svg {
-  width: 12px;
+  width: 14px;
 }
 
 .merchant-btn--ghost {
@@ -222,36 +222,36 @@ onMounted(loadMerchants)
 .merchant-btn--text {
   border: 0;
   background: transparent;
-  color: #9aa39c;
+  color: #5f6b63;
 }
 
 .merchant-summary {
   display: flex;
   align-items: center;
-  gap: 25px;
-  margin-bottom: 13px;
-  padding: 15px 19px;
+  gap: 30px;
+  margin-bottom: 16px;
+  padding: 18px 23px;
   border: 1px solid #e2dccf;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #fffdf7;
 }
 
 .merchant-summary__card {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .merchant-summary__icon {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 41px;
+  height: 41px;
   place-items: center;
   border-radius: 50%;
   background: #f8e7df;
   color: var(--terracotta);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 21px;
 }
 
 .merchant-summary__icon.is-green {
@@ -265,7 +265,7 @@ onMounted(loadMerchants)
 }
 
 .merchant-summary__icon svg {
-  width: 15px;
+  width: 18px;
 }
 
 .merchant-summary__card div {
@@ -276,54 +276,54 @@ onMounted(loadMerchants)
 .merchant-summary strong {
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 500;
   line-height: 1.1;
 }
 
 .merchant-summary small {
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
 }
 
 .merchant-summary > p {
-  max-width: 380px;
+  max-width: 456px;
   margin-left: auto;
-  color: #a39c90;
-  font-size: 7px;
+  color: #677168;
+  font-size: 12px;
   line-height: 1.7;
 }
 
 .admin-card {
   overflow: hidden;
   border: 1px solid #e2dccf;
-  border-radius: 13px;
+  border-radius: 16px;
   background: #fffdf7;
 }
 
 .merchant-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 13px 16px;
+  gap: 10px;
+  padding: 16px 19px;
   border-bottom: 1px solid #eee8dc;
 }
 
 .merchant-search {
   display: flex;
-  width: 220px;
-  height: 34px;
+  width: 264px;
+  height: 41px;
   align-items: center;
-  gap: 5px;
-  padding: 0 10px;
+  gap: 6px;
+  padding: 0 12px;
   border: 1px solid #ddd6c8;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #faf7ef;
 }
 
 .merchant-search svg {
-  width: 12px;
-  color: #9aa39c;
+  width: 14px;
+  color: #5f6b63;
 }
 
 .merchant-search input {
@@ -332,37 +332,37 @@ onMounted(loadMerchants)
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .admin-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .admin-card :deep(.el-table th.el-table__cell) {
-  color: #8d978e;
-  font-size: 8px;
+  color: #5a685e;
+  font-size: 12px;
 }
 
 .merchant-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .merchant-cell__logo {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
   background: var(--forest-soft);
   color: var(--forest);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 17px;
 }
 
 .merchant-cell div:last-child {
@@ -372,41 +372,41 @@ onMounted(loadMerchants)
 
 .merchant-cell strong {
   color: var(--ink);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .merchant-cell span {
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
 }
 
 .merchant-phone {
-  color: #aaa398;
-  font-size: 7px;
+  color: #677168;
+  font-size: 12px;
 }
 
 .merchant-coord {
-  color: #9aa39c;
+  color: #5f6b63;
   font-family: monospace;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .merchant-status {
-  padding: 2px 7px;
-  border-radius: 99px;
+  padding: 2px 8px;
+  border-radius: 119px;
   background: #eaf3ec;
   color: #527a5f;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .merchant-status.is-paused {
   background: #f2eee4;
-  color: #948d80;
+  color: #6b7469;
 }
 
 .merchant-actions {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 
 .merchant-actions button {
@@ -417,7 +417,7 @@ onMounted(loadMerchants)
   gap: 2px;
   background: transparent;
   color: var(--forest);
-  font-size: 8px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -426,20 +426,20 @@ onMounted(loadMerchants)
 }
 
 .merchant-actions svg {
-  width: 10px;
+  width: 12px;
 }
 
 .merchant-pagination {
   display: flex;
   justify-content: flex-end;
-  padding: 12px 16px;
+  padding: 14px 19px;
   border-top: 1px solid #eee8dc;
 }
 
 .merchant-form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 12px;
+  gap: 12px 14px;
 }
 
 .merchant-form__grid .span-2 {
@@ -447,28 +447,28 @@ onMounted(loadMerchants)
 }
 
 .merchant-form__grid .field-label {
-  margin-bottom: 4px;
-  font-size: 8px;
+  margin-bottom: 5px;
+  font-size: 12px;
 }
 
 .merchant-form__grid :deep(.el-input__wrapper),
 .merchant-form__grid :deep(.el-select__wrapper) {
-  border-radius: 7px;
-  font-size: 9px;
+  border-radius: 8px;
+  font-size: 13px;
 }
 
 .merchant-form__note {
-  margin-top: 13px;
-  color: #aaa398;
-  font-size: 7px;
+  margin-top: 16px;
+  color: #677168;
+  font-size: 12px;
   line-height: 1.7;
 }
 
 @media (max-width: 768px) {
   .merchant-summary {
     flex-wrap: wrap;
-    gap: 15px;
-    padding: 12px;
+    gap: 18px;
+    padding: 14px;
   }
   .merchant-summary > p {
     width: 100%;

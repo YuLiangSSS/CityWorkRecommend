@@ -25,30 +25,30 @@ defineProps({
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
 
 .admin-page-header__eyebrow {
-  color: #b48a4b;
-  font-size: 9px;
+  color: #8f682c;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.17em;
   text-transform: uppercase;
 }
 
 .admin-page-header h1 {
-  margin-top: 5px;
+  margin-top: 6px;
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .admin-page-header p {
-  margin-top: 5px;
+  margin-top: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .admin-page-header__actions {
@@ -64,7 +64,7 @@ defineProps({
     margin-bottom: 18px;
   }
   .admin-page-header h1 {
-    font-size: 26px;
+    font-size: 30px;
   }
   .admin-page-header__actions {
     margin-top: 13px;

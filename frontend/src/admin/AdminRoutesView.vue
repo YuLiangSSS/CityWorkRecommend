@@ -242,7 +242,7 @@ onMounted(loadRoutes)
           </template>
         </el-table-column>
         <el-table-column prop="city" label="城市" width="80" />
-        <el-table-column label="距离 / 时长" width="130">
+        <el-table-column label="距离 / 时长" width="180">
           <template #default="{ row }">{{ formatDistance(row.distance) }} · {{ formatDuration(row.duration) }}</template>
         </el-table-column>
         <el-table-column label="难度" width="80">
@@ -338,21 +338,21 @@ onMounted(loadRoutes)
 <style scoped>
 .route-btn {
   display: inline-flex;
-  height: 34px;
+  height: 41px;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 13px;
+  gap: 5px;
+  padding: 0 16px;
   border: 1px solid var(--forest);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 9px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .route-btn svg {
-  width: 12px;
+  width: 14px;
 }
 
 .route-btn--ghost {
@@ -368,17 +368,17 @@ onMounted(loadRoutes)
 .route-btn--text {
   border: 0;
   background: transparent;
-  color: #9aa39c;
+  color: #5f6b63;
 }
 
 .route-stats {
   display: flex;
   align-items: center;
-  gap: 35px;
-  margin-bottom: 14px;
-  padding: 15px 20px;
+  gap: 42px;
+  margin-bottom: 17px;
+  padding: 18px 24px;
   border: 1px solid #e2dccf;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #fffdf7;
 }
 
@@ -388,41 +388,41 @@ onMounted(loadRoutes)
 }
 
 .route-stats span {
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
 }
 
 .route-stats strong {
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 500;
   line-height: 1.2;
 }
 
 .route-stats small {
-  color: #b3ac9f;
-  font-size: 6px;
+  color: #7a7365;
+  font-size: 11px;
 }
 
 .route-stats__tip {
   flex-direction: row !important;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   margin-left: auto;
   color: #8c9c90;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .route-stats__tip svg {
-  width: 12px;
+  width: 14px;
   color: var(--terracotta);
 }
 
 .admin-card {
   overflow: hidden;
   border: 1px solid #e2dccf;
-  border-radius: 13px;
+  border-radius: 16px;
   background: #fffdf7;
 }
 
@@ -430,26 +430,26 @@ onMounted(loadRoutes)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 13px 16px;
+  gap: 10px;
+  padding: 16px 19px;
   border-bottom: 1px solid #eee8dc;
 }
 
 .route-search {
   display: flex;
-  width: 220px;
-  height: 34px;
+  width: 264px;
+  height: 41px;
   align-items: center;
-  gap: 5px;
-  padding: 0 10px;
+  gap: 6px;
+  padding: 0 12px;
   border: 1px solid #ddd6c8;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #faf7ef;
 }
 
 .route-search svg {
-  width: 12px;
-  color: #9aa39c;
+  width: 14px;
+  color: #5f6b63;
 }
 
 .route-search input {
@@ -458,42 +458,42 @@ onMounted(loadRoutes)
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .route-filter :deep(.el-select) {
-  width: 125px;
+  width: 150px;
 }
 
 .route-filter :deep(.el-select__wrapper) {
-  min-height: 34px;
-  border-radius: 8px;
-  font-size: 9px;
+  min-height: 41px;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .admin-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .admin-card :deep(.el-table th.el-table__cell) {
-  color: #8d978e;
-  font-size: 8px;
+  color: #5a685e;
+  font-size: 12px;
 }
 
 .route-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .route-cell__cover {
-  width: 53px;
-  height: 39px;
+  width: 64px;
+  height: 47px;
   flex: 0 0 auto;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 7px;
 }
 
 .route-cell__cover :deep(.smart-image),
@@ -510,35 +510,35 @@ onMounted(loadRoutes)
 .route-cell strong {
   overflow: hidden;
   color: var(--ink);
-  font-size: 9px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .route-cell span {
   overflow: hidden;
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .publish-status {
-  padding: 2px 7px;
-  border-radius: 99px;
+  padding: 2px 8px;
+  border-radius: 119px;
   background: #eaf3ec;
   color: #527a5f;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .publish-status.is-offline {
   background: #f2eee4;
-  color: #948d80;
+  color: #6b7469;
 }
 
 .route-actions {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 
 .route-actions button {
@@ -549,7 +549,7 @@ onMounted(loadRoutes)
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 8px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -558,27 +558,27 @@ onMounted(loadRoutes)
 }
 
 .route-actions svg {
-  width: 10px;
+  width: 12px;
 }
 
 .route-pagination {
   display: flex;
   justify-content: flex-end;
-  padding: 12px 16px;
+  padding: 14px 19px;
   border-top: 1px solid #eee8dc;
 }
 
 .route-form__section + .route-form__section {
-  margin-top: 22px;
-  padding-top: 19px;
+  margin-top: 26px;
+  padding-top: 23px;
   border-top: 1px dashed #e5dfd1;
 }
 
 .route-form__section-label {
   display: block;
-  margin-bottom: 12px;
-  color: #b48a4b;
-  font-size: 7px;
+  margin-bottom: 14px;
+  color: #8f682c;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -586,7 +586,7 @@ onMounted(loadRoutes)
 .route-form__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 12px;
+  gap: 12px 14px;
 }
 
 .route-form__grid .span-2 {
@@ -594,31 +594,31 @@ onMounted(loadRoutes)
 }
 
 .route-form__grid .field-label {
-  margin-bottom: 4px;
-  font-size: 8px;
+  margin-bottom: 5px;
+  font-size: 12px;
 }
 
 .route-form__grid :deep(.el-input__wrapper),
 .route-form__grid :deep(.el-select__wrapper),
 .route-form__grid :deep(.el-textarea__inner),
 .route-form__grid :deep(.el-input-number) {
-  border-radius: 7px;
-  font-size: 9px;
+  border-radius: 8px;
+  font-size: 13px;
 }
 
 .cover-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
 }
 
 .cover-options button {
-  width: 59px;
-  height: 40px;
+  width: 71px;
+  height: 48px;
   overflow: hidden;
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   cursor: pointer;
 }
@@ -641,41 +641,41 @@ onMounted(loadRoutes)
 .route-add-spot {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 4px 8px;
+  gap: 4px;
+  padding: 5px 10px;
   border: 1px dashed #b9b0a2;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   color: var(--forest);
-  font-size: 7px;
+  font-size: 12px;
   cursor: pointer;
 }
 
 .route-add-spot svg {
-  width: 10px;
+  width: 12px;
 }
 
 .spot-editor {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .spot-editor__row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 8px;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
   background: #faf8f1;
 }
 
 .spot-editor__index {
-  width: 21px;
+  width: 25px;
   flex: 0 0 auto;
   color: var(--terracotta);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 17px;
   font-style: italic;
   text-align: center;
 }
@@ -684,24 +684,24 @@ onMounted(loadRoutes)
   display: grid;
   flex: 1;
   grid-template-columns: 1.3fr 0.8fr 0.8fr 0.55fr 1.7fr;
-  gap: 6px;
+  gap: 7px;
 }
 
 .spot-editor__fields :deep(.el-input__wrapper) {
-  border-radius: 6px;
-  font-size: 8px;
+  border-radius: 7px;
+  font-size: 12px;
 }
 
 .spot-editor__remove {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 29px;
+  height: 29px;
   padding: 0;
   place-items: center;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #a39c90;
+  color: #677168;
   cursor: pointer;
 }
 
@@ -711,13 +711,13 @@ onMounted(loadRoutes)
 }
 
 .spot-editor__remove svg {
-  width: 12px;
+  width: 14px;
 }
 
 .route-form__hint {
-  margin-top: 7px;
-  color: #aaa398;
-  font-size: 7px;
+  margin-top: 8px;
+  color: #677168;
+  font-size: 12px;
 }
 
 @media (max-width: 900px) {
@@ -738,8 +738,8 @@ onMounted(loadRoutes)
 @media (max-width: 768px) {
   .route-stats {
     flex-wrap: wrap;
-    gap: 17px;
-    padding: 13px;
+    gap: 20px;
+    padding: 16px;
   }
   .route-stats__tip {
     width: 100%;

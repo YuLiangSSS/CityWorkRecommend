@@ -138,7 +138,7 @@ onMounted(loadUsers)
           </template>
         </el-table-column>
         <el-table-column prop="phone" label="手机号" min-width="120" />
-        <el-table-column label="角色" width="100">
+        <el-table-column label="角色" width="120">
           <template #default="{ row }">
             <span class="role-chip" :class="`is-${row.role.toLowerCase()}`">{{ roleText[row.role] || row.role }}</span>
           </template>
@@ -229,21 +229,21 @@ onMounted(loadUsers)
 <style scoped>
 .admin-btn {
   display: inline-flex;
-  height: 34px;
+  height: 41px;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 13px;
+  gap: 5px;
+  padding: 0 16px;
   border: 1px solid var(--forest);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 9px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .admin-btn svg {
-  width: 12px;
+  width: 14px;
 }
 
 .admin-btn--ghost {
@@ -253,7 +253,7 @@ onMounted(loadUsers)
 }
 
 .admin-btn--text {
-  padding: 0 4px;
+  padding: 0 5px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -263,29 +263,29 @@ onMounted(loadUsers)
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 12px;
-  padding: 14px 16px;
+  gap: 11px;
+  margin-bottom: 14px;
+  padding: 17px 19px;
   border: 1px solid #e2dccf;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #fffdf7;
 }
 
 .admin-search {
   display: flex;
-  width: 230px;
-  height: 34px;
+  width: 276px;
+  height: 41px;
   align-items: center;
-  gap: 6px;
-  padding: 0 10px;
+  gap: 7px;
+  padding: 0 12px;
   border: 1px solid #ddd6c8;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #faf7ef;
 }
 
 .admin-search svg {
-  width: 12px;
-  color: #8d978e;
+  width: 14px;
+  color: #5a685e;
 }
 
 .admin-search input {
@@ -294,23 +294,23 @@ onMounted(loadUsers)
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .admin-filter-card :deep(.el-select) {
-  width: 120px;
+  width: 144px;
 }
 
 .admin-filter-card :deep(.el-select__wrapper) {
-  min-height: 34px;
-  border-radius: 8px;
-  font-size: 9px;
+  min-height: 41px;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .admin-table-card {
   overflow: hidden;
   border: 1px solid #e2dccf;
-  border-radius: 13px;
+  border-radius: 16px;
   background: #fffdf7;
 }
 
@@ -318,49 +318,49 @@ onMounted(loadUsers)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 18px;
+  padding: 19px 22px;
   border-bottom: 1px solid #eee8dc;
 }
 
 .admin-table-head span {
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 21px;
   font-weight: 600;
 }
 
 .admin-table-head small {
-  color: #a39c90;
-  font-size: 8px;
+  color: #677168;
+  font-size: 12px;
 }
 
 .admin-table-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .admin-table-card :deep(.el-table th.el-table__cell) {
-  padding: 10px 0;
-  color: #8d978e;
-  font-size: 8px;
+  padding: 12px 0;
+  color: #5a685e;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .admin-table-card :deep(.el-table td.el-table__cell) {
-  padding: 11px 0;
+  padding: 13px 0;
 }
 
 .user-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .user-cell__avatar {
-  width: 32px;
-  height: 32px;
-  font-size: 12px;
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
 }
 
 .user-cell div {
@@ -370,20 +370,21 @@ onMounted(loadUsers)
 
 .user-cell strong {
   color: var(--ink);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .user-cell span {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .role-chip {
-  padding: 2px 6px;
-  border-radius: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
   background: #eef2ee;
   color: #5f7d6a;
-  font-size: 7px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .role-chip.is-leader {
@@ -401,7 +402,7 @@ onMounted(loadUsers)
 .credit-number {
   color: var(--forest);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 600;
 }
 
@@ -410,11 +411,11 @@ onMounted(loadUsers)
 }
 
 .status-chip {
-  padding: 2px 7px;
-  border-radius: 99px;
+  padding: 2px 8px;
+  border-radius: 119px;
   background: #edf4ed;
   color: #5b876a;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .status-chip.is-banned {
@@ -429,7 +430,7 @@ onMounted(loadUsers)
 
 .table-actions {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 
 .table-actions button {
@@ -440,7 +441,7 @@ onMounted(loadUsers)
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 8px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -449,30 +450,30 @@ onMounted(loadUsers)
 }
 
 .table-actions svg {
-  width: 10px;
+  width: 12px;
 }
 
 .admin-pagination {
   display: flex;
   justify-content: flex-end;
-  padding: 13px 18px;
+  padding: 16px 22px;
   border-top: 1px solid #eee8dc;
 }
 
 .credit-dialog__user {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 16px;
-  padding: 10px;
-  border-radius: 9px;
+  gap: 11px;
+  margin-bottom: 19px;
+  padding: 12px;
+  border-radius: 11px;
   background: #f8f5ed;
 }
 
 .credit-dialog__avatar {
-  width: 34px;
-  height: 34px;
-  font-size: 13px;
+  width: 41px;
+  height: 41px;
+  font-size: 17px;
 }
 
 .credit-dialog__user div {
@@ -482,101 +483,101 @@ onMounted(loadUsers)
 
 .credit-dialog__user strong {
   color: var(--ink);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .credit-dialog__user span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .credit-dialog .field-label {
-  margin-top: 13px;
-  font-size: 9px;
+  margin-top: 16px;
+  font-size: 13px;
 }
 
 .credit-dialog__after {
-  margin-top: 12px;
-  padding: 9px 11px;
-  border-radius: 8px;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 10px;
   background: #f1f5ef;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .credit-dialog__after strong {
   color: var(--forest);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .user-drawer__head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 19px;
+  padding-bottom: 23px;
   border-bottom: 1px dashed #e5dfd1;
 }
 
 .user-drawer__avatar {
-  width: 66px;
-  height: 66px;
-  font-size: 24px;
+  width: 79px;
+  height: 79px;
+  font-size: 28px;
 }
 
 .user-drawer__head h2 {
-  margin-top: 9px;
+  margin-top: 11px;
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 27px;
   font-weight: 600;
 }
 
 .user-drawer__head span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .user-drawer__grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-  margin-top: 18px;
+  gap: 11px;
+  margin-top: 22px;
 }
 
 .user-drawer__grid div {
   display: flex;
   flex-direction: column;
-  padding: 10px;
-  border-radius: 8px;
+  padding: 12px;
+  border-radius: 10px;
   background: #faf8f1;
 }
 
 .user-drawer__grid span {
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
 }
 
 .user-drawer__grid strong {
   margin-top: 2px;
   color: var(--ink);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .user-drawer__note {
-  margin-top: 17px;
-  padding: 11px;
-  border-radius: 8px;
+  margin-top: 20px;
+  padding: 13px;
+  border-radius: 10px;
   background: #f5f1e7;
   color: #a39a8d;
-  font-size: 7px;
+  font-size: 12px;
   line-height: 1.7;
 }
 
 @media (max-width: 768px) {
   .admin-filter-card {
-    gap: 7px;
-    padding: 11px;
+    gap: 8px;
+    padding: 13px;
   }
   .admin-search {
     width: 100%;
@@ -586,7 +587,7 @@ onMounted(loadUsers)
     width: auto;
   }
   .admin-table-card :deep(.el-table) {
-    font-size: 9px;
+    font-size: 13px;
   }
 }
 </style>

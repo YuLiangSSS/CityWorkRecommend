@@ -156,7 +156,7 @@ onMounted(loadData)
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="优惠内容" width="125">
+        <el-table-column label="优惠内容" width="210">
           <template #default="{ row }"><span class="discount-text">{{ row.discount }}</span></template>
         </el-table-column>
         <el-table-column label="使用门槛" width="105">
@@ -168,7 +168,7 @@ onMounted(loadData)
         <el-table-column label="核销率" width="95">
           <template #default="{ row }">{{ row.claimed ? Math.round((row.used / row.claimed) * 100) : 0 }}%</template>
         </el-table-column>
-        <el-table-column prop="expireAt" label="有效期至" width="110" />
+        <el-table-column prop="expireAt" label="有效期至" width="175" />
         <el-table-column label="状态" width="90">
           <template #default="{ row }"><span class="coupon-status" :class="{ 'is-ended': row.status !== 'ACTIVE' }">{{ row.status === 'ACTIVE' ? '生效中' : '已结束' }}</span></template>
         </el-table-column>
@@ -211,21 +211,21 @@ onMounted(loadData)
 
 <style scoped>
 .coupon-btn {
-  height: 34px;
-  padding: 0 13px;
+  height: 41px;
+  padding: 0 16px;
   border: 1px solid var(--forest);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 9px;
+  font-size: 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .coupon-btn svg {
-  width: 12px;
+  width: 14px;
 }
 
 .coupon-btn--ghost {
@@ -237,30 +237,30 @@ onMounted(loadData)
 .coupon-summary {
   display: flex;
   align-items: center;
-  gap: 30px;
-  margin-bottom: 13px;
-  padding: 15px 19px;
+  gap: 36px;
+  margin-bottom: 16px;
+  padding: 18px 23px;
   border: 1px solid #e2dccf;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #fffdf7;
 }
 
 .coupon-summary > div {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .coupon-summary__icon {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 41px;
+  height: 41px;
   place-items: center;
   border-radius: 50%;
   background: #eaf3ec;
   color: var(--forest);
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 19px;
 }
 
 .coupon-summary__icon.is-orange {
@@ -274,7 +274,7 @@ onMounted(loadData)
 }
 
 .coupon-summary__icon svg {
-  width: 15px;
+  width: 18px;
 }
 
 .coupon-summary div div {
@@ -285,78 +285,78 @@ onMounted(loadData)
 .coupon-summary strong {
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 500;
   line-height: 1.1;
 }
 
 .coupon-summary small {
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
 }
 
 .coupon-summary > p {
-  max-width: 380px;
+  max-width: 456px;
   margin-left: auto;
-  color: #a39c90;
-  font-size: 7px;
+  color: #677168;
+  font-size: 12px;
   line-height: 1.7;
 }
 
 .admin-card {
   overflow: hidden;
   border: 1px solid #e2dccf;
-  border-radius: 13px;
+  border-radius: 16px;
   background: #fffdf7;
 }
 
 .coupon-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 13px 16px;
+  gap: 10px;
+  padding: 16px 19px;
   border-bottom: 1px solid #eee8dc;
 }
 
 .coupon-toolbar :deep(.el-select) {
-  width: 135px;
+  width: 162px;
 }
 
 .coupon-toolbar :deep(.el-select__wrapper) {
-  min-height: 34px;
-  border-radius: 8px;
-  font-size: 9px;
+  min-height: 41px;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .admin-card :deep(.el-table) {
   --el-table-header-bg-color: #faf8f1;
   --el-table-border-color: #eee8dc;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .admin-card :deep(.el-table th.el-table__cell) {
-  color: #8d978e;
-  font-size: 8px;
+  color: #5a685e;
+  font-size: 12px;
 }
 
 .coupon-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .coupon-cell__ticket {
   display: grid;
-  width: 33px;
-  height: 33px;
+  width: 40px;
+  height: 40px;
   flex: 0 0 auto;
   place-items: center;
   border: 1px dashed var(--terracotta);
-  border-radius: 6px;
+  border-radius: 7px;
   background: #fdf0e9;
   color: var(--terracotta);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 18px;
 }
 
 .coupon-cell div:last-child {
@@ -366,37 +366,37 @@ onMounted(loadData)
 
 .coupon-cell strong {
   color: var(--ink);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .coupon-cell span {
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
 }
 
 .discount-text {
   color: var(--terracotta);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 500;
 }
 
 .coupon-status {
-  padding: 2px 7px;
-  border-radius: 99px;
+  padding: 2px 8px;
+  border-radius: 119px;
   background: #eaf3ec;
   color: #527a5f;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .coupon-status.is-ended {
   background: #f2eee4;
-  color: #948d80;
+  color: #6b7469;
 }
 
 .coupon-actions {
   display: flex;
-  gap: 7px;
+  gap: 8px;
 }
 
 .coupon-actions button {
@@ -407,7 +407,7 @@ onMounted(loadData)
   border: 0;
   background: transparent;
   color: var(--forest);
-  font-size: 8px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -416,20 +416,20 @@ onMounted(loadData)
 }
 
 .coupon-actions svg {
-  width: 10px;
+  width: 12px;
 }
 
 .coupon-pagination {
   display: flex;
   justify-content: flex-end;
-  padding: 12px 16px;
+  padding: 14px 19px;
   border-top: 1px solid #eee8dc;
 }
 
 .coupon-form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 12px;
+  gap: 12px 14px;
 }
 
 .coupon-form__grid .span-2 {
@@ -437,38 +437,38 @@ onMounted(loadData)
 }
 
 .coupon-form__grid .field-label {
-  margin-bottom: 4px;
-  font-size: 8px;
+  margin-bottom: 5px;
+  font-size: 12px;
 }
 
 .coupon-form__grid :deep(.el-input__wrapper),
 .coupon-form__grid :deep(.el-select__wrapper),
 .coupon-form__grid :deep(.el-input-number) {
-  border-radius: 7px;
-  font-size: 9px;
+  border-radius: 8px;
+  font-size: 13px;
 }
 
 .coupon-form__note {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 14px;
-  padding: 9px;
-  border-radius: 7px;
+  gap: 6px;
+  margin-top: 17px;
+  padding: 11px;
+  border-radius: 8px;
   background: #faf6eb;
   color: #9b793d;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .coupon-form__note svg {
-  width: 12px;
+  width: 14px;
 }
 
 @media (max-width: 768px) {
   .coupon-summary {
     flex-wrap: wrap;
-    gap: 15px;
-    padding: 13px;
+    gap: 18px;
+    padding: 16px;
   }
   .coupon-summary > p {
     width: 100%;

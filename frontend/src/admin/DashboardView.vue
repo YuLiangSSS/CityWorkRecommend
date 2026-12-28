@@ -58,35 +58,35 @@ const trendOption = computed(() => ({
     trigger: 'axis',
     backgroundColor: 'rgba(255,253,247,.97)',
     borderColor: '#e5dfd1',
-    textStyle: { color: '#21322b', fontSize: 11 }
+    textStyle: { color: '#21322b', fontSize: 13 }
   },
   legend: {
     top: 0,
     right: 0,
-    itemWidth: 8,
-    itemHeight: 8,
+    itemWidth: 10,
+    itemHeight: 10,
     icon: 'circle',
-    textStyle: { color: '#7d877f', fontSize: 9 }
+    textStyle: { color: '#7d877f', fontSize: 12 }
   },
-  grid: { left: 42, right: 20, top: 38, bottom: 28 },
+  grid: { left: 46, right: 20, top: 42, bottom: 32 },
   xAxis: {
     type: 'category',
     boundaryGap: false,
     data: trend.value.map((item) => item.date),
     axisLine: { lineStyle: { color: '#e5dfd1' } },
     axisTick: { show: false },
-    axisLabel: { color: '#9aa39c', fontSize: 8, interval: days.value === 30 ? 4 : 0 }
+    axisLabel: { color: '#7d877f', fontSize: 12, interval: days.value === 30 ? 4 : 0 }
   },
   yAxis: [
     {
       type: 'value',
       splitLine: { lineStyle: { color: '#f0ece2' } },
-      axisLabel: { color: '#9aa39c', fontSize: 8 }
+      axisLabel: { color: '#7d877f', fontSize: 12 }
     },
     {
       type: 'value',
       splitLine: { show: false },
-      axisLabel: { color: '#9aa39c', fontSize: 8 }
+      axisLabel: { color: '#7d877f', fontSize: 12 }
     }
   ],
   series: [
@@ -171,7 +171,7 @@ const heatmapOption = computed(() => ({
     calculable: false,
     itemWidth: 6,
     itemHeight: 55,
-    textStyle: { color: '#9aa39c', fontSize: 7 },
+    textStyle: { color: '#7d877f', fontSize: 10 },
     inRange: { color: ['#dce9df', '#7fa58f', '#E66A3C'] }
   },
   series: [
@@ -205,7 +205,7 @@ const heatmapOption = computed(() => ({
         show: true,
         formatter: '{b}',
         color: '#8b968e',
-        fontSize: 10,
+        fontSize: 12,
         fontWeight: 600
       }
     }
@@ -233,7 +233,7 @@ const funnelOption = computed(() => ({
         position: 'inside',
         formatter: '{b}',
         color: '#fff',
-        fontSize: 9
+        fontSize: 12
       },
       itemStyle: { borderWidth: 0, borderRadius: 4 },
       color: ['#1F4E3D', '#4C7564', '#789987', '#C0A36A', '#E66A3C'],
@@ -248,14 +248,14 @@ const recommendOption = computed(() => ({
   xAxis: {
     type: 'value',
     splitLine: { lineStyle: { color: '#f1ede4' } },
-    axisLabel: { color: '#9aa39c', fontSize: 8 }
+    axisLabel: { color: '#7d877f', fontSize: 12 }
   },
   yAxis: {
     type: 'category',
     data: recommend.value.map((item) => item.name),
     axisLine: { show: false },
     axisTick: { show: false },
-    axisLabel: { color: '#7d877f', fontSize: 9 }
+    axisLabel: { color: '#7d877f', fontSize: 12 }
   },
   series: [
     {
@@ -269,7 +269,7 @@ const recommendOption = computed(() => ({
         show: true,
         position: 'right',
         color: '#7d877f',
-        fontSize: 8,
+        fontSize: 11,
         formatter: (params) => `${recommend.value[params.dataIndex]?.conversion || 0}%`
       }
     }
@@ -392,20 +392,20 @@ onMounted(loadDashboard)
 <style scoped>
 .admin-refresh {
   display: inline-flex;
-  height: 34px;
+  height: 41px;
   align-items: center;
-  gap: 5px;
-  padding: 0 12px;
+  gap: 6px;
+  padding: 0 14px;
   border: 1px solid #ddd6c8;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fffdf7;
   color: var(--forest);
-  font-size: 9px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .admin-refresh svg {
-  width: 12px;
+  width: 14px;
 }
 
 .admin-refresh:disabled {
@@ -415,31 +415,50 @@ onMounted(loadDashboard)
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .summary-grid :deep(.stat-card) {
-  min-height: 130px;
-  padding: 17px;
-  border-radius: 13px;
+  min-height: 156px;
+  padding: 20px;
+  border-radius: 16px;
 }
 
 .summary-grid :deep(.stat-card__value) {
-  font-size: 26px;
+  font-size: 30px;
+}
+
+.summary-grid :deep(.stat-card__label) {
+  font-size: 14px;
+}
+
+.summary-grid :deep(.stat-card__delta),
+.summary-grid :deep(.stat-card__caption),
+.summary-grid :deep(.stat-card__value small) {
+  font-size: 12px;
+}
+
+.summary-grid :deep(.stat-card__icon) {
+  width: 40px;
+  height: 40px;
+}
+
+.summary-grid :deep(.stat-card__icon svg) {
+  width: 18px;
 }
 
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
-  gap: 14px;
-  margin-top: 15px;
+  gap: 17px;
+  margin-top: 18px;
 }
 
 .panel {
   min-width: 0;
-  padding: 20px;
+  padding: 24px;
   border: 1px solid #e2dccf;
-  border-radius: 14px;
+  border-radius: 17px;
   background: #fffdf7;
   box-shadow: 0 2px 10px rgba(30, 54, 43, 0.025);
 }
@@ -461,13 +480,13 @@ onMounted(loadDashboard)
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 9px;
+  gap: 12px;
+  margin-bottom: 11px;
 }
 
 .panel__eyebrow {
-  color: #b48a4b;
-  font-size: 6.5px;
+  color: #8f682c;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -476,36 +495,36 @@ onMounted(loadDashboard)
   margin-top: 2px;
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 23px;
   font-weight: 600;
   line-height: 1.3;
 }
 
 .panel__hint {
-  color: #aaa398;
-  font-size: 7px;
+  color: #677168;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .panel__head-icon {
-  width: 18px;
+  width: 22px;
   color: #8aa393;
 }
 
 .panel__toggle {
   display: flex;
   padding: 2px;
-  border-radius: 6px;
+  border-radius: 7px;
   background: #f4f0e6;
 }
 
 .panel__toggle button {
-  padding: 4px 8px;
+  padding: 5px 10px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
-  color: #a39c90;
-  font-size: 7px;
+  color: #677168;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -518,30 +537,30 @@ onMounted(loadDashboard)
 .recommend-foot {
   display: flex;
   justify-content: space-between;
-  margin-top: 5px;
-  color: #aaa398;
-  font-size: 7px;
+  margin-top: 6px;
+  color: #677168;
+  font-size: 12px;
 }
 
 .recommend-foot span {
   display: ellipsis;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .recommend-foot i {
   display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-right: 4px;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
   border-radius: 50%;
 }
 
 .rate-list {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-top: 12px;
+  gap: 24px;
+  padding-top: 14px;
 }
 
 .rate-item__head {
@@ -552,21 +571,21 @@ onMounted(loadDashboard)
 
 .rate-item__head span {
   color: var(--ink-soft);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .rate-item__head strong {
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 23px;
+  font-size: 27px;
   font-weight: 500;
 }
 
 .rate-item__bar {
-  height: 5px;
-  margin-top: 6px;
+  height: 6px;
+  margin-top: 7px;
   overflow: hidden;
-  border-radius: 99px;
+  border-radius: 119px;
   background: #f0ece2;
 }
 
@@ -578,43 +597,43 @@ onMounted(loadDashboard)
 
 .rate-item small {
   display: block;
-  margin-top: 4px;
-  color: #aaa398;
-  font-size: 7px;
+  margin-top: 5px;
+  color: #677168;
+  font-size: 12px;
 }
 
 .rate-meta {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-  margin-top: 3px;
-  padding-top: 15px;
+  gap: 11px;
+  margin-top: 4px;
+  padding-top: 18px;
   border-top: 1px dashed #e5dfd1;
 }
 
 .rate-meta div {
   display: flex;
   flex-direction: column;
-  padding: 10px;
-  border-radius: 8px;
+  padding: 12px;
+  border-radius: 10px;
   background: #f7f4eb;
 }
 
 .rate-meta span {
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
 }
 
 .rate-meta strong {
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 500;
 }
 
 .rate-meta small {
-  color: #aaa398;
-  font-size: 6px;
+  color: #677168;
+  font-size: 11px;
 }
 
 .rate-meta small.is-warn {
@@ -622,22 +641,22 @@ onMounted(loadDashboard)
 }
 
 .ops-list {
-  padding-top: 5px;
+  padding-top: 6px;
 }
 
 .ops-list > div {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 9px 0;
+  gap: 10px;
+  padding: 11px 0;
   border-bottom: 1px dashed #e5dfd1;
 }
 
 .ops-list__dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   flex: 0 0 auto;
-  margin-top: 5px;
+  margin-top: 6px;
   border-radius: 50%;
 }
 
@@ -661,33 +680,33 @@ onMounted(loadDashboard)
 
 .ops-list strong {
   color: var(--ink);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .ops-list small {
   margin-top: 1px;
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
 }
 
 .ops-list em {
   color: #8a998e;
-  font-size: 7px;
+  font-size: 12px;
   font-style: normal;
 }
 
 .ops-callout {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 13px;
-  padding: 11px;
-  border-radius: 9px;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 13px;
+  border-radius: 11px;
   background: #f1f5ef;
 }
 
 .ops-callout > svg:first-child {
-  width: 18px;
+  width: 22px;
   color: var(--forest);
 }
 
@@ -697,18 +716,18 @@ onMounted(loadDashboard)
 
 .ops-callout strong {
   color: var(--forest);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .ops-callout p {
   margin-top: 2px;
   color: #89968b;
-  font-size: 6.5px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
 .ops-callout > svg:last-child {
-  width: 13px;
+  width: 16px;
   color: var(--terracotta);
 }
 
@@ -730,37 +749,37 @@ onMounted(loadDashboard)
 @media (max-width: 768px) {
   .summary-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 10px;
   }
   .summary-grid :deep(.stat-card) {
-    min-height: 112px;
-    padding: 13px;
+    min-height: 134px;
+    padding: 16px;
   }
   .summary-grid :deep(.stat-card__value) {
-    font-size: 23px;
+    font-size: 27px;
   }
   .summary-grid :deep(.stat-card__label) {
-    font-size: 9px;
+    font-size: 13px;
   }
   .summary-grid :deep(.stat-card__icon) {
-    width: 27px;
-    height: 27px;
+    width: 32px;
+    height: 32px;
   }
   .dashboard-grid {
-    gap: 10px;
-    margin-top: 10px;
+    gap: 12px;
+    margin-top: 12px;
   }
   .panel {
-    padding: 15px;
+    padding: 18px;
   }
   .panel__head h2 {
-    font-size: 17px;
+    font-size: 21px;
   }
   .panel__hint {
     display: none;
   }
   .panel :deep(.base-chart) {
-    min-height: 250px;
+    min-height: 300px;
   }
 }
 </style>

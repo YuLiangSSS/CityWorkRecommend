@@ -23,14 +23,14 @@ const sum = computed(() => Object.values(weights).reduce((total, value) => total
 const previewOption = computed(() => ({
   tooltip: { trigger: 'axis' },
   grid: { left: 30, right: 15, top: 20, bottom: 25 },
-  xAxis: { type: 'category', data: weightItems.map((item) => item.short), axisTick: { show: false }, axisLine: { lineStyle: { color: '#e5dfd1' } }, axisLabel: { color: '#7d877f', fontSize: 8 } },
-  yAxis: { type: 'value', max: 100, splitLine: { lineStyle: { color: '#f3efe6' } }, axisLabel: { color: '#9aa39c', fontSize: 8 } },
+  xAxis: { type: 'category', data: weightItems.map((item) => item.short), axisTick: { show: false }, axisLine: { lineStyle: { color: '#e5dfd1' } }, axisLabel: { color: '#7d877f', fontSize: 12 } },
+  yAxis: { type: 'value', max: 100, splitLine: { lineStyle: { color: '#f3efe6' } }, axisLabel: { color: '#7d877f', fontSize: 12 } },
   series: [
     {
       type: 'bar',
       barWidth: 26,
       data: weightItems.map((item) => ({ value: weights[item.key], itemStyle: { color: item.color, borderRadius: [5, 5, 0, 0] } })),
-      label: { show: true, position: 'top', color: '#7d877f', fontSize: 8, formatter: '{c}%' }
+      label: { show: true, position: 'top', color: '#7d877f', fontSize: 12, formatter: '{c}%' }
     }
   ]
 }))
@@ -169,20 +169,20 @@ onMounted(loadConfigs)
 <style scoped>
 .algo-btn {
   display: inline-flex;
-  height: 34px;
+  height: 41px;
   align-items: center;
-  gap: 4px;
-  padding: 0 13px;
+  gap: 5px;
+  padding: 0 16px;
   border: 1px solid var(--forest);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--forest);
   color: #fffdf7;
-  font-size: 9px;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .algo-btn svg {
-  width: 12px;
+  width: 14px;
 }
 
 .algo-btn--ghost {
@@ -194,16 +194,16 @@ onMounted(loadConfigs)
 .algo-note {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  padding: 14px 17px;
-  border-radius: 11px;
+  gap: 12px;
+  margin-bottom: 17px;
+  padding: 17px 20px;
+  border-radius: 13px;
   background: #183d30;
   color: #fffdf7;
 }
 
 .algo-note > svg {
-  width: 19px;
+  width: 23px;
   color: #d4b473;
 }
 
@@ -214,17 +214,17 @@ onMounted(loadConfigs)
 }
 
 .algo-note strong {
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .algo-note span {
-  color: rgba(247, 243, 232, 0.52);
-  font-size: 7px;
+  color: rgba(247, 243, 232, 0.7);
+  font-size: 12px;
 }
 
 .algo-note em {
   color: #9bc2a7;
-  font-size: 7px;
+  font-size: 12px;
   font-style: normal;
 }
 
@@ -235,7 +235,7 @@ onMounted(loadConfigs)
 .algo-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
-  gap: 14px;
+  gap: 17px;
 }
 
 .algo-panel,
@@ -243,24 +243,24 @@ onMounted(loadConfigs)
 .algo-info,
 .algo-warn {
   border: 1px solid #e2dccf;
-  border-radius: 13px;
+  border-radius: 16px;
   background: #fffdf7;
 }
 
 .algo-panel {
-  padding: 23px;
+  padding: 28px;
 }
 
 .algo-panel__head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .algo-panel__eyebrow {
-  color: #b48a4b;
-  font-size: 6.5px;
+  color: #8f682c;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -269,25 +269,25 @@ onMounted(loadConfigs)
   margin-top: 2px;
   color: var(--forest-deep);
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 25px;
   font-weight: 600;
 }
 
 .algo-presets {
   display: flex;
-  gap: 3px;
+  gap: 4px;
   padding: 2px;
-  border-radius: 6px;
+  border-radius: 7px;
   background: #f5f0e5;
 }
 
 .algo-presets button {
-  padding: 4px 7px;
+  padding: 5px 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 5px;
   background: transparent;
-  color: #9aa39c;
-  font-size: 7px;
+  color: #5f6b63;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -297,11 +297,11 @@ onMounted(loadConfigs)
 }
 
 .weight-list {
-  margin-top: 24px;
+  margin-top: 29px;
 }
 
 .weight-item {
-  margin-bottom: 24px;
+  margin-bottom: 29px;
 }
 
 .weight-item__head {
@@ -313,37 +313,37 @@ onMounted(loadConfigs)
 .weight-item__head > div {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .weight-item__dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
 }
 
 .weight-item__head strong {
   color: var(--ink-soft);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .weight-item__value {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 500;
   line-height: 1;
 }
 
 .weight-item > p {
-  margin: 5px 0 0 13px;
-  color: #aaa398;
-  font-size: 7px;
+  margin: 6px 0 0 16px;
+  color: #677168;
+  font-size: 12px;
   line-height: 1.6;
 }
 
 .weight-item :deep(.el-slider) {
-  margin: 11px 0 0;
+  margin: 13px 0 0;
   --el-slider-height: 4px;
 }
 
@@ -352,14 +352,14 @@ onMounted(loadConfigs)
 }
 
 .weight-item :deep(.el-slider__button) {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-width: 2px;
 }
 
 .algo-advanced {
-  margin-top: 27px;
-  padding-top: 19px;
+  margin-top: 32px;
+  padding-top: 23px;
   border-top: 1px dashed #e5dfd1;
 }
 
@@ -368,121 +368,121 @@ onMounted(loadConfigs)
   align-items: center;
   justify-content: space-between;
   color: var(--ink-soft);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .algo-advanced__head small {
-  color: #c2baad;
-  font-size: 6px;
+  color: #857d6e;
+  font-size: 11px;
   letter-spacing: 0.13em;
 }
 
 .algo-advanced__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 12px;
+  gap: 17px;
+  margin-top: 14px;
 }
 
 .algo-advanced .field-label {
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .algo-aside {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 16px;
 }
 
 .algo-preview {
-  padding: 20px;
+  padding: 24px;
 }
 
 .algo-preview__sum {
   color: var(--terracotta);
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: 29px;
   font-weight: 500;
 }
 
 .algo-normalize {
   width: 100%;
-  padding: 8px;
+  padding: 10px;
   border: 1px dashed #cfc5b4;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #faf7ef;
   color: var(--forest);
-  font-size: 8px;
+  font-size: 12px;
   cursor: pointer;
 }
 
 .algo-info {
-  padding: 20px;
+  padding: 24px;
 }
 
 .algo-info__head {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: var(--forest);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .algo-info__head svg {
-  width: 14px;
+  width: 17px;
   color: var(--terracotta);
 }
 
 .algo-info > p {
-  margin-top: 8px;
-  color: #8d978e;
-  font-size: 8px;
+  margin-top: 10px;
+  color: #5a685e;
+  font-size: 12px;
   line-height: 1.8;
 }
 
 .algo-info__list {
-  margin-top: 15px;
+  margin-top: 18px;
 }
 
 .algo-info__list div {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 0;
+  padding: 8px 0;
   border-top: 1px dashed #e5dfd1;
 }
 
 .algo-info__list span {
-  color: #a39c90;
+  color: #677168;
   font-family: monospace;
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .algo-info__list strong {
   color: var(--ink-soft);
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .algo-warn {
   display: flex;
-  gap: 8px;
-  padding: 15px;
+  gap: 10px;
+  padding: 18px;
   border-color: #e8d9bd;
   background: #faf6eb;
 }
 
 .algo-warn svg {
-  width: 15px;
+  width: 18px;
   flex: 0 0 auto;
   color: #a68444;
 }
 
 .algo-warn p {
   color: #957842;
-  font-size: 7px;
+  font-size: 12px;
   line-height: 1.8;
 }
 
@@ -503,24 +503,24 @@ onMounted(loadConfigs)
   .algo-note {
     align-items: flex-start;
     flex-wrap: wrap;
-    padding: 12px;
+    padding: 14px;
   }
   .algo-note div {
     flex-basis: calc(100% - 29px);
   }
   .algo-note em {
     width: 100%;
-    padding-left: 29px;
+    padding-left: 35px;
   }
   .algo-panel {
-    padding: 16px;
+    padding: 19px;
   }
   .algo-panel__head {
     display: block;
   }
   .algo-presets {
     width: fit-content;
-    margin-top: 10px;
+    margin-top: 12px;
   }
   .algo-aside {
     display: flex;

@@ -172,14 +172,14 @@ async function logout() {
 
 <style scoped>
 .admin-shell {
-  --sidebar-width: 238px;
+  --sidebar-width: 272px;
   display: flex;
   min-height: 100vh;
   background: #f1eee5;
 }
 
 .admin-shell.is-collapsed {
-  --sidebar-width: 82px;
+  --sidebar-width: 96px;
 }
 
 .admin-sidebar {
@@ -213,7 +213,7 @@ async function logout() {
 
 .admin-sidebar__top {
   display: flex;
-  height: 78px;
+  height: 86px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
@@ -229,15 +229,15 @@ async function logout() {
 
 .admin-brand__seal {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(247, 243, 232, 0.38);
+  border: 1px solid rgba(247, 243, 232, 0.55);
   border-radius: 50%;
   color: var(--ivory);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 20px;
 }
 
 .admin-brand div {
@@ -249,20 +249,20 @@ async function logout() {
 .admin-brand strong {
   color: var(--ivory);
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 22px;
   letter-spacing: 0.18em;
 }
 
 .admin-brand small {
-  color: rgba(247, 243, 232, 0.35);
-  font-size: 6px;
+  color: rgba(247, 243, 232, 0.55);
+  font-size: 11px;
   letter-spacing: 0.12em;
 }
 
 .admin-sidebar__collapse {
   display: grid;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   place-items: center;
   border: 0;
@@ -273,16 +273,16 @@ async function logout() {
 }
 
 .admin-sidebar__collapse svg {
-  width: 13px;
+  width: 16px;
 }
 
 .admin-sidebar__tag {
-  margin: 0 20px 15px;
-  padding: 6px 10px;
+  margin: 0 20px 18px;
+  padding: 7px 12px;
   border: 1px solid rgba(201, 167, 93, 0.22);
   border-radius: 7px;
-  color: #b99a62;
-  font-size: 7px;
+  color: #c8a971;
+  font-size: 12px;
   letter-spacing: 0.12em;
   white-space: nowrap;
 }
@@ -299,14 +299,14 @@ async function logout() {
 }
 
 .admin-nav__group {
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .admin-nav__label {
   display: block;
-  padding: 0 10px 5px;
-  color: rgba(247, 243, 232, 0.26);
-  font-size: 7px;
+  padding: 0 12px 8px;
+  color: rgba(247, 243, 232, 0.62);
+  font-size: 12px;
   letter-spacing: 0.15em;
   white-space: nowrap;
 }
@@ -315,13 +315,13 @@ async function logout() {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 39px;
-  margin-bottom: 2px;
-  padding: 0 10px;
-  border-radius: 8px;
-  color: rgba(247, 243, 232, 0.55);
-  font-size: 10px;
+  gap: 12px;
+  height: 48px;
+  margin-bottom: 4px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: rgba(247, 243, 232, 0.72);
+  font-size: 15px;
   white-space: nowrap;
   transition: background 0.2s ease, color 0.2s ease;
 }
@@ -337,8 +337,8 @@ async function logout() {
 }
 
 .admin-nav__item svg {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   flex: 0 0 auto;
   opacity: 0.72;
 }
@@ -351,8 +351,8 @@ async function logout() {
 .admin-nav__item i {
   position: absolute;
   right: -12px;
-  width: 3px;
-  height: 18px;
+  width: 4px;
+  height: 22px;
   border-radius: 3px 0 0 3px;
   background: #d4b473;
 }
@@ -366,7 +366,7 @@ async function logout() {
   align-items: center;
   gap: 5px;
   color: rgba(247, 243, 232, 0.5);
-  font-size: 8px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -375,13 +375,13 @@ async function logout() {
 }
 
 .admin-sidebar__back svg {
-  width: 11px;
+  width: 14px;
 }
 
 .admin-sidebar__version {
   margin-top: 17px;
-  color: rgba(247, 243, 232, 0.16);
-  font-size: 5.5px;
+  color: rgba(247, 243, 232, 0.52);
+  font-size: 11px;
   letter-spacing: 0.1em;
   white-space: nowrap;
 }
@@ -429,11 +429,11 @@ async function logout() {
   z-index: 50;
   top: 0;
   display: flex;
-  height: 68px;
+  height: 72px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
+  padding: 0 32px;
   border-bottom: 1px solid #e1dbce;
   background: rgba(248, 245, 237, 0.9);
   backdrop-filter: blur(14px);
@@ -443,7 +443,7 @@ async function logout() {
 .admin-topbar__right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .admin-topbar__menu {
@@ -464,8 +464,8 @@ async function logout() {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #98a09a;
-  font-size: 9px;
+  color: #5f6b63;
+  font-size: 14px;
 }
 
 .admin-breadcrumb i {
@@ -479,14 +479,14 @@ async function logout() {
 }
 
 .admin-topbar__date {
-  color: #9ca49d;
-  font-size: 8px;
+  color: #6f7a70;
+  font-size: 13px;
 }
 
 .admin-role {
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: 99px;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.03em;
 }
@@ -516,14 +516,14 @@ async function logout() {
 
 .admin-user__avatar {
   display: grid;
-  width: 31px;
-  height: 31px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border-radius: 50%;
   background: linear-gradient(135deg, #b4c6b6, var(--forest));
   color: white;
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 18px;
 }
 
 .admin-user div {
@@ -533,18 +533,18 @@ async function logout() {
 
 .admin-user strong {
   color: var(--ink);
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .admin-user small {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .admin-topbar__logout {
   display: grid;
-  width: 31px;
-  height: 31px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   place-items: center;
   border: 1px solid #ded8ca;
@@ -560,21 +560,21 @@ async function logout() {
 }
 
 .admin-topbar__logout svg {
-  width: 13px;
+  width: 16px;
 }
 
 .admin-content {
   width: 100%;
   flex: 1;
-  padding: 25px 28px 35px;
+  padding: 28px 32px 40px;
 }
 
 .admin-footer {
   display: flex;
   justify-content: space-between;
-  padding: 0 28px 20px;
-  color: #b2aaa0;
-  font-size: 7px;
+  padding: 0 32px 22px;
+  color: #77806f;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -584,7 +584,7 @@ async function logout() {
 
 @media (max-width: 1000px) {
   .admin-shell {
-    --sidebar-width: 82px;
+    --sidebar-width: 96px;
   }
   .admin-sidebar .admin-brand div,
   .admin-sidebar .admin-sidebar__tag,
@@ -614,7 +614,7 @@ async function logout() {
     display: block;
   }
   .admin-sidebar {
-    width: 238px;
+    width: 272px;
     transform: translateX(-100%);
     transition: transform 0.3s var(--ease);
   }
@@ -654,7 +654,7 @@ async function logout() {
     backdrop-filter: blur(2px);
   }
   .admin-topbar {
-    height: 59px;
+    height: 64px;
     padding: 0 14px;
   }
   .admin-topbar__menu {
