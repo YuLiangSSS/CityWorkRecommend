@@ -63,3 +63,8 @@ git push origin master
 
 - 推送 `2b82b1a fix(admin): enlarge admin typography and sync built static assets` 到 master，自动发布 **springboot-ylwq-019**（2026-12-29 03:36:33，1 实例服务正常）。
 - 同次将 `frontend/dist` 全量同步到 `backend/src/main/resources/static`（新 index `index-BsrSXjQq.js`），新增 `pnpm run build:static`。验证：线上 `/admin/dashboard` 返回新 index；`/api/meta/app` mapConfigured=true。
+
+## 2026-12-29 04:02 更新：账号退出登录与商家入口修复上线 → 020
+
+- 推送 `67cea15 fix(auth): restore user-side logout for admin and merchant accounts` → 微信云托管自动发布 **springboot-ylwq-020**（2026-12-29 04:02:30，1 实例服务正常）。
+- 线上 `/admin/dashboard` 返回新 `index-B8NlSx2v.js`；`/api/meta/app` mapConfigured=true。
