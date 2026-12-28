@@ -5,6 +5,7 @@ import { Plus, Search, EditPen, View, Bottom, Top, Delete, RefreshRight, Locatio
 import AdminPageHeader from '@/components/AdminPageHeader.vue'
 import SmartImage from '@/components/SmartImage.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import TencentMapPicker from '@/components/TencentMapPicker.vue'
 import { adminApi } from '@/api/admin'
 import { difficultyText, formatDistance, formatDuration } from '@/utils/format'
 
@@ -13,7 +14,7 @@ const routes = ref([])
 const total = ref(0)
 const page = ref(1)
 const size = ref(8)
-const filters = reactive({ keyword: '', status: '' })
+const filters = reactive({ keyword: '', status: '', source: '' })
 const dialogOpen = ref(false)
 const editingId = ref(null)
 const saving = ref(false)
@@ -49,6 +50,8 @@ const emptyForm = () => ({
 const form = reactive(emptyForm())
 
 const tagsText = ref('')
+const statCounts = reactive({ official: 0, pending: 0 })
+const cityOptions = ['杭州', '上海', '北京', '南京', '成都', '西安', '厦门', '青岛', '苏州', '重庆', '广州', '大理', '柳州']
 
 async function loadRoutes() {
   loading.value = true
@@ -56,6 +59,7 @@ async function loadRoutes() {
     const data = await adminApi.getRoutes({
       keyword: filters.keyword || undefined,
       status: filters.status || undefined,
+      official: filters.source === 'official' ? true : (filters.source === 'custom' ? false : undefined),
       page: page.value,
       size: size.value
     })
@@ -68,6 +72,17 @@ async function loadRoutes() {
   }
 }
 
+async function loadCounts() {
+  try {
+    const [official, pending] = await Promise.all([
+      adminApi.getRoutes({ official: true, page: 1, size: 1 }),
+      adminApi.getRoutes({ status: 'PENDING', official: false, page: 1, size: 1 })
+    ])
+    statCounts.official = official.total || 0
+    statCounts.pending = pending.total || 0
+  } catch (error) {}
+}
+
 function search() {
   page.value = 1
   loadRoutes()
@@ -76,8 +91,42 @@ function search() {
 function resetFilters() {
   filters.keyword = ''
   filters.status = ''
+  filters.source = ''
   page.value = 1
   loadRoutes()
+}
+
+function onMapPick(point) {
+  form.spots.push({ name: '', lat: point.lat, lng: point.lng, description: '', stayMinutes: 15 })
+  ElMessage.success(`已在地图上添加第 ${form.spots.length} 个打卡点，请填写名称`)
+}
+
+async function approveCustomRoute(route) {
+  try {
+    await ElMessageBox.confirm(`确认通过「${route.title}」并上线？`, '通过自定义路线', { confirmButtonText: '确认通过', cancelButtonText: '取消', type: 'warning' })
+    await adminApi.reviewCustomRoute(route.id, { approve: true, reason: '管理员复核通过' })
+    ElMessage.success('已通过，自定义路线已上线')
+    loadRoutes()
+    loadCounts()
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') ElMessage.error(error.message || '操作失败')
+  }
+}
+
+async function rejectCustomRoute(route) {
+  try {
+    const { value } = await ElMessageBox.prompt('填写驳回原因，会通知用户并返还本次自定义路线次数。', '驳回自定义路线', {
+      inputPlaceholder: '例如：路线节点跨度过大，不符合 CityWalk',
+      confirmButtonText: '确认驳回',
+      cancelButtonText: '取消'
+    })
+    await adminApi.reviewCustomRoute(route.id, { approve: false, reason: value || '管理员复核不通过' })
+    ElMessage.success('已驳回，次数已返还')
+    loadRoutes()
+    loadCounts()
+  } catch (error) {
+    if (error !== 'cancel' && error !== 'close') ElMessage.error(error.message || '操作失败')
+  }
 }
 
 function openCreate() {
@@ -203,20 +252,23 @@ async function toggleStatus(route) {
   }
 }
 
-onMounted(loadRoutes)
+onMounted(() => {
+  loadRoutes()
+  loadCounts()
+})
 </script>
 
 <template>
   <div class="admin-routes">
-    <AdminPageHeader eyebrow="Official route library" title="官方路线库" description="维护杭州与上海的城市漫步路线、途经点与上下架状态。">
+    <AdminPageHeader eyebrow="Official route library" title="官方路线库" description="维护全国 CityWalk 官方路线与途经点；VIP 用户提交的自定义路线在这里复核。">
       <button class="route-btn route-btn--ghost" @click="loadRoutes"><RefreshRight /> 刷新</button>
       <button class="route-btn" @click="openCreate"><Plus /> 新增路线</button>
     </AdminPageHeader>
 
     <section class="route-stats">
       <div><span>路线总数</span><strong>{{ total }}</strong><small>含上架与下架</small></div>
-      <div><span>杭州路线</span><strong>6</strong><small>西湖 · 龙井 · 西溪</small></div>
-      <div><span>上海路线</span><strong>4</strong><small>梧桐 · 苏州河 · 外滩</small></div>
+      <div><span>官方路线</span><strong>{{ statCounts.official }}</strong><small>默认归属官方</small></div>
+      <div><span>待审核自定义</span><strong>{{ statCounts.pending }}</strong><small>VIP 用户提交</small></div>
       <div><span>平均评分</span><strong>4.7</strong><small>来自真实漫步者</small></div>
       <div class="route-stats__tip"><Location /> 新路线发布后会立即进入用户端检索与推荐池。</div>
     </section>
@@ -227,6 +279,12 @@ onMounted(loadRoutes)
         <el-select v-model="filters.status" placeholder="上下架状态" clearable @change="search">
           <el-option label="已上架" value="PUBLISHED" />
           <el-option label="已下架" value="OFFLINE" />
+          <el-option label="待审核（自定义）" value="PENDING" />
+          <el-option label="已驳回（自定义）" value="REJECTED" />
+        </el-select>
+        <el-select v-model="filters.source" placeholder="路线来源" clearable @change="search">
+          <el-option label="官方路线" value="official" />
+          <el-option label="用户自定义" value="custom" />
         </el-select>
         <button class="route-btn route-btn--primary" @click="search">查询</button>
         <button class="route-btn route-btn--text" @click="resetFilters">重置</button>
@@ -242,6 +300,9 @@ onMounted(loadRoutes)
           </template>
         </el-table-column>
         <el-table-column prop="city" label="城市" width="80" />
+        <el-table-column label="来源" width="100">
+          <template #default="{ row }">{{ row.official ? '官方' : '用户自定义' }}</template>
+        </el-table-column>
         <el-table-column label="距离 / 时长" width="180">
           <template #default="{ row }">{{ formatDistance(row.distance) }} · {{ formatDuration(row.duration) }}</template>
         </el-table-column>
@@ -256,17 +317,23 @@ onMounted(loadRoutes)
         </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
-            <span class="publish-status" :class="{ 'is-offline': row.status === 'OFFLINE' }">{{ row.status === 'PUBLISHED' ? '已上架' : '已下架' }}</span>
+            <span class="publish-status" :class="{ 'is-offline': row.status === 'OFFLINE' || row.status === 'REJECTED' }">{{ row.status === 'PUBLISHED' ? '已上架' : row.status === 'OFFLINE' ? '已下架' : row.status === 'PENDING' ? '待审核' : row.status === 'REJECTED' ? '已驳回' : row.status }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="185" fixed="right">
           <template #default="{ row }">
             <div class="route-actions">
-              <button @click="openEdit(row)"><EditPen /> 编辑</button>
-              <button :class="{ 'is-danger': row.status === 'PUBLISHED' }" @click="toggleStatus(row)">
-                <Bottom v-if="row.status === 'PUBLISHED'" /><Top v-else />
-                {{ row.status === 'PUBLISHED' ? '下架' : '上架' }}
-              </button>
+              <template v-if="!row.official && row.status === 'PENDING'">
+                <button @click="approveCustomRoute(row)">通过</button>
+                <button class="is-danger" @click="rejectCustomRoute(row)">驳回</button>
+              </template>
+              <template v-else>
+                <button @click="openEdit(row)"><EditPen /> 编辑</button>
+                <button :class="{ 'is-danger': row.status === 'PUBLISHED' }" @click="toggleStatus(row)">
+                  <Bottom v-if="row.status === 'PUBLISHED'" /><Top v-else />
+                  {{ row.status === 'PUBLISHED' ? '下架' : '上架' }}
+                </button>
+              </template>
             </div>
           </template>
         </el-table-column>
@@ -286,7 +353,7 @@ onMounted(loadRoutes)
           <div class="route-form__grid">
             <div class="span-2"><label class="field-label">路线标题</label><el-input v-model="form.title" maxlength="40" placeholder="例如：西湖十景 · 晨雾漫行" /></div>
             <div class="span-2"><label class="field-label">副标题</label><el-input v-model="form.subtitle" maxlength="60" placeholder="用一句话说清这条路的味道" /></div>
-            <div><label class="field-label">城市</label><el-select v-model="form.city" style="width: 100%"><el-option label="杭州" value="杭州" /><el-option label="上海" value="上海" /></el-select></div>
+            <div><label class="field-label">城市</label><el-select v-model="form.city" style="width: 100%"><el-option v-for="city in cityOptions" :key="city" :label="city" :value="city" /></el-select></div>
             <div><label class="field-label">区域</label><el-input v-model="form.district" placeholder="西湖区 / 徐汇区" /></div>
             <div><label class="field-label">距离（km）</label><el-input-number v-model="form.distance" :min="0.1" :step="0.1" :precision="1" style="width: 100%" /></div>
             <div><label class="field-label">预计时长（分钟）</label><el-input-number v-model="form.duration" :min="10" :step="5" style="width: 100%" /></div>
@@ -325,6 +392,12 @@ onMounted(loadRoutes)
             </div>
           </div>
           <p class="route-form__hint">也可直接按顺序填写；保存时会自动生成 order 与点位 id，地图使用 GCJ-02 坐标。</p>
+        </div>
+
+        <div class="route-form__section">
+          <div class="route-form__section-head"><span class="route-form__section-label">03 · 腾讯地图选点</span></div>
+          <TencentMapPicker :spots="form.spots" :height="300" @pick="onMapPick" />
+          <p class="route-form__hint">点击腾讯地图任意位置，会自动追加一个打卡点；请在 02 中补全名称与描述。需要配置服务端 TENCENT_MAP_KEY（app.tencent.map-key）并配置域名白名单。</p>
         </div>
       </div>
       <template #footer>

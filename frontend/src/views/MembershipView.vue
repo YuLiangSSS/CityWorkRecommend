@@ -18,6 +18,7 @@ const paid = ref(false)
 const order = ref(null)
 
 const benefits = [
+  { icon: '✎', title: '自定义路线', text: '每月 3 次，用腾讯地图亲手规划' },
   { icon: '∞', title: '不限次发起组队', text: '不再受信用契约金次数限制' },
   { icon: '✦', title: '专属推荐权重', text: '你的兴趣会被更认真地对待' },
   { icon: '◒', title: '每月商家好券', text: '沿途咖啡与面包的小惊喜' },
@@ -82,6 +83,7 @@ onMounted(loadData)
           <div><small>当前会员</small><strong>{{ membership.name }}</strong></div>
           <em>有效期至 {{ membership.expireAt }}</em>
         </div>
+        <button class="membership-custom-btn" @click="router.push('/routes/custom')">✎ VIP 专属 · 自定义 CityWalk 路线 →</button>
       </div>
       <div class="membership-hero__rings">
         <span></span><span></span><span></span>
@@ -128,7 +130,7 @@ onMounted(loadData)
         <section class="member-benefits">
           <div class="member-benefits__intro">
             <span class="eyebrow">Member perks</span>
-            <h2>会员的四个小特权</h2>
+            <h2>会员的五个小特权</h2>
             <p>不改变你看城市的方式，只是把路上的阻碍收起来。</p>
           </div>
           <div class="benefits-grid">
@@ -821,5 +823,20 @@ onMounted(loadData)
   .membership-footer .text-link {
     margin-left: 21px;
   }
+}
+
+.membership-custom-btn {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 1px solid rgba(214, 179, 106, .55);
+  border-radius: 999px;
+  background: rgba(255, 249, 232, .08);
+  color: #d6b36a;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.membership-custom-btn:hover {
+  background: rgba(255, 249, 232, .16);
 }
 </style>

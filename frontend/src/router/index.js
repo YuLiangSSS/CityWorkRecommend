@@ -25,6 +25,12 @@ const routes = [
         meta: { title: '发现路线 · 巷游 CityWalk' }
       },
       {
+        path: 'routes/custom',
+        name: 'custom-route',
+        component: () => import('@/views/CustomRouteView.vue'),
+        meta: { title: 'VIP 自定义路线 · 巷游 CityWalk', requiresAuth: true }
+      },
+      {
         path: 'routes/:id',
         name: 'route-detail',
         component: () => import('@/views/RouteDetailView.vue'),

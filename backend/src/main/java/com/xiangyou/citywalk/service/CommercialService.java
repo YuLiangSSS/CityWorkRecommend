@@ -120,9 +120,9 @@ public class CommercialService {
 
     public List<Map<String, Object>> membershipPlans() {
         return List.of(
-                plan("VIP_MONTH", "月卡", 19.90, 30, "无限发起组队 · 优先展示 · 专属标识"),
-                plan("VIP_SEASON", "季卡", 49.90, 90, "无限发起组队 · 优先展示 · 专属标识"),
-                plan("VIP_YEAR", "年卡", 168.00, 365, "无限发起组队 · 优先展示 · 专属标识")
+                plan("VIP_MONTH", "月卡", 19.90, 30, "无限发起组队 · 自定义路线 3 次/月 · 优先展示 · 专属标识"),
+                plan("VIP_SEASON", "季卡", 49.90, 90, "无限发起组队 · 自定义路线 3 次/月 · 优先展示 · 专属标识"),
+                plan("VIP_YEAR", "年卡", 168.00, 365, "无限发起组队 · 自定义路线 3 次/月 · 优先展示 · 专属标识")
         );
     }
 

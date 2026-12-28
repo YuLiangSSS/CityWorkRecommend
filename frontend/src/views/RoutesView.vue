@@ -27,7 +27,7 @@ const loading = ref(true)
 const error = ref('')
 const showFilters = ref(false)
 
-const cities = ['杭州', '上海']
+const cities = ['杭州', '上海', '北京', '南京', '成都', '西安', '厦门', '青岛', '苏州', '重庆', '广州', '大理', '柳州']
 const distances = [
   { value: '1', label: '1 km 内', sub: '一杯咖啡的距离' },
   { value: '3', label: '3 km 内', sub: '刚刚好的午后' },

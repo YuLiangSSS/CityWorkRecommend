@@ -75,9 +75,20 @@ public class AdminController {
     @GetMapping("/routes")
     public ApiResponse<PageResult<Map<String, Object>>> routes(@RequestParam(required = false) String keyword,
                                                                @RequestParam(required = false) String status,
+                                                               @RequestParam(required = false) Boolean official,
                                                                @RequestParam(defaultValue = "1") int page,
                                                                @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.ok(adminService.routes(keyword, status, page, size));
+        return ApiResponse.ok(adminService.routes(keyword, status, official, page, size));
+    }
+
+    @PostMapping("/routes/{id}/review")
+    @PreAuthorize("hasAnyRole('ADMIN','OPERATOR')")
+    public ApiResponse<Map<String, Object>> reviewCustomRoute(@AuthenticationPrincipal LoginUser admin,
+                                                               @PathVariable Long id,
+                                                               @RequestBody Map<String, Object> body) {
+        boolean approve = Boolean.parseBoolean(String.valueOf(body.getOrDefault("approve", false)));
+        String reason = body.get("reason") == null ? null : String.valueOf(body.get("reason"));
+        return ApiResponse.ok(adminService.reviewCustomRoute(admin.getId(), id, approve, reason));
     }
 
     @PostMapping("/routes")

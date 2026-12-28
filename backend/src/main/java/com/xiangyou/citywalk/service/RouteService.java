@@ -232,6 +232,7 @@ public class RouteService {
         map.put("calories", route.getCalories());
         map.put("tags", RecommendationService.tags(route));
         map.put("official", route.getOfficial());
+        map.put("creatorId", route.getCreatorId());
         map.put("viewCount", route.getViewCount());
         map.put("favoriteCount", route.getFavoriteCount());
         map.put("checkinCount", route.getCheckinCount());

@@ -188,10 +188,11 @@ public class AdminService {
                 "管理员对你的信用分进行了调整（" + (delta > 0 ? "+" : "") + delta + "）：" + reason);
     }
 
-    public PageResult<Map<String, Object>> routes(String keyword, String status, int page, int size) {
+    public PageResult<Map<String, Object>> routes(String keyword, String status, Boolean official, int page, int size) {
         LambdaQueryWrapper<Route> q = new LambdaQueryWrapper<Route>().orderByDesc(Route::getUpdatedAt);
         if (keyword != null && !keyword.isBlank()) q.like(Route::getTitle, keyword);
         if (status != null && !status.isBlank()) q.eq(Route::getStatus, status);
+        if (official != null) q.eq(Route::getOfficial, official);
         Page<Route> p = routeMapper.selectPage(new Page<>(page, size), q);
         return PageResult.of(p.getRecords().stream().map(this::routeAdminView).collect(Collectors.toList()),
                 p.getTotal(), page, size);
@@ -259,6 +260,29 @@ public class AdminService {
         route.setUpdatedAt(LocalDateTime.now());
         routeMapper.updateById(route);
         audit(adminId, "ROUTE_STATUS", "ROUTE", id, status);
+    }
+
+    @Transactional
+    public Map<String, Object> reviewCustomRoute(Long adminId, Long id, boolean approve, String reason) {
+        Route route = routeMapper.selectById(id);
+        if (route == null) throw new BizException(404, "路线不存在");
+        if (Boolean.TRUE.equals(route.getOfficial())) throw new BizException("官方路线不走自定义路线审核");
+        if (!"PENDING".equals(route.getStatus())) throw new BizException("该自定义路线不在待审核状态");
+        if (approve) {
+            route.setStatus("PUBLISHED");
+            route.setAuditReason(reason == null || reason.isBlank() ? "管理员复核通过" : reason);
+        } else {
+            route.setStatus("REJECTED");
+            route.setAuditReason(reason == null || reason.isBlank() ? "管理员复核不通过" : reason);
+        }
+        route.setUpdatedAt(LocalDateTime.now());
+        routeMapper.updateById(route);
+        audit(adminId, "ROUTE_CUSTOM_REVIEW", "ROUTE", id, (approve ? "通过：" : "驳回：") + route.getAuditReason());
+        if (route.getCreatorId() != null) {
+            notificationService.send(route.getCreatorId(), "AUDIT", "自定义路线审核结果",
+                    "你的自定义路线「" + route.getTitle() + "」" + (approve ? "已通过审核，正式上线。" : "未通过审核：" + route.getAuditReason() + "，次数已返还。"));
+        }
+        return routeAdminView(route);
     }
 
     public PageResult<Map<String, Object>> posts(String status, int page, int size) {
@@ -636,7 +660,12 @@ public class AdminService {
         m.put("calories", route.getCalories());
         m.put("tags", route.getTags() == null ? List.of() : Arrays.stream(route.getTags().split(",")).filter(s -> !s.isBlank()).collect(Collectors.toList()));
         m.put("status", route.getStatus());
+        m.put("auditReason", route.getAuditReason());
         m.put("official", route.getOfficial());
+        m.put("creatorId", route.getCreatorId());
+        AppUser creator = route.getCreatorId() == null ? null : userMapper.selectById(route.getCreatorId());
+        m.put("creatorName", creator == null ? null : creator.getNickname());
+        m.put("createdAt", route.getCreatedAt());
         m.put("viewCount", route.getViewCount());
         m.put("favoriteCount", route.getFavoriteCount());
         m.put("checkinCount", route.getCheckinCount());

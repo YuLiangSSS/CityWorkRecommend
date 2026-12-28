@@ -30,7 +30,7 @@ const hideFooter = computed(() => ['team-chat', 'checkin'].includes(String(route
           <RouterLink to="/login">加入巷游</RouterLink>
         </div>
         <div class="site-footer__meta">
-          <span>杭州 · 上海</span>
+          <span>全国 · 城市漫步</span>
           <span>© 2026 巷游 CityWalk</span>
           <span>把日常走成风景</span>
         </div>

@@ -280,6 +280,10 @@ Page({
     wx.navigateTo({ url: `/pages/routes/detail?id=${id}` })
   },
 
+  goCustomRoute() {
+    wx.navigateTo({ url: '/pages/routes/custom' })
+  },
+
   goHome() {
     wx.switchTab({ url: '/pages/index/index' })
   },

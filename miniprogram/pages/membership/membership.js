@@ -16,6 +16,7 @@ Page({
     benefits: [
       { icon: '∞', title: '组队不限次', desc: '随时发起身边的散步局' },
       { icon: '✦', title: '专属会员标识', desc: '在队伍与社区里被看见' },
+      { icon: '✎', title: '自定义路线', desc: '每月 3 次，亲手规划专属路线' },
       { icon: '券', title: '每月路线券', desc: '打卡沿途的小惊喜' },
       { icon: '◎', title: '优先报名', desc: '热门路线先一步同行' }
     ]
@@ -131,6 +132,10 @@ Page({
 
   goProfile() {
     wx.switchTab({ url: '/pages/profile/profile' })
+  },
+
+  goCustomRoute() {
+    wx.navigateTo({ url: '/pages/routes/custom' })
   },
 
   retry() {

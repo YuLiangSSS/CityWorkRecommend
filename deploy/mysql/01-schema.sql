@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS cw_route (
     calories INT DEFAULT 200,
     tags VARCHAR(255),
     status VARCHAR(20) DEFAULT 'PUBLISHED',
+    audit_reason VARCHAR(500),
     official BOOLEAN DEFAULT TRUE,
     creator_id BIGINT,
     view_count INT DEFAULT 0,

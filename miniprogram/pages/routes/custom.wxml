@@ -1,0 +1,84 @@
+<view class="custom-route-page page">
+  <view class="custom-hero">
+    <view class="hero-orbit orbit-a"></view>
+    <view class="hero-orbit orbit-b"></view>
+    <view class="hero-topline"><text>VIP CUSTOM ROUTES</text><text>巷游 · 自定义路线</text></view>
+    <view class="custom-hero-title display">把想走的路，<br/><text>自己画出来。</text></view>
+    <view class="custom-hero-desc">VIP 会员专属：自己规划路线、上传配图、用腾讯地图挑打卡点，提交后由平台审核。</view>
+    <view class="quota-line">
+      <text class="quota-num">{{quota.remaining}}</text>
+      <text class="quota-label">/ {{quota.monthlyQuota}} 次 · 本月剩余</text>
+      <text class="quota-month">{{quota.month}}</text>
+    </view>
+  </view>
+
+  <view class="page-body custom-body">
+    <view wx:if="{{loading}}" class="custom-loading"><view class="skeleton sk-line mid"></view><view class="skeleton sk-line"></view></view>
+
+    <block wx:elif="{{!quota.isVip}}">
+      <view class="custom-locked">
+        <view class="custom-locked-art">VIP</view>
+        <view class="custom-locked-title">自定义路线是巷游 VIP 会员专属</view>
+        <view class="custom-locked-desc">开通后每月可提交 3 条自定义路线，自动预检通过后进入后台复核。</view>
+        <button class="btn btn-primary" bindtap="goMembership">开通巷游 VIP</button>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="custom-card">
+        <view class="custom-card-title"><text>01</text>基本信息</view>
+        <view class="field-row"><text class="field-name">路线名称</text><input class="field-input" value="{{form.title}}" data-field="title" bindinput="onFieldInput" placeholder="例如：柳东新区·我的周末路线" maxlength="120" /></view>
+        <view class="field-row"><text class="field-name">一句话副标题</text><input class="field-input" value="{{form.subtitle}}" data-field="subtitle" bindinput="onFieldInput" placeholder="选填" maxlength="200" /></view>
+        <view class="field-row"><text class="field-name">城市</text><input class="field-input" value="{{form.city}}" data-field="city" bindinput="onFieldInput" placeholder="例如：柳州" maxlength="60" /></view>
+        <view class="field-row"><text class="field-name">路线介绍</text><textarea class="field-textarea" value="{{form.description}}" data-field="description" bindinput="onFieldInput" placeholder="写下这条路线为什么值得走（不少于 10 字）" maxlength="2000" /></view>
+        <view class="field-row field-row--half">
+          <view><text class="field-name">难度</text><picker mode="selector" range="{{difficultyOptions}}" value="{{difficultyIndex}}" bindchange="onDifficultyChange"><view class="field-picker">{{form.difficulty}} ⌄</view></picker></view>
+          <view><text class="field-name">距离（km）</text><input class="field-input" type="digit" value="{{form.distanceKm}}" data-field="distanceKm" bindinput="onFieldInput" placeholder="不填自动计算" /></view>
+        </view>
+        <view class="field-row field-row--half">
+          <view><text class="field-name">预计时长（分钟）</text><input class="field-input" type="number" value="{{form.durationMin}}" data-field="durationMin" bindinput="onFieldInput" /></view>
+          <view><text class="field-name">消耗（千卡）</text><input class="field-input" type="number" value="{{form.calories}}" data-field="calories" bindinput="onFieldInput" /></view>
+        </view>
+        <view class="field-row"><text class="field-name">标签</text><input class="field-input" value="{{form.tags}}" data-field="tags" bindinput="onFieldInput" placeholder="用逗号分隔，如：生态,湖景,摄影" /></view>
+        <view class="field-row">
+          <text class="field-name">封面配图</text>
+          <view class="cover-picker" bindtap="chooseCover">
+            <image wx:if="{{form.coverUrl}}" class="cover-preview" src="{{form.coverUrl}}" mode="aspectFill"></image>
+            <text wx:else>{{uploadingCover ? '上传中…' : '＋ 上传封面图'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="custom-card">
+        <view class="custom-card-title"><text>02</text>打卡节点 <text class="small">用腾讯地图选点，按顺序走</text></view>
+        <view wx:for="{{form.spots}}" wx:key="index" class="spot-item">
+          <view class="spot-head"><text class="spot-no">{{index + 1}}</text><text class="spot-tip">{{index === 0 ? '起点' : (index === form.spots.length - 1 ? '终点' : '途经点')}}</text>
+            <button class="spot-location-btn" data-index="{{index}}" bindtap="chooseSpotLocation">腾讯地图选点</button>
+            <button class="spot-remove" data-index="{{index}}" bindtap="removeSpot">删除</button>
+          </view>
+          <input class="spot-input" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="onSpotField" placeholder="打卡点名称" />
+          <input class="spot-input" value="{{item.address}}" data-index="{{index}}" data-field="address" bindinput="onSpotField" placeholder="地址（地图选点自动填）" />
+          <view class="spot-coord"><input class="spot-input" type="digit" value="{{item.lat}}" data-index="{{index}}" data-field="lat" bindinput="onSpotField" placeholder="纬度" /><input class="spot-input" type="digit" value="{{item.lng}}" data-index="{{index}}" data-field="lng" bindinput="onSpotField" placeholder="经度" /></view>
+          <input class="spot-input" value="{{item.description}}" data-index="{{index}}" data-field="description" bindinput="onSpotField" placeholder="这个点看什么（选填）" />
+        </view>
+        <button class="btn btn-outline btn-sm spot-add-btn" bindtap="addSpot">＋ 添加打卡点</button>
+        <view class="custom-note">点击「腾讯地图选点」可在地图上选位置；相邻打卡点相距超过 30 公里或不在中国境内，会被系统自动判定路线不合理并退还次数。</view>
+      </view>
+
+      <view class="custom-submit-wrap">
+        <button class="btn btn-primary btn-block" bindtap="submitRoute" loading="{{saving}}" disabled="{{saving}}">提交自定义路线，交给平台审核</button>
+        <text class="custom-submit-tip">提交后先自动预检 → 通过进入后台复核 → 管理员通过后上线；被驳回或自动拒绝不消耗次数。</text>
+      </view>
+
+      <view class="custom-card custom-mine">
+        <view class="custom-card-title"><text>03</text>我的提交 <text class="small">{{submissions.length}} 条</text></view>
+        <view wx:if="{{!submissions.length}}" class="custom-empty">还没有提交过自定义路线。</view>
+        <view wx:for="{{submissions}}" wx:key="id" class="submission-row">
+          <view class="submission-main"><text class="submission-title">{{item.title}}</text><text class="submission-time">{{item.city}} · {{item.auditReason || '等待审核'}}</text></view>
+          <text class="submission-status is-{{item.status}}">{{item.statusText}}</text>
+        </view>
+        <view wx:if="{{submissions.length}}" class="custom-note">待审核数量：{{quota.used}} / {{quota.monthlyQuota}} 次；被驳回或自动拒绝后次数自动恢复。</view>
+      </view>
+    </block>
+  </view>
+</view>

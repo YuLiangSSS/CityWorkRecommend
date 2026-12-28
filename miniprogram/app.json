@@ -5,6 +5,7 @@
     "pages/index/index",
     "pages/routes/list",
     "pages/routes/detail",
+    "pages/routes/custom",
     "pages/teams/index",
     "pages/teams/mine",
     "pages/teams/create",

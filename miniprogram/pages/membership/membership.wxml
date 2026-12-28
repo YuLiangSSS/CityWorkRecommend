@@ -52,6 +52,10 @@
           <text class="benefit-desc">{{item.desc}}</text>
         </view>
       </view>
+      <view class="member-custom-entry" bindtap="goCustomRoute">
+        <view><text class="member-custom-entry__title">VIP 专属 · 自定义 CityWalk 路线</text><text class="member-custom-entry__desc">用腾讯地图选打卡点，每月 3 次 →</text></view>
+        <text class="member-custom-entry__arrow">➜</text>
+      </view>
     </view>
 
     <view class="plans-section">

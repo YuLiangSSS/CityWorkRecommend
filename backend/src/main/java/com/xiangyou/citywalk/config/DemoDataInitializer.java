@@ -49,7 +49,24 @@ public class DemoDataInitializer implements ApplicationRunner {
                 ScriptUtils.executeSqlScript(connection, data);
                 log.info("Demo data initialized from db/data-h2.sql");
             }
+            ensureExtraRoutes(connection);
             refreshDemoTeamTimes(connection);
+        }
+    }
+
+    /**
+     * 已有库增量补齐 2026-12-28 新增的全国/柳州路线（id 9-23），只跑一次。
+     */
+    private void ensureExtraRoutes(Connection connection) throws Exception {
+        long extra = 0;
+        try (Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery("SELECT COUNT(*) FROM cw_route WHERE id >= 9")) {
+            if (rs.next()) extra = rs.getLong(1);
+        }
+        if (extra == 0) {
+            EncodedResource data = new EncodedResource(new ClassPathResource("db/data-extra-routes.sql"), StandardCharsets.UTF_8);
+            ScriptUtils.executeSqlScript(connection, data);
+            log.info("Extra citywalk routes initialized (ids 9-23)");
         }
     }
 

@@ -57,6 +57,8 @@ function normalizeAdminRoute(route) {
   const normalized = normalizeRoute(route)
   return {
     ...normalized,
+    official: route.official !== false,
+    auditReason: route.auditReason || '',
     spots: (route.spots || []).map((spot, index) => ({
       ...spot,
       id: spot.id,
@@ -363,6 +365,9 @@ export const adminApi = {
           )
         }
         if (params.status) list = list.filter((route) => route.status === params.status)
+        if (params.official !== undefined && params.official !== '') {
+          list = list.filter((route) => Boolean(route.official) === Boolean(params.official))
+        }
         return paginate(list, params.page, params.size)
       }
     )
@@ -420,6 +425,24 @@ export const adminApi = {
           const route = state.admin.adminRoutes.find((item) => Number(item.id) === Number(id))
           if (route) route.status = status
           logAction(state, `${status === 'PUBLISHED' ? '上架' : '下架'}路线 #${id}`, '路线库')
+          return state
+        })
+        return { success: true }
+      }
+    )
+  },
+
+  async reviewCustomRoute(id, payload) {
+    return withFallback(
+      () => request.post(`/admin/routes/${id}/review`, payload),
+      () => {
+        updateMockState((state) => {
+          const route = state.admin.adminRoutes.find((item) => Number(item.id) === Number(id))
+          if (route) {
+            route.status = payload.approve ? 'PUBLISHED' : 'REJECTED'
+            route.auditReason = payload.reason || (payload.approve ? '管理员复核通过' : '管理员复核不通过')
+          }
+          logAction(state, `${payload.approve ? '通过' : '驳回'}自定义路线 #${id}：${route?.title || ''}`, '路线审核')
           return state
         })
         return { success: true }

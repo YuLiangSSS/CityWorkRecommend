@@ -24,6 +24,7 @@ public class Route {
     private Integer calories;
     private String tags;
     private String status;
+    private String auditReason;
     private Boolean official;
     private Long creatorId;
     private Integer viewCount;

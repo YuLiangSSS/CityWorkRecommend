@@ -60,6 +60,15 @@
     </scroll-view>
   </view>
 
+  <view wx:if="{{scene === 'search'}}" class="custom-route-entry" bindtap="goCustomRoute">
+    <view class="custom-route-entry__copy">
+      <text class="custom-route-entry__eyebrow">VIP CUSTOM ROUTES</text>
+      <text class="custom-route-entry__title">自定义一条想走的路</text>
+      <text class="custom-route-entry__sub">腾讯地图选点 · 自己配图写文字 · 每月 3 次</text>
+    </view>
+    <text class="custom-route-entry__arrow">→</text>
+  </view>
+
   <view class="page-body route-body">
     <view class="result-line">
       <view>
