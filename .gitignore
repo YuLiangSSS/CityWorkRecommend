@@ -36,6 +36,11 @@ deploy/.env
 # Local QA artifacts
 screenshots/
 
+# Defense deck and internal testing records — keep locally, never track
+docs/答辩PPT_巷游CityWalk.pdf
+docs/答辩PPT_巷游CityWalk.pptx
+docs/testing/
+
 # Personal thesis documents live locally only — keep them on disk, never stage them
 docs/*.docx
 docs/*.pdf
